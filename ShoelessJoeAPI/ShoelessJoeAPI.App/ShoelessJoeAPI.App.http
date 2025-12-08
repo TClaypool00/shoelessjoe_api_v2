@@ -1,0 +1,6 @@
+@ShoelessJoeAPI.App_HostAddress = http://localhost:5010
+
+GET {{ShoelessJoeAPI.App_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
