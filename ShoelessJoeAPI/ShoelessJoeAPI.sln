@@ -5,6 +5,10 @@ VisualStudioVersion = 17.13.35931.197 d17.13
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoelessJoeAPI.App", "ShoelessJoeAPI.App\ShoelessJoeAPI.App.csproj", "{0A7D3A63-8D60-448C-861D-4DDE40CD27AF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoelessJoeAPI.Core", "ShoelessJoeAPI.Core\ShoelessJoeAPI.Core.csproj", "{115835BA-2B19-4346-B834-179822EA4F50}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoelessJoeAPI.Database", "ShoelessJoeAPI.Database\ShoelessJoeAPI.Database.csproj", "{CD1F823C-6646-414D-978A-BBB36F01164A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +19,14 @@ Global
 		{0A7D3A63-8D60-448C-861D-4DDE40CD27AF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0A7D3A63-8D60-448C-861D-4DDE40CD27AF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0A7D3A63-8D60-448C-861D-4DDE40CD27AF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{115835BA-2B19-4346-B834-179822EA4F50}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{115835BA-2B19-4346-B834-179822EA4F50}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{115835BA-2B19-4346-B834-179822EA4F50}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{115835BA-2B19-4346-B834-179822EA4F50}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CD1F823C-6646-414D-978A-BBB36F01164A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CD1F823C-6646-414D-978A-BBB36F01164A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CD1F823C-6646-414D-978A-BBB36F01164A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CD1F823C-6646-414D-978A-BBB36F01164A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
