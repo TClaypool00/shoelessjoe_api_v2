@@ -23,4 +23,8 @@
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql.NetTopologySuite" Version="9.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\ShoelessJoeAPI.Core\ShoelessJoeAPI.Core.csproj" />
+  </ItemGroup>
+
 </Project>
