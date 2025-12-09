@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoelessJoeAPI.App", "Shoel
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoelessJoeAPI.Core", "ShoelessJoeAPI.Core\ShoelessJoeAPI.Core.csproj", "{115835BA-2B19-4346-B834-179822EA4F50}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoelessJoeAPI.Database", "ShoelessJoeAPI.Database\ShoelessJoeAPI.Database.csproj", "{CD1F823C-6646-414D-978A-BBB36F01164A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoelessJoeAPI.DataAccess", "ShoelessJoeAPI.Database\ShoelessJoeAPI.DataAccess.csproj", "{CD1F823C-6646-414D-978A-BBB36F01164A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
