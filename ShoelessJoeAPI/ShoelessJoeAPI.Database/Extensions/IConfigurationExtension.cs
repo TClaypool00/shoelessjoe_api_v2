@@ -1,0 +1,66 @@
+﻿using Microsoft.Extensions.Configuration;
+
+namespace ShoelessJoeAPI.DataAccess.Extensions
+{
+    public static class IConfigurationExtension
+    {
+        #region Public Methods
+        public static int GetStandardTakeValue(this IConfiguration configuration)
+        {
+            return int.Parse(GetValue(configuration, "StandardTakeValue"));
+        }
+
+        #region Messages
+        #region Global Application Error Messages
+        public static string GetNoEntitiesFoundMessage(this IConfiguration configuration, Tables tables)
+        {
+            return $"{tables} {GetValue(configuration, "GlobalApplicationErrors:NoEntitiesFoundMessage")}";
+        }
+
+        public static string GetEntityNotFoundMessage(this IConfiguration configuration, Tables tables)
+        {
+            return $"{tables} {GetValue(configuration, "GlobalApplicationErrors:EntityNotFoundMessage")}";
+        }
+        #endregion
+
+        #region Global Application OK Messages
+        public static string GetEntityCreatedMessage(this IConfiguration configuration, Tables tables)
+        {
+            return $"{tables} {GetValue(configuration, "GlobalApplicationOKMessages:EntityCreatedMessage")}";
+        }
+
+        public static string GetEntityUpdatedMessage(this IConfiguration configuration, Tables tables)
+        {
+            return $"{tables} {GetValue(configuration, "GlobalApplicationOKMessages:EntityUpdatedMessage")}";
+        }
+        #endregion
+
+        #region Table Error Messages
+        public static string GetTableErrorMessage(this IConfiguration configuration, Tables tables, string key)
+        {
+            return GetValue(configuration, $"TableErrorMessages:{tables}:{key}");
+        }
+        #endregion
+        #endregion
+        #endregion
+
+        #region Private Methods
+        private static string GetValue(this IConfiguration configuration, string value)
+        {
+            return configuration[value];
+        }
+
+        private static string GetApplicationErrorMessage(this IConfiguration configuration, string message)
+        {
+            return GetValue(configuration, $"ApplicationErrors:{message}");
+        }
+        #endregion
+
+        #region Enums
+        public enum Tables
+        {
+            User
+        }
+        #endregion
+    }
+}
