@@ -4,6 +4,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 {
     public class User
     {
+        #region Properties
         [Key]
         public int UserId { get; set; }
 
@@ -27,5 +28,6 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [Required]
         [MaxLength(10)]
         public string PhoneNumber { get; set; }
+        #endregion
     }
 }
