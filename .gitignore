@@ -416,3 +416,4 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+/ShoelessJoeAPI/ShoelessJoeAPI.Database/SecretConfig.cs
