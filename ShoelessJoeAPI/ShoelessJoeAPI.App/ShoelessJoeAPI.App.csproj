@@ -28,4 +28,8 @@
     <Folder Include="Controllers\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\ShoelessJoeAPI.Database\ShoelessJoeAPI.DataAccess.csproj" />
+  </ItemGroup>
+
 </Project>
