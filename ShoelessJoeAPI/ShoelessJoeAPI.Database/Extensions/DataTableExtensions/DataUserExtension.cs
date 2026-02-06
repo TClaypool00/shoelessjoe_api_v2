@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using System.Linq.Expressions;
+using System.Text.RegularExpressions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
@@ -14,6 +15,81 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .FirstOrDefaultAsync(a => a.UserId == id);
         }
 
+        public static Task<bool> ExistsByIdAsync(this DbSet<User> users, int id)
+        {
+            return users.AnyAsync(x => x.UserId == id);
+        }
+
+        public static Task<bool> ExistsByPhoneNumber(this DbSet<User> users, string phoneNumber, int? id = null)
+        {
+            if (string.IsNullOrEmpty(phoneNumber))
+            {
+                throw new ArgumentNullException(nameof(phoneNumber));
+            }
+
+            if (id.HasValue)
+            {
+#pragma warning disable
+                return users.AnyAsync(x => x.PhoneNumber.ToLower() == phoneNumber.ToLower() && x.UserId != id.Value);
+#pragma warning enable
+            }
+
+#pragma warning disable
+            return users.AnyAsync(x => x.PhoneNumber.ToLower() == phoneNumber.ToLower());
+        }
+
+        public static Task<bool> ExistsByEmail(this DbSet<User> users, string email, int? id = null)
+        {
+            if (string.IsNullOrEmpty(email))
+            {
+                throw new ArgumentNullException(nameof(email));
+            }
+
+            if (id.HasValue)
+            {
+#pragma warning disable
+                return users.AnyAsync(x => x.Email.ToLower() == email.ToLower() && x.UserId != id.Value);
+#pragma warning enable
+            }
+
+#pragma warning disable
+            return users.AnyAsync(x => x.Email.ToLower() == email.ToLower());
+#pragma warning enable
+        }
+
+        public static Task<int> GetUserIdByEmailAsync(this DbSet<User> users, string email)
+        {
+            return users
+                .Where(b => b.Email.ToLower().Trim() == email.ToLower().Trim())
+                .Select(a => a.UserId)
+                .FirstOrDefaultAsync();
+        }
+
+        public static string HashPassword(string password)
+        {
+            return BCrypt.Net.BCrypt.HashPassword(password);
+        }
+
+        public static bool VerifyPassword(string password, string hashedPassword)
+        {
+            return BCrypt.Net.BCrypt.Verify(password, hashedPassword);
+        }
+
+        public static bool PasswordMeetsRequirements(string password)
+        {
+            return Regex.IsMatch(password, @"^(.{8,20}|[^0-9]*|[^A-Z])$");
+        }
+
+        public static Expression<Func<User, User>> GetMultiExpression()
+        {
+            return a => new User
+            {
+                UserId = a.UserId,
+                FirstName = a.FirstName,
+                LastName = a.LastName,
+            };
+        }
+
         public static Expression<Func<User, User>> GetExpression()
         {
             return a => new User
@@ -22,7 +98,21 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 FirstName = a.FirstName,
                 LastName = a.LastName,
                 Email = a.Email,
-                PhoneNumber = a.PhoneNumber
+                PhoneNumber = a.PhoneNumber,
+            };
+        }
+
+        public static Expression<Func<User, User>> GetLoginExpression()
+        {
+            return a => new User
+            {
+                UserId = a.UserId,
+                FirstName = a.FirstName,
+                LastName = a.LastName,
+                Email = a.Email,
+                Password = a.Password,
+                PhoneNumber = a.PhoneNumber,
+                RoleNames = a.UserRoles.Select(ur => ur.Role.RoleName).ToList()
             };
         }
         #endregion
