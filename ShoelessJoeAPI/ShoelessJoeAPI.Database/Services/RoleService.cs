@@ -1,0 +1,180 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using ShoelessJoeAPI.Core.CoreModels;
+using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.DataAccess.CustomExceptions;
+using ShoelessJoeAPI.DataAccess.DataModels;
+using ShoelessJoeAPI.DataAccess.Extensions;
+using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
+using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
+
+namespace ShoelessJoeAPI.DataAccess.Services
+{
+    public class RoleService : ServiceHelper, IRoleService
+    {
+        //TODO: Add more #region directives if needed
+        //TODO: Add more documentation comments if needed
+        #region Constructors
+        public RoleService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
+        {
+            _noEntitiesFoundMessage = _configuration.GetNoRolesFoundMessage();
+            _entityNotFoundMessage = _configuration.GetRoleNotFoundMessage();
+            _entityCreatedMessage = _configuration.GetRoleCreatedMessage();
+            _entityUpdatedMessage = _configuration.GetRoleUpdatedMessage();
+            _entityAlreadyExistsMessage = _configuration.GetRoleAlreadyExistsMessage();
+        }
+        #endregion
+
+        #region Public Methods
+        public async Task<CoreRole> CreateAsync(CoreRole entity)
+        {
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
+
+            if (!isAdmin)
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
+            if (await _context.Roles.RoleExistsAsync(entity.RoleName))
+            {
+                throw new ApplicationException(_entityAlreadyExistsMessage);
+            }
+
+            var dataRole = Mapper.MapRole(entity);
+
+            await _context.Roles.AddAsync(dataRole);
+
+            await SaveAsync();
+
+            entity.RoleId = dataRole.RoleId;
+
+            return entity;
+        }
+
+        public Task<List<CoreRole>> GetAllAsync(int? index = null)
+        {
+            return GetAllAsync(index, null);
+        }
+
+        public async Task<List<CoreRole>> GetAllAsync(int? index = null, string search = null)
+        {
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
+
+            if (!isAdmin)
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
+            search ??= string.Empty;
+
+            ConfigureIndex(index);
+
+            List<Role> roles;
+
+            if (string.IsNullOrEmpty(search))
+            {
+                roles = await _context.Roles
+                    .Take(_configuration.GetStandardTakeValue())
+                    .Skip(_index)
+                    .ToListAsync();
+            }
+            else
+            {
+                search = search.ToLower().Trim();
+
+                roles = await _context.Roles
+#pragma warning disable
+                    .Where(r => r.RoleName.ToLower().Contains(search))
+#pragma warning enable
+                    .Take(_configuration.GetStandardTakeValue())
+                    .Skip(_index)
+                    .ToListAsync();
+            }
+
+            if (roles.Count == 0)
+            {
+                throw new ShoelessJoeNotFound(_noEntitiesFoundMessage);
+            }
+
+            var coreRoles = new List<CoreRole>();
+
+            for (int i = 0; i < roles.Count; i++)
+            {
+                coreRoles.Add(Mapper.MapRole(roles[i]));
+            }
+
+            return coreRoles;
+        }
+
+        public async Task<CoreRole> GetByIdAsync(int id)
+        {
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
+
+            if (!isAdmin)
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
+            if (!await _context.Roles.RoleExistsAsync(id))
+            {
+                throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            var role = await _context.Roles
+                .FirstOrDefaultAsync(a => a.RoleId == id);
+
+            return Mapper.MapRole(role);
+        }
+
+        public async Task<CoreRole> UpdateAsync(CoreRole entity)
+        {
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
+
+            if (!isAdmin)
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
+            if (!await _context.Roles.RoleExistsAsync(entity.RoleId))
+            {
+                throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            if (await _context.Roles.RoleExistsAsync(entity.RoleName, entity.RoleId))
+            {
+                throw new ApplicationException(_entityAlreadyExistsMessage);
+            }
+
+            var dataRole = await _context.Roles.FindAsync(entity.RoleId);
+
+            var changes = new List<string>();
+
+            if (dataRole.RoleName != entity.RoleName)
+            {
+                changes.Add(_configuration.CreateActvityMessage(nameof(entity.RoleName), dataRole.RoleName, entity.RoleName));
+            }
+
+            dataRole.RoleName = entity.RoleName;
+
+            if (dataRole.IsActive != entity.IsActive)
+            {
+                changes.Add(_configuration.CreateActvityMessage(nameof(entity.IsActive), dataRole.IsActive, entity.IsActive));
+            }
+
+            dataRole.IsActive = entity.IsActive;
+
+            if (changes.Count > 0)
+            {
+                var dataActivity = Mapper.MapActivity(null, dataRole.RoleId, changes);
+
+                await _context.Activities.AddAsync(dataActivity);
+            }
+
+            await SaveAsync();
+
+            return entity;
+        }
+        #endregion
+    }
+}

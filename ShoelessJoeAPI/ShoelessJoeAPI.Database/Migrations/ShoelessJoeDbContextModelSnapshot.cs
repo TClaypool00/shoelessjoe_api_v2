@@ -36,10 +36,15 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("CreatedAt"));
 
+                    b.Property<int?>("RoleId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("UserId")
                         .HasColumnType("int");
 
                     b.HasKey("ActivityId");
+
+                    b.HasIndex("RoleId");
 
                     b.HasIndex("UserId");
 
@@ -156,6 +161,9 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("RoleId"));
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("RoleName")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -229,9 +237,15 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Activity", b =>
                 {
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Role", "Role")
+                        .WithMany("Activities")
+                        .HasForeignKey("RoleId");
+
                     b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.User", "User")
                         .WithMany("Activities")
                         .HasForeignKey("UserId");
+
+                    b.Navigation("Role");
 
                     b.Navigation("User");
                 });
@@ -295,6 +309,8 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Role", b =>
                 {
+                    b.Navigation("Activities");
+
                     b.Navigation("UserRoles");
                 });
 

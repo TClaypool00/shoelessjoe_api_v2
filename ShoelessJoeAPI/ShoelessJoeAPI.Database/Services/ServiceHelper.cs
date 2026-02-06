@@ -18,6 +18,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
         protected string _entityNotFoundMessage;
         protected string _entityCreatedMessage;
         protected string _entityUpdatedMessage;
+        protected string _entityAlreadyExistsMessage;
         #endregion
 
         #region Readonly Fields

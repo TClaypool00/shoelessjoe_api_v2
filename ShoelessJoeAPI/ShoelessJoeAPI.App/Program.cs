@@ -78,7 +78,9 @@ namespace ShoelessJoeAPI.App
             builder.Services.AddDbContext<ShoelessJoeDbContext>(o => o.UseMySql(SecretConfig.ConnectionString, new MySqlServerVersion(SecretConfig.Version)));
 
             //Services
+            builder.Services.AddScoped<IActivityService, ActivityService>();
             builder.Services.AddScoped<IBlacklistedTokenService, BlacklistedTokenService>();
+            builder.Services.AddScoped<IRoleService, RoleService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.TryAddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
