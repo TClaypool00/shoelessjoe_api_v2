@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
+using ShoelessJoeAPI.DataAccess.Extensions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
 {
@@ -33,6 +34,31 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
         public static string GetEmailExistsMessage(this IConfiguration configuration)
         {
             return configuration.GetTableErrorMessage(IConfigurationExtension.Tables.User, "Email");
+        }
+
+        public static string GetLogoffSuccessfulMessage(this IConfiguration configuration)
+        {
+            return configuration.GetTableOKMessage(IConfigurationExtension.Tables.User, "LogoffSuccessfulMessage");
+        }
+
+        public static string GetPasswordDoesNotMeetRequirementsMessage(this IConfiguration configuration)
+        {
+            return configuration.GetTableErrorMessage(IConfigurationExtension.Tables.User, "PasswordDoesNotMeetRequirements");
+        }
+
+        public static string GetPasswordCannotBeUpdatedMessage(this IConfiguration configuration)
+        {
+            return configuration.GetTableErrorMessage(IConfigurationExtension.Tables.User, "PasswordCannotBeUpdated");
+        }
+
+        public static string GetInvalidCredentialsMessage(this IConfiguration configuration)
+        {
+            return configuration.GetTableErrorMessage(IConfigurationExtension.Tables.User, "InvalidCredentialsMessage");
+        }
+
+        public static string GetUserOKMessage(this IConfiguration configuration, string key)
+        {
+            return configuration.GetTableOKMessage(IConfigurationExtension.Tables.User, key);
         }
         #endregion
     }

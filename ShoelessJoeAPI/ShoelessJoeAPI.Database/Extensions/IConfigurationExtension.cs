@@ -14,12 +14,22 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         #region Global Application Error Messages
         public static string GetNoEntitiesFoundMessage(this IConfiguration configuration, Tables tables)
         {
-            return $"{tables} {GetValue(configuration, "GlobalApplicationErrors:NoEntitiesFoundMessage")}";
+            return $"{tables}{GetValue(configuration, "GlobalApplicationErrors:NoEntitiesFoundMessage")}";
         }
 
         public static string GetEntityNotFoundMessage(this IConfiguration configuration, Tables tables)
         {
             return $"{tables} {GetValue(configuration, "GlobalApplicationErrors:EntityNotFoundMessage")}";
+        }
+
+        public static string GetNewEntityIdMustBeZeroMessage(this IConfiguration configuration)
+        {
+            return GetApplicationErrorMessage(configuration, "GlobalApplicationErrors:NewEntityIdMustBeZeroMessage");
+        }
+
+        public static string GetUnauthorizedMessage(this IConfiguration configuration)
+        {
+            return configuration["UnauthorizedMessage"];
         }
         #endregion
 
@@ -39,6 +49,13 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         public static string GetTableErrorMessage(this IConfiguration configuration, Tables tables, string key)
         {
             return GetValue(configuration, $"TableErrorMessages:{tables}:{key}");
+        }
+        #endregion
+
+        #region Table OK Messages
+        public static string GetTableOKMessage(this IConfiguration configuration, Tables tables, string key)
+        {
+            return GetValue(configuration, $"TableOKMessages:{tables}:{key}");
         }
         #endregion
         #endregion
