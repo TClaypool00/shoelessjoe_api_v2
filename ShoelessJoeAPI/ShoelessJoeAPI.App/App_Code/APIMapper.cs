@@ -6,13 +6,30 @@ namespace ShoelessJoeAPI.App.App_Code
 {
     public static class APIMapper
     {
+        #region Public Methods
+        #region Activity
+        public static ActivityViewModel MapActivity(CoreActivity coreActivity)
+        {
+            return new ActivityViewModel
+            {
+                ActivityId = coreActivity.ActivityId,
+                CreatedAt = coreActivity.CreatedAt,
+                UserId = coreActivity.UserId,
+                RoleId = coreActivity.RoleId,
+                Description = coreActivity.Description
+            };
+        }
+        #endregion
+
+        #region Roles
         public static CoreRole MapRole(RoleViewModel model)
         {
             return new CoreRole
             {
                 RoleId = model.RoleId,
                 RoleName = model.RoleName,
-                Selected = model.Selected
+                Selected = model.Selected,
+                IsActive = model.IsActive
             };
         }
 
@@ -22,10 +39,13 @@ namespace ShoelessJoeAPI.App.App_Code
             {
                 RoleId = coreRole.RoleId,
                 RoleName = coreRole.RoleName,
-                Selected = coreRole.Selected
+                Selected = coreRole.Selected,
+                IsActive = coreRole.IsActive
             };
         }
+        #endregion
 
+        #region Users
         public static CoreUser MapUser(RegisterViewModel model)
         {
             return new CoreUser
@@ -86,5 +106,7 @@ namespace ShoelessJoeAPI.App.App_Code
                 RefreshToken = coreUser.RefreshToken
             };
         }
+        #endregion
+        #endregion
     }
 }
