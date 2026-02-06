@@ -1,7 +1,16 @@
-
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using ShoelessJoeAPI.App.App_Code.Middlewares;
+using ShoelessJoeAPI.Core.IServices;
 using ShoelessJoeAPI.DataAccess;
 using ShoelessJoeAPI.DataAccess.DataModels;
+using ShoelessJoeAPI.DataAccess.Extensions;
+using ShoelessJoeAPI.DataAccess.Services;
+using System.Text;
 
 namespace ShoelessJoeAPI.App
 {
@@ -11,26 +20,90 @@ namespace ShoelessJoeAPI.App
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-
             builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
             builder.Services.AddOpenApi();
 
+            builder.Services.Configure<ApiBehaviorOptions>(options =>
+            {
+                options.SuppressModelStateInvalidFilter = true;
+            });
+
+            //Swagger Gen
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.SwaggerDoc(builder.Configuration["App:Version"], new OpenApiInfo { Title = builder.Configuration["App:AppName"], Version = builder.Configuration["App:Version"] });
+
+
+                options.AddSecurityDefinition(builder.Configuration.GetSwaggerValue("ReferenceId"), new OpenApiSecurityScheme
+                {
+                    In = ParameterLocation.Header,
+                    Description = builder.Configuration.GetSwaggerValue("Description"),
+                    Name = builder.Configuration.GetSwaggerValue("Name"),
+                    BearerFormat = builder.Configuration.GetSwaggerValue("Format"),
+                    Scheme = builder.Configuration.GetSwaggerValue("Scheme"),
+                    Type = SecuritySchemeType.Http,
+                });
+
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = builder.Configuration.GetSwaggerValue("ReferenceId")
+                            }
+                        },
+                        Array.Empty<string>()
+                    }
+                });
+            });
+
+            //JWT Authentication
+            builder.Services.AddAuthentication(options => {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+                    // Adding Jwt Bearer
+                    .AddJwtBearer(options => {
+                        options.SaveToken = true;
+                        options.RequireHttpsMetadata = false;
+                        options.TokenValidationParameters = JWTExtension.GetValidationParameters(builder.Configuration);
+                    });
+
+            //Database
             builder.Services.AddDbContext<ShoelessJoeDbContext>(o => o.UseMySql(SecretConfig.ConnectionString, new MySqlServerVersion(SecretConfig.Version)));
+
+            //Services
+            builder.Services.AddScoped<IBlacklistedTokenService, BlacklistedTokenService>();
+            builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.TryAddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                app.MapOpenApi();   
+
+                app.UseSwagger();
+
+                app.UseSwaggerUI(c =>
+                {
+                    c.RoutePrefix = string.Empty;
+                    c.SwaggerEndpoint(builder.Configuration.GetSwaggerValue("Endpoint"), builder.Configuration.GetSwaggerValue("Title"));
+                });
             }
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
+            app.UseMiddleware<ExceptionMiddleware>();
 
             app.MapControllers();
 
