@@ -1,0 +1,72 @@
+﻿using ShoelessJoeAPI.App.APIModels.Interfaces;
+using ShoelessJoeAPI.App.APIModels.PostModels;
+using ShoelessJoeAPI.App.App_Code.DataValidations;
+using System.ComponentModel.DataAnnotations;
+
+namespace ShoelessJoeAPI.App.APIModels
+{
+    public class ApiUser : LoginViewModel, IRefreshToken
+    {
+        #region Public Properties
+        [Display(Name = "User Id")]
+        [NumberMustBeZero]
+        public int UserId { get; set; }
+
+        [Display(Name = "First Name")]
+        [ShoelessJoeRequired]
+        [ShoelessJoeMaxLength]
+        public string FirstName { get; set; }
+
+        [Display(Name = "Last Name")]
+        [ShoelessJoeRequired]
+        [ShoelessJoeMaxLength]
+        public string LastName { get; set; }
+
+        [Display(Name = "Phone Number")]
+        [ShoelessJoeRequired]
+        [ShoelessJoeMaxLength(10)]
+        [ValidPhoneNumber]
+        public string PhoneNumber { get; set; }
+
+        public string PhoneNumberDisplay
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(PhoneNumber))
+                {
+                    return null;
+                }
+
+                if (PhoneNumber.Length != 10)
+                {
+                    return PhoneNumber;
+                }
+
+                return $"({PhoneNumber[..3]}) {PhoneNumber.Substring(3, 3)}-{PhoneNumber.Substring(6, 4)}";
+            }
+        }
+
+        [ValueMustBeEmptyBasedOnAction]
+        public string Token { get; set; }
+
+        [Display(Name = "Refresh Token")]
+        [ValueMustBeEmptyBasedOnAction]
+        public string RefreshToken { get; set; }
+
+        [ValueMustBeEmptyBasedOnAction([0])]
+        public List<RoleViewModel> Roles { get; set; }
+
+        public List<string> RolesDisplay
+        {
+            get
+            {
+                if (Roles == null || Roles.Count == 0)
+                {
+                    return null;
+                }
+                return [.. Roles.Where(r => r.Selected).Select(r => r.RoleName)];
+            }
+        }
+        #endregion
+    }
+}

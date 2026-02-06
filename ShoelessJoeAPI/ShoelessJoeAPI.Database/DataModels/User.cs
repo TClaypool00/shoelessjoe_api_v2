@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
@@ -28,6 +29,17 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [Required]
         [MaxLength(10)]
         public string PhoneNumber { get; set; }
+
+        public List<UserRole> UserRoles { get; set; }
+        public List<RefreshToken> RefreshTokens { get; set; }
+        public List<PasswordChangeRequest> PasswordChangeRequests { get; set; }
+        public List<Activity> Activities { get; set; }
+
+        [NotMapped]
+        public List<Role> Roles { get; set; }
+
+        [NotMapped]
+        public List<string> RoleNames { get; set; }
         #endregion
     }
 }

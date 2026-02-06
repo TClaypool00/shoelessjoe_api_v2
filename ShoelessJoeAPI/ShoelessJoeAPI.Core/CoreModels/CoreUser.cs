@@ -1,19 +1,115 @@
-﻿namespace ShoelessJoeAPI.Core.CoreModels
+﻿using ShoelessJoeAPI.Core.CoreModels.Interfaces;
+
+namespace ShoelessJoeAPI.Core.CoreModels
 {
-    public class CoreUser
+    public class CoreUser : ICoreMessage, ICoreModelHelper
     {
-        #region Properties
+        #region Private Fields
+        private string _firstName;
+        private string _lastName;
+        private string _email;
+        private string _password;
+        private string _phoneNumber;
+        #endregion
+
+        #region Public Properties
         public int UserId { get; set; }
 
-        public string FirstName { get; set; }
+        public string FirstName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_firstName))
+                {
+                    return null;
+                }
 
-        public string LastName { get; set; }
+                return _firstName.Trim();
+            }
+            set
+            {
+                _firstName = value;
+            }
+        }
 
-        public string Email { get; set; }
+        public string LastName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_lastName))
+                {
+                    return null;
+                }
+                return _lastName.Trim();
+            }
+            set
+            {
+                _lastName = value;
+            }
+        }
 
-        public string Password { get; set; }
+        public string Email
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_email))
+                {
+                    return null;
+                }
 
-        public string PhoneNumber { get; set; }
+                return _email.ToLower().Trim();
+            }
+            set
+            {
+                _email = value;
+            }
+        }
+
+        public string Password
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_password))
+                {
+                    return null;
+                }
+                return _password.Trim();
+            }
+            set
+            {
+                _password = value;
+            }
+        }
+
+        public string PhoneNumber
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_phoneNumber))
+                {
+                    return null;
+                }
+
+                return _phoneNumber.Trim();
+            }
+            set
+            {
+                _phoneNumber = value;
+            }
+        }
+
+        public string Message { get; set; }
+        public string Token { get; set; }
+        public string RefreshToken { get; set; }
+
+        public List<CoreRole> Roles { get; set; }
+        #endregion
+
+        #region Public Methods
+        public bool ParamIdMatches(int id)
+        {
+            return UserId == id;
+        }
         #endregion
     }
 }

@@ -4,14 +4,13 @@ namespace ShoelessJoeAPI.Core.IServices
 {
     public interface IUserService : IServiceHelper<CoreUser>
     {
-        #region Public Properties
-        public string UserExistsByPhoneNumber { get; }
-        public string UserExistsByEmail { get; }
-        #endregion
+        public Task<CoreUser> LoginAsync(CoreUser user);
+        public Task<Tuple<string, string>> RefreshAccessToken(string accessToken, string refreshToken);
+        public Task<string> LogoutAsync(string accessToken, string refreshToken);
+        public Task<string> ChangePasswordAsync(int id, string oldPassword, string newPassword);
+        public Task<string> ChangePasswordAsync(string token, string oldPassword, string newPassword);
+        public Task<string> SubmitChangePasswordRequestAsync(string email);
 
-        #region Public Methods
-        public Task<bool> ExistsByPhoneNumber(string phoneNumber, int? id = null);
-        public Task<bool> ExistsByEmail(string email, int? id = null);
-        #endregion
+        public string UnAuthorizeMessage { get; }
     }
 }
