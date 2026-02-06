@@ -5,6 +5,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
     public static class HttpContextAccessorExtension
     {
+        #region Public Methods
         public static int GetUserId(this IHttpContextAccessor httpContextAccessor)
         {
             return int.Parse(httpContextAccessor.HttpContext.User.Claims
@@ -19,7 +20,12 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 
         public static bool IdMatchesUserId(this IHttpContextAccessor httpContextAccessor, int userId, bool isAdmin)
         {
-            return isAdmin || (httpContextAccessor.GetUserId() == userId);
+            return isAdmin || (IdMatchesUserId(httpContextAccessor, userId));
+        }
+
+        public static bool IdMatchesUserId(this IHttpContextAccessor httpContextAccessor, int userId)
+        {
+            return httpContextAccessor.GetUserId() == userId;
         }
 
         public static bool IsAdmin(this ClaimsPrincipal user)
@@ -43,5 +49,6 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 
             return token;
         }
+        #endregion
     }
 }
