@@ -30,16 +30,23 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [MaxLength(10)]
         public string PhoneNumber { get; set; }
 
+        #region Lists
         public List<UserRole> UserRoles { get; set; }
         public List<RefreshToken> RefreshTokens { get; set; }
         public List<PasswordChangeRequest> PasswordChangeRequests { get; set; }
         public List<Activity> Activities { get; set; }
+        #endregion
 
+        #region Not Mapped
         [NotMapped]
         public List<Role> Roles { get; set; }
 
         [NotMapped]
         public List<string> RoleNames { get; set; }
+
+        [NotMapped]
+        public DateTime? LastUpdated { get; set; }
+        #endregion
         #endregion
     }
 }

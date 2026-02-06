@@ -15,6 +15,17 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .FirstOrDefaultAsync(a => a.UserId == id);
         }
 
+        public static async Task<DateTime?> GetLastUpdateDateAsync(this DbSet<Activity> activities, int id)
+        {
+            DateTime? date = await activities
+                .Where(a => a.UserId == id)
+                .OrderByDescending(b => b.CreatedAt)
+                .Select(c => c.CreatedAt)
+                .FirstOrDefaultAsync();
+
+            return date;
+        }
+
         public static Task<bool> ExistsByIdAsync(this DbSet<User> users, int id)
         {
             return users.AnyAsync(x => x.UserId == id);
@@ -102,7 +113,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             };
         }
 
-        public static Expression<Func<User, User>> GetLoginExpression()
+        public static Expression<Func<User, User>> GetLoginExpression(DateTime? lastUpdated)
         {
             return a => new User
             {
@@ -112,8 +123,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 Email = a.Email,
                 Password = a.Password,
                 PhoneNumber = a.PhoneNumber,
+                LastUpdated = lastUpdated != null ? lastUpdated : a.Activities.OrderByDescending(b => b.CreatedAt).Select(c => c.CreatedAt).FirstOrDefault(),
                 RoleNames = a.UserRoles.Select(ur => ur.Role.RoleName).ToList()
             };
+        }
+
+        public static Expression<Func<User, User>> GetLoginExpression()
+        {
+            return GetLoginExpression(null);
         }
         #endregion
     }

@@ -217,18 +217,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             dataUser.Password = DataUserExtension.HashPassword(newPassword);
 
-            var activity = new Activity
-            {
-                UserId = id,
-                DescriptionItems = new List<DescriptionItem>
-                {
-                    new DescriptionItem
-                    {
-                        //TODO: Pull hardcoded strings from appsettings.json file
-                        Description = "Password has been changed"
-                    }
-                }
-            };
+            var activity = Mapper.MapActivity(id, null, [_configuration.GetPasswordHasbeenChangedMessage()]);
 
             await _context.Activities.AddAsync(activity);
 
@@ -256,23 +245,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             user = Mapper.MapUser(dataUser);
 
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-                new Claim("FirstName", user.FirstName),
-                new Claim("LastName", user.LastName),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.MobilePhone, user.PhoneNumber),
-                new Claim("LastCheckedUpdate", DateTime.UtcNow.ToString())
-            };
-
-            if (dataUser.Roles != null && dataUser.Roles.Count > 0)
-            {
-                for (int i = 0; i < dataUser.Roles.Count; i++)
-                {
-                    claims.Add(new Claim(ClaimTypes.Role, dataUser.RoleNames[i]));
-                }
-            }
+            var claims = GenerateClaims(dataUser);
 
             user.Token = GenerateToken(claims);
 
@@ -326,8 +299,25 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 dataRefreshToken = null;
             }
 
-            //TODO: Get current claims, check against when date was updated
-            string newAccessToken = GenerateToken(prinicipal.Claims);
+            DateTime? lastUpdated = await _context.Activities.GetLastUpdateDateAsync(prinicipal.Claims.GetUserId());
+            DateTime? claimsLastChecked = prinicipal.Claims.GetLastUpdatedClaim();
+            List<Claim> claims;
+
+            if (lastUpdated != claimsLastChecked)
+            {
+                var dataUser = await _context.Users
+                    .Where(a => a.UserId == prinicipal.Claims.GetUserId())
+                    .Select(DataUserExtension.GetLoginExpression(lastUpdated))
+                    .FirstOrDefaultAsync();
+
+                claims = GenerateClaims(dataUser);
+            }
+            else
+            {
+                claims = prinicipal.Claims.ToList();
+            }
+
+            string newAccessToken = GenerateToken(claims);
 
             if (newRefreshToken is not null)
             {
@@ -392,34 +382,33 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ApplicationException(_configuration.GetPasswordCannotBeUpdatedMessage());
             }
 
-            //TODO: Pull hardcoded strings from appsettings.json file
             Activity activity = null;
             var changes = new List<string>();
 
             if (dataUser.FirstName != entity.FirstName)
             {
-                changes.Add($"{nameof(dataUser.FirstName)} has been changed from {dataUser.FirstName} to {entity.FirstName}");
+                changes.Add(_configuration.CreateActvityMessage(nameof(dataUser.FirstName), dataUser.FirstName, entity.FirstName));
             }
 
             dataUser.FirstName = entity.FirstName;
 
             if (dataUser.LastName != entity.LastName)
             {
-                changes.Add($"{nameof(dataUser.LastName)} has been changed from {dataUser.LastName} to {entity.LastName}");
+                changes.Add(_configuration.CreateActvityMessage(nameof(dataUser.LastName), dataUser.LastName, entity.LastName));
             }
 
             dataUser.LastName = entity.LastName;
 
             if (dataUser.Email != entity.Email)
             {
-                changes.Add($"{nameof(dataUser.Email)} has been changed from {dataUser.Email} to {entity.Email}");
+                changes.Add(_configuration.CreateActvityMessage(nameof(dataUser.Email), dataUser.Email, entity.Email));
             }
 
             dataUser.Email = entity.Email;
 
             if (dataUser.PhoneNumber != entity.PhoneNumber)
             {
-                changes.Add($"{nameof(dataUser.PhoneNumber)} has been changed from {dataUser.PhoneNumber} to {entity.PhoneNumber}");
+                changes.Add(_configuration.CreateActvityMessage(nameof(dataUser.PhoneNumber), dataUser.PhoneNumber, entity.PhoneNumber));
             }
 
             entity.PhoneNumber = entity.PhoneNumber;
@@ -446,7 +435,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
                             RoleId = rolesToAdd[i].RoleId,
                             UserId = entity.UserId
                         });
-                        changes.Add($"Role {rolesToAdd[i].RoleName} has been added");
+
+                        changes.Add(_configuration.CreateUserRoleAddMessage(rolesToAdd[i].RoleName));
                     }
                 }
 
@@ -461,7 +451,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                     for (int i = 0; i < rolesToRemove.Count; i++)
                     {
-                        changes.Add($"Role {rolesToRemove[i].RoleName} has been removed");
+                        changes.Add(_configuration.CreateUserRoleRemoveMessage(rolesToRemove[i].RoleName));
                     }
                 }
 
@@ -475,22 +465,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (changes.Count > 0)
             {
-                //TODO: Put this logic into a method that can be reused across entities and services.
-                activity = new Activity
-                {
-                    UserId = entity.UserId,
-                };
-
-                activity.DescriptionItems = new List<DescriptionItem>();
-
-                for (int i = 0; i < changes.Count; i++)
-                {
-                    activity.DescriptionItems.Add(new DescriptionItem
-                    {
-                        Description = changes[i],
-                        ActivityId = activity.ActivityId
-                    });
-                }
+                activity = Mapper.MapActivity(dataUser.UserId, null, changes);
 
                 await _context.Activities.AddAsync(activity);
             }
@@ -572,6 +547,29 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 DateCreated = DateTime.UtcNow,
                 UserId = userId
             };
+        }
+
+        private List<Claim> GenerateClaims(User user)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+                new Claim("FirstName", user.FirstName),
+                new Claim("LastName", user.LastName),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.MobilePhone, user.PhoneNumber),
+                new Claim("LastUpdated", user.LastUpdated?.ToString())
+            };
+
+            if (user.RoleNames != null && user.RoleNames.Count > 0)
+            {
+                for (int i = 0; i < user.RoleNames.Count; i++)
+                {
+                    claims.Add(new Claim(ClaimTypes.Role, user.RoleNames[i]));
+                }
+            }
+
+            return claims;
         }
         #endregion
     }
