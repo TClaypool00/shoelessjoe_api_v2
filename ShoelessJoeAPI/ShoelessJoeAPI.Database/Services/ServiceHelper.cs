@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Errors;
 using ShoelessJoeAPI.DataAccess.Extensions;
@@ -9,10 +10,18 @@ namespace ShoelessJoeAPI.DataAccess.Services
     {
         #region Protected Fields
         protected ShoelessJoeDbContext _context;
+        protected IConfiguration _configuration;
         protected int _index;
 
+        #region Messages
+        protected string _noEntitiesFoundMessage;
+        protected string _entityNotFoundMessage;
+        protected string _entityCreatedMessage;
+        protected string _entityUpdatedMessage;
+        #endregion
+
         #region Readonly Fields
-        protected readonly IConfiguration _configuration;
+        protected readonly IHttpContextAccessor _httpContextAccessor;
         #endregion
         #endregion
 
@@ -29,13 +38,18 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
         protected ServiceHelper(IConfiguration configuration)
         {
-            _configuration = configuration;
+            Construct(null, configuration);
         }
 
         protected ServiceHelper(ShoelessJoeDbContext context, IConfiguration configuration)
         {
-            Construct(context);
-            _configuration = configuration;
+            Construct(context, configuration);
+        }
+
+        protected ServiceHelper(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
+        {
+            Construct(context, configuration);
+            _httpContextAccessor = httpContextAccessor;
         }
         #endregion
 
@@ -66,7 +80,16 @@ namespace ShoelessJoeAPI.DataAccess.Services
         #region Private Methods
         private void Construct(ShoelessJoeDbContext context)
         {
-            _context = context;
+            if (context != null)
+            {
+                _context = context;
+            }
+        }
+
+        private void Construct(ShoelessJoeDbContext context, IConfiguration configuration)
+        {
+            Construct(context);
+            _configuration = configuration;
         }
         #endregion
     }
