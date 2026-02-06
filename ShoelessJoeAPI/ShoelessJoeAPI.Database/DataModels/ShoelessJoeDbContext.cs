@@ -5,7 +5,14 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
     public class ShoelessJoeDbContext(DbContextOptions<ShoelessJoeDbContext> options) : DbContext(options)
     {
         #region Properties
+        public DbSet<BlacklistedAccessToken> BlacklistedAccessTokens { get; set; }
+        public DbSet<DescriptionItem> DescriptionItems { get; set; }
+        public DbSet<PasswordChangeRequest> PasswordChangeRequests { get; set; }
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<Role> Roles { get; set; }
         public DbSet<User> Users { get; set; }
+        public DbSet<UserRole> UserRoles { get; set; }
+        public DbSet<Activity> Activities { get; set; }
         #endregion
 
         #region Protected Methods
