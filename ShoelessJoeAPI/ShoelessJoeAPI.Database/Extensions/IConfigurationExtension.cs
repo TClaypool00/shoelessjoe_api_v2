@@ -50,6 +50,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         {
             return GetValue(configuration, $"TableErrorMessages:{tables}:{key}");
         }
+
+        public static string GetEntityAlreadyExistsMessage(this IConfiguration configuration, Tables tables)
+        {
+            return $"{tables} {GetTableErrorMessage(configuration, tables, "EntityExistsMessage")}";
+        }
         #endregion
 
         #region Table OK Messages
@@ -76,6 +81,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         #region Enums
         public enum Tables
         {
+            Role,
             User
         }
         #endregion
