@@ -224,6 +224,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     new DescriptionItem
                     {
+                        //TODO: Pull hardcoded strings from appsettings.json file
                         Description = "Password has been changed"
                     }
                 }
@@ -391,6 +392,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ApplicationException(_configuration.GetPasswordCannotBeUpdatedMessage());
             }
 
+            //TODO: Pull hardcoded strings from appsettings.json file
             Activity activity = null;
             var changes = new List<string>();
 
@@ -473,6 +475,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (changes.Count > 0)
             {
+                //TODO: Put this logic into a method that can be reused across entities and services.
                 activity = new Activity
                 {
                     UserId = entity.UserId,

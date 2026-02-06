@@ -50,6 +50,8 @@ namespace ShoelessJoeAPI.App.Controllers
 
             return Ok(apiUser);
         }
+
+        //TODO: Add route to get activity history for a user
         #endregion
 
         #region POST Methods
