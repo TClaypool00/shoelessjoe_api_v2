@@ -1,0 +1,20 @@
+﻿namespace ShoelessJoeAPI.Core.CoreModels
+{
+    public class CorePurchaseMessage
+    {
+        #region Public Properties
+        public int PurchaseMessageId { get; set; }
+        public string Message { get; set; }
+        public bool IsActive { get; set; }
+        public DateTime DateCreated { get; set; }
+        public int PurchaseId { get; set; }
+        public CorePurchase Purchase { get; set; }
+        public int SenderId { get; set; }
+        public CoreUser Sender { get; set; }
+        #region Lists
+        public List<CoreActivity> Activities { get; set; }
+        public List<CoreFile> Files { get; set; }
+        #endregion
+        #endregion
+    }
+}

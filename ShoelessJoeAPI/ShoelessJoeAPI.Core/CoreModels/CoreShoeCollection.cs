@@ -1,0 +1,20 @@
+﻿namespace ShoelessJoeAPI.Core.CoreModels
+{
+    public class CoreShoeCollection
+    {
+        #region Public Properties
+        public int ShoeCollectionId { get; set; }
+        public bool IsActive { get; set; }
+        public DateTime DateCreated { get; set; }
+        public int ModelId { get; set; }
+        public CoreModel Model { get; set; }
+        public int UserId { get; set; }
+        public CoreUser User { get; set; }
+        #region Lists
+        public List<CoreActivity> Activities { get; set; }
+        public List<CoreFile> Files { get; set; }
+        public List<CoreShoe> Shoes { get; set; }
+        #endregion
+        #endregion
+    }
+}
