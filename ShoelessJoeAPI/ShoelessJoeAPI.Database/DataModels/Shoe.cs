@@ -29,6 +29,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 
         #region Lists
         public List<Activity> Activities { get; set; }
+        public List<PurchaseShoe> PurchaseShoes { get; set; }
         #endregion
         #endregion
     }

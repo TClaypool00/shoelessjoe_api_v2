@@ -1,0 +1,32 @@
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+
+namespace ShoelessJoeAPI.DataAccess.DataModels
+{
+    public class Purchase
+    {
+        #region Public Properties
+        [Key]
+        public int PurchaseId { get; set; }
+
+        [Required]
+        public bool IsActive { get; set; }
+
+        [Required]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public DateTime DateCreated { get; set; }
+
+        [Required]
+        public int BuyerId { get; set; }
+        public User Buyer { get; set; }
+
+        public DateTime? DatePurchased { get; set; }
+
+        #region Lists
+        public List<Activity> Activities { get; set; }
+        public List<PurchaseShoe> PurchaseShoes { get; set; }
+        public List<PurchaseMessage> PurchaseMessages { get; set; }
+        #endregion
+        #endregion
+    }
+}

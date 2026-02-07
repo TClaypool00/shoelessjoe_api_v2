@@ -25,6 +25,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 
         #region Lists
         public List<Activity> Activities { get; set; }
+        public List<File> Files { get; set; }
         public List<Shoe> Shoes { get; set; }
         #endregion
         #endregion
