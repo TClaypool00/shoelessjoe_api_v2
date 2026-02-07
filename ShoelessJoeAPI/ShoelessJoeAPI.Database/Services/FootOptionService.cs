@@ -13,6 +13,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 {
     public class FootOptionService : ServiceHelper, IFootOptionService
     {
+        #region Constructors
         public FootOptionService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
         {
             _noEntitiesFoundMessage = _configuration.GetNoFootOptionsFoundMessage();
@@ -21,7 +22,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             _entityUpdatedMessage = _configuration.GetFootOptionUpdatedMessage();
             _entityAlreadyExistsMessage = _configuration.GetFootOptionAlreadyExistsMessage();
         }
+        #endregion
 
+        #region Public Methods
         public async Task<CoreFootOption> CreateAsync(CoreFootOption entity)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
@@ -157,5 +160,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             return entity;
         }
+        #endregion
     }
 }
