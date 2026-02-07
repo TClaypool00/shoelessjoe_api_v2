@@ -23,6 +23,10 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [Required]
         public int ShoeId { get; set; }
         public Shoe Shoe { get; set; }
+
+        #region Lists
+        public List<Activity> Activities { get; set; }
+        #endregion
         #endregion
     }
 }

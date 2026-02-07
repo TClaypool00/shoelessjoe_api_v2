@@ -10,6 +10,10 @@
         public CorePurchase Purchase { get; set; }
         public int ShoeId { get; set; }
         public CoreShoe Shoe { get; set; }
+
+        #region Lists
+        public List<CoreActivity> Activities { get; set; }
+        #endregion
         #endregion
     }
 }
