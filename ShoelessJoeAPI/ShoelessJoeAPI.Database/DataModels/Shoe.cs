@@ -1,0 +1,35 @@
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace ShoelessJoeAPI.DataAccess.DataModels
+{
+    public class Shoe
+    {
+        #region Public Properties
+        [Key]
+        public int ShoeId { get; set; }
+
+        [Required]
+        public decimal Size { get; set; }
+
+        [Required]
+        public bool IsActive { get; set; }
+
+        [Required]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public DateTime DateCreated { get; set; }
+
+        [Required]
+        public int FootOptionId { get; set; }
+        public FootOption FootOption { get; set; }
+
+        [Required]
+        public int ShoeCollectionId { get; set; }
+        public ShoeCollection ShoeCollection { get; set; }
+
+        #region Lists
+        public List<Activity> Activities { get; set; }
+        #endregion
+        #endregion
+    }
+}

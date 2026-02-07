@@ -19,6 +19,21 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public int? RoleId { get; set; }
         public Role Role { get; set; }
 
+        public int? ShoeCollectionId { get; set; }
+        public ShoeCollection ShoeCollection { get; set; }
+
+        public int? ShoeId { get; set; }
+        public Shoe Shoe { get; set; }
+
+        public int? FootOptionId { get; set; }
+        public FootOption FootOption { get; set; }
+
+        public int? ModelId { get; set; }
+        public Model Model { get; set; }
+
+        public int? ManufacturerId { get; set; }
+        public Manufacturer Manufacturer { get; set; }
+
         #region Not Mapped
         [NotMapped]
         public string Description { get; set; }

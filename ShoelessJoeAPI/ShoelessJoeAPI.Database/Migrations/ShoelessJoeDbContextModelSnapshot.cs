@@ -36,7 +36,22 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("CreatedAt"));
 
+                    b.Property<int?>("FootOptionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ManufacturerId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ModelId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("RoleId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ShoeCollectionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ShoeId")
                         .HasColumnType("int");
 
                     b.Property<int?>("UserId")
@@ -44,7 +59,17 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     b.HasKey("ActivityId");
 
+                    b.HasIndex("FootOptionId");
+
+                    b.HasIndex("ManufacturerId");
+
+                    b.HasIndex("ModelId");
+
                     b.HasIndex("RoleId");
+
+                    b.HasIndex("ShoeCollectionId");
+
+                    b.HasIndex("ShoeId");
 
                     b.HasIndex("UserId");
 
@@ -96,6 +121,92 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.HasIndex("ActivityId");
 
                     b.ToTable("DescriptionItems");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.FootOption", b =>
+                {
+                    b.Property<int>("FootOptionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("FootOptionId"));
+
+                    b.Property<DateTime>("DateCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("DateCreated"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("FootOptionId");
+
+                    b.ToTable("FootOptions");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Manufacturer", b =>
+                {
+                    b.Property<int>("ManufacturerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("ManufacturerId"));
+
+                    b.Property<DateTime>("DateCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("DateCreated"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("ManufacturerName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("ManufacturerId");
+
+                    b.ToTable("Manufacturers");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Model", b =>
+                {
+                    b.Property<int>("ModelId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("ModelId"));
+
+                    b.Property<DateTime>("DateCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("DateCreated"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("ManufacturerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("ModelId");
+
+                    b.HasIndex("ManufacturerId");
+
+                    b.ToTable("Models");
                 });
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.PasswordChangeRequest", b =>
@@ -174,6 +285,73 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.ToTable("Roles");
                 });
 
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Shoe", b =>
+                {
+                    b.Property<int>("ShoeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("ShoeId"));
+
+                    b.Property<DateTime>("DateCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("DateCreated"));
+
+                    b.Property<int>("FootOptionId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("ShoeCollectionId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Size")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.HasKey("ShoeId");
+
+                    b.HasIndex("FootOptionId");
+
+                    b.HasIndex("ShoeCollectionId");
+
+                    b.ToTable("Shoes");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.ShoeCollection", b =>
+                {
+                    b.Property<int>("ShoeCollectionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("ShoeCollectionId"));
+
+                    b.Property<DateTime>("DateCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("DateCreated"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("ModelId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ShoeCollectionId");
+
+                    b.HasIndex("ModelId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ShoeCollections");
+                });
+
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.User", b =>
                 {
                     b.Property<int>("UserId")
@@ -237,15 +415,45 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Activity", b =>
                 {
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.FootOption", "FootOption")
+                        .WithMany("Activities")
+                        .HasForeignKey("FootOptionId");
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Manufacturer", "Manufacturer")
+                        .WithMany("Activities")
+                        .HasForeignKey("ManufacturerId");
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Model", "Model")
+                        .WithMany("Activities")
+                        .HasForeignKey("ModelId");
+
                     b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Role", "Role")
                         .WithMany("Activities")
                         .HasForeignKey("RoleId");
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.ShoeCollection", "ShoeCollection")
+                        .WithMany("Activities")
+                        .HasForeignKey("ShoeCollectionId");
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Shoe", "Shoe")
+                        .WithMany("Activities")
+                        .HasForeignKey("ShoeId");
 
                     b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.User", "User")
                         .WithMany("Activities")
                         .HasForeignKey("UserId");
 
+                    b.Navigation("FootOption");
+
+                    b.Navigation("Manufacturer");
+
+                    b.Navigation("Model");
+
                     b.Navigation("Role");
+
+                    b.Navigation("Shoe");
+
+                    b.Navigation("ShoeCollection");
 
                     b.Navigation("User");
                 });
@@ -259,6 +467,17 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("Activity");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Model", b =>
+                {
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Manufacturer", "Manufacturer")
+                        .WithMany("Models")
+                        .HasForeignKey("ManufacturerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Manufacturer");
                 });
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.PasswordChangeRequest", b =>
@@ -279,6 +498,44 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Shoe", b =>
+                {
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.FootOption", "FootOption")
+                        .WithMany("Shoes")
+                        .HasForeignKey("FootOptionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.ShoeCollection", "ShoeCollection")
+                        .WithMany("Shoes")
+                        .HasForeignKey("ShoeCollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FootOption");
+
+                    b.Navigation("ShoeCollection");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.ShoeCollection", b =>
+                {
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Model", "Model")
+                        .WithMany("ShoeCollections")
+                        .HasForeignKey("ModelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.User", "User")
+                        .WithMany("ShoeCollections")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Model");
 
                     b.Navigation("User");
                 });
@@ -307,11 +564,44 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.Navigation("DescriptionItems");
                 });
 
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.FootOption", b =>
+                {
+                    b.Navigation("Activities");
+
+                    b.Navigation("Shoes");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Manufacturer", b =>
+                {
+                    b.Navigation("Activities");
+
+                    b.Navigation("Models");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Model", b =>
+                {
+                    b.Navigation("Activities");
+
+                    b.Navigation("ShoeCollections");
+                });
+
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Role", b =>
                 {
                     b.Navigation("Activities");
 
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Shoe", b =>
+                {
+                    b.Navigation("Activities");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.ShoeCollection", b =>
+                {
+                    b.Navigation("Activities");
+
+                    b.Navigation("Shoes");
                 });
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.User", b =>
@@ -321,6 +611,8 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.Navigation("PasswordChangeRequests");
 
                     b.Navigation("RefreshTokens");
+
+                    b.Navigation("ShoeCollections");
 
                     b.Navigation("UserRoles");
                 });

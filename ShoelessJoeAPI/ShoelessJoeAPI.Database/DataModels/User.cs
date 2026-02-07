@@ -31,10 +31,11 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public string PhoneNumber { get; set; }
 
         #region Lists
-        public List<UserRole> UserRoles { get; set; }
-        public List<RefreshToken> RefreshTokens { get; set; }
-        public List<PasswordChangeRequest> PasswordChangeRequests { get; set; }
         public List<Activity> Activities { get; set; }
+        public List<PasswordChangeRequest> PasswordChangeRequests { get; set; }
+        public List<RefreshToken> RefreshTokens { get; set; }
+        public List<ShoeCollection> ShoeCollections { get; set; }
+        public List<UserRole> UserRoles { get; set; }
         #endregion
 
         #region Not Mapped
