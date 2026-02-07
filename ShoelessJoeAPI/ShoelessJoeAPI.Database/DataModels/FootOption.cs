@@ -21,8 +21,8 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public DateTime DateCreated { get; set; }
 
         #region Lists
-        public List<Shoe> Shoes { get; set; }
         public List<Activity> Activities { get; set; }
+        public List<Shoe> Shoes { get; set; }
         #endregion
         #endregion
     }
