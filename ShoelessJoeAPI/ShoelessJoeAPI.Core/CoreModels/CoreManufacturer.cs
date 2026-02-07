@@ -1,6 +1,8 @@
-﻿namespace ShoelessJoeAPI.Core.CoreModels
+﻿using ShoelessJoeAPI.Core.CoreModels.Interfaces;
+
+namespace ShoelessJoeAPI.Core.CoreModels
 {
-    public class CoreManufacturer
+    public class CoreManufacturer : ICoreModel
     {
         #region Public Properties
         public int ManufacturerId { get; set; }

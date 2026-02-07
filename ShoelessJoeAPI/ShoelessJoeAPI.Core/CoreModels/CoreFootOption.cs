@@ -1,6 +1,8 @@
-﻿namespace ShoelessJoeAPI.Core.CoreModels
+﻿using ShoelessJoeAPI.Core.CoreModels.Interfaces;
+
+namespace ShoelessJoeAPI.Core.CoreModels
 {
-    public class CoreFootOption
+    public class CoreFootOption : ICoreModel
     {
         #region Public Properties
         public int FootOptionId { get; set; }

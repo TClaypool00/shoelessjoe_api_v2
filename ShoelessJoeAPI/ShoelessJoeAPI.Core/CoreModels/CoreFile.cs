@@ -1,6 +1,8 @@
-﻿namespace ShoelessJoeAPI.Core.CoreModels
+﻿using ShoelessJoeAPI.Core.CoreModels.Interfaces;
+
+namespace ShoelessJoeAPI.Core.CoreModels
 {
-    public class CoreFile
+    public class CoreFile : ICoreModel
     {
         #region Public Properties
         public int FileId { get; set; }

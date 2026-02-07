@@ -1,6 +1,8 @@
-﻿namespace ShoelessJoeAPI.Core.CoreModels
+﻿using ShoelessJoeAPI.Core.CoreModels.Interfaces;
+
+namespace ShoelessJoeAPI.Core.CoreModels
 {
-    public class CorePurchaseShoe
+    public class CorePurchaseShoe : ICoreModel
     {
         #region Public Properties
         public int PurchaseShoeId { get; set; }
