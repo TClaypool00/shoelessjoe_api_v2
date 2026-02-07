@@ -360,6 +360,12 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("UserId"));
 
+                    b.Property<DateTime>("DateCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("DateCreated"));
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(255)

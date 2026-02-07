@@ -30,6 +30,10 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [MaxLength(10)]
         public string PhoneNumber { get; set; }
 
+        [Required]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public DateTime DateCreated { get; set; }
+
         #region Lists
         public List<Activity> Activities { get; set; }
         public List<PasswordChangeRequest> PasswordChangeRequests { get; set; }
