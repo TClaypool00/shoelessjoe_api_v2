@@ -37,9 +37,11 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         #region Lists
         public List<Activity> Activities { get; set; }
         public List<PasswordChangeRequest> PasswordChangeRequests { get; set; }
+        public List<Purchase> Purchases { get; set; }
         public List<RefreshToken> RefreshTokens { get; set; }
         public List<ShoeCollection> ShoeCollections { get; set; }
         public List<UserRole> UserRoles { get; set; }
+        public List<PurchaseMessage> PurchaseMessages { get; set; }
         #endregion
 
         #region Not Mapped

@@ -7,10 +7,14 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         #region Properties
         public DbSet<BlacklistedAccessToken> BlacklistedAccessTokens { get; set; }
         public DbSet<DescriptionItem> DescriptionItems { get; set; }
+        public DbSet<File> Files { get; set; }
         public DbSet<FootOption> FootOptions { get; set; }
         public DbSet<Manufacturer> Manufacturers { get; set; }
         public DbSet<Model> Models { get; set; }
         public DbSet<PasswordChangeRequest> PasswordChangeRequests { get; set; }
+        public DbSet<Purchase> Purchases { get; set; }
+        public DbSet<PurchaseMessage> PurchaseMessages { get; set; }
+        public DbSet<PurchaseShoe> PurchaseShoes { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<Role> Roles { get; set; }
         public DbSet<Shoe> Shoes { get; set; }
