@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ShoelessJoeAPI.App.App_Code.Middlewares;
 using ShoelessJoeAPI.Core.IServices;
@@ -10,7 +9,6 @@ using ShoelessJoeAPI.DataAccess;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
 using ShoelessJoeAPI.DataAccess.Services;
-using System.Text;
 
 namespace ShoelessJoeAPI.App
 {
@@ -80,6 +78,8 @@ namespace ShoelessJoeAPI.App
             //Services
             builder.Services.AddScoped<IActivityService, ActivityService>();
             builder.Services.AddScoped<IBlacklistedTokenService, BlacklistedTokenService>();
+            builder.Services.AddScoped<IFootOptionService, FootOptionService>();
+            builder.Services.AddScoped<IManufacturerService, ManufacturerService>();
             builder.Services.AddScoped<IRoleService, RoleService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.TryAddSingleton<IHttpContextAccessor, HttpContextAccessor>();

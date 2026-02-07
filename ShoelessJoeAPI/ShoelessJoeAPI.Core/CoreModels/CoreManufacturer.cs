@@ -4,9 +4,28 @@ namespace ShoelessJoeAPI.Core.CoreModels
 {
     public class CoreManufacturer : ICoreModel
     {
+        #region Private Fields
+        private string _manufacturerName;
+        #endregion
+
         #region Public Properties
         public int ManufacturerId { get; set; }
-        public string ManufacturerName { get; set; }
+        public string ManufacturerName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_manufacturerName))
+                {
+                    return string.Empty;
+                }
+
+                return _manufacturerName.Trim();
+            }
+            set
+            {
+                _manufacturerName = value;
+            }
+        }
         public bool IsActive { get; set; }
         public DateTime DateCreated { get; set; }
         #region Lists
