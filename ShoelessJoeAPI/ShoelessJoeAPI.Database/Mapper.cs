@@ -10,12 +10,13 @@ namespace ShoelessJoeAPI.DataAccess
     public static class Mapper
     {
         #region Activities
-        public static Activity MapActivity(int? userId, int? role, List<string> items)
+        public static Activity MapActivity(int? userId, int? role, List<string> items, int? footOptionId = null)
         {
             var dataActivity = new Activity
             {
                 UserId = userId,
-                RoleId = role
+                RoleId = role,
+                FootOptionId = footOptionId,
             };
 
             if (items is not null)
@@ -34,6 +35,23 @@ namespace ShoelessJoeAPI.DataAccess
             return dataActivity;
         }
 
+        public static Activity MapActivity (CoreActivity activity)
+        {
+            if (activity is null)
+            {
+                return null;
+            }
+            var dataActivity = new Activity
+            {
+                ActivityId = activity.ActivityId,
+                CreatedAt = activity.CreatedAt,
+                UserId = activity.UserId,
+                RoleId = activity.RoleId,
+                Description = activity.Description
+            };
+            return dataActivity;
+        }
+
         public static CoreActivity MapActivity(Activity activity)
         {
             if (activity is null)
@@ -48,6 +66,63 @@ namespace ShoelessJoeAPI.DataAccess
                 RoleId = activity.RoleId,
                 Description = activity.Description,
             };
+        }
+        #endregion
+
+        #region Foot Options
+        public static FootOption MapFootOption(CoreFootOption footOption)
+        {
+            if (footOption is null)
+            {
+                return null;
+            }
+            var dataFootOption = new FootOption
+            {
+                FootOptionId = footOption.FootOptionId,
+                Name = footOption.Name,
+                DateCreated = footOption.DateCreated,
+                IsActive = footOption.IsActive
+            };
+
+            // TODO: Add  shoes if needed
+
+            if (footOption.Activities is not null)
+            {
+                dataFootOption.Activities = [];
+                for (int i = 0; i < footOption.Activities.Count; i++)
+                {
+                    dataFootOption.Activities.Add(MapActivity(footOption.Activities[i]));
+                }
+            }
+
+            return dataFootOption;
+        }
+
+        public static CoreFootOption MapFootOption(FootOption footOption)
+        {
+            if (footOption is null)
+            {
+                return null;
+            }
+
+            var coreFootOption = new CoreFootOption
+            {
+                FootOptionId = footOption.FootOptionId,
+                Name = footOption.Name,
+                DateCreated = footOption.DateCreated,
+                IsActive = footOption.IsActive
+            };
+
+            if (footOption.Activities is not null)
+            {
+                coreFootOption.Activities = [];
+                for (int i = 0; i < footOption.Activities.Count; i++)
+                {
+                    coreFootOption.Activities.Add(MapActivity(footOption.Activities[i]));
+                }
+            }
+
+            return coreFootOption;
         }
         #endregion
 

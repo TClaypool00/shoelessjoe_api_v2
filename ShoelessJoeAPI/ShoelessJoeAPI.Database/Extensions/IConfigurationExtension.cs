@@ -81,6 +81,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         #region Enums
         public enum Tables
         {
+            FootOption,
             Role,
             User
         }
