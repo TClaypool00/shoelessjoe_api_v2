@@ -153,25 +153,22 @@ namespace ShoelessJoeAPI.DataAccess.Services
             if (dataRole.RoleName != entity.RoleName)
             {
                 changes.Add(_configuration.CreateActvityMessage(nameof(entity.RoleName), dataRole.RoleName, entity.RoleName));
+                dataRole.RoleName = entity.RoleName;
             }
-
-            dataRole.RoleName = entity.RoleName;
 
             if (dataRole.IsActive != entity.IsActive)
             {
                 changes.Add(_configuration.CreateActvityMessage(nameof(entity.IsActive), dataRole.IsActive, entity.IsActive));
+                dataRole.IsActive = entity.IsActive;
             }
-
-            dataRole.IsActive = entity.IsActive;
 
             if (changes.Count > 0)
             {
                 var dataActivity = Mapper.MapActivity(null, dataRole.RoleId, changes);
 
                 await _context.Activities.AddAsync(dataActivity);
+                await SaveAsync();
             }
-
-            await SaveAsync();
 
             return entity;
         }

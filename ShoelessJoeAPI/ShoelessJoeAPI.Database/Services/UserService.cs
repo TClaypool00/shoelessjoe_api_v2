@@ -388,30 +388,26 @@ namespace ShoelessJoeAPI.DataAccess.Services
             if (dataUser.FirstName != entity.FirstName)
             {
                 changes.Add(_configuration.CreateActvityMessage(nameof(dataUser.FirstName), dataUser.FirstName, entity.FirstName));
+                dataUser.FirstName = entity.FirstName;
             }
-
-            dataUser.FirstName = entity.FirstName;
 
             if (dataUser.LastName != entity.LastName)
             {
                 changes.Add(_configuration.CreateActvityMessage(nameof(dataUser.LastName), dataUser.LastName, entity.LastName));
+                dataUser.LastName = entity.LastName;
             }
-
-            dataUser.LastName = entity.LastName;
 
             if (dataUser.Email != entity.Email)
             {
                 changes.Add(_configuration.CreateActvityMessage(nameof(dataUser.Email), dataUser.Email, entity.Email));
+                dataUser.Email = entity.Email;
             }
-
-            dataUser.Email = entity.Email;
 
             if (dataUser.PhoneNumber != entity.PhoneNumber)
             {
                 changes.Add(_configuration.CreateActvityMessage(nameof(dataUser.PhoneNumber), dataUser.PhoneNumber, entity.PhoneNumber));
+                entity.PhoneNumber = entity.PhoneNumber;
             }
-
-            entity.PhoneNumber = entity.PhoneNumber;
 
             if (isAdmin)
             {
@@ -468,9 +464,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 activity = Mapper.MapActivity(dataUser.UserId, null, changes);
 
                 await _context.Activities.AddAsync(activity);
-            }
 
-            await SaveAsync();
+                await SaveAsync();
+            }
 
             return entity;
         }
