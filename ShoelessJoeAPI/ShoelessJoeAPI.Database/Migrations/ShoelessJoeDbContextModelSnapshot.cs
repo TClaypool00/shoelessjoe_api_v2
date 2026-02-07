@@ -290,7 +290,10 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.Property<DateTime>("DateCreated")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("datetime(6)");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("DateCreated"));
 
                     b.Property<string>("Token")
                         .IsRequired()

@@ -544,7 +544,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return new PasswordChangeRequest
             {
                 Token = Guid.NewGuid().ToString(),
-                DateCreated = DateTime.UtcNow,
                 UserId = userId
             };
         }
