@@ -36,6 +36,9 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("CreatedAt"));
 
+                    b.Property<int?>("FileId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("FootOptionId")
                         .HasColumnType("int");
 
@@ -43,6 +46,15 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("ModelId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PurchaseId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PurchaseMessageId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PurchaseShoeId")
                         .HasColumnType("int");
 
                     b.Property<int?>("RoleId")
@@ -59,11 +71,19 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     b.HasKey("ActivityId");
 
+                    b.HasIndex("FileId");
+
                     b.HasIndex("FootOptionId");
 
                     b.HasIndex("ManufacturerId");
 
                     b.HasIndex("ModelId");
+
+                    b.HasIndex("PurchaseId");
+
+                    b.HasIndex("PurchaseMessageId");
+
+                    b.HasIndex("PurchaseShoeId");
 
                     b.HasIndex("RoleId");
 
@@ -121,6 +141,55 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.HasIndex("ActivityId");
 
                     b.ToTable("DescriptionItems");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.File", b =>
+                {
+                    b.Property<int>("FileId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("FileId"));
+
+                    b.Property<DateTime>("DateCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("DateCreated"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(5000)
+                        .HasColumnType("varchar(5000)");
+
+                    b.Property<byte[]>("FileData")
+                        .IsRequired()
+                        .HasColumnType("longblob");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsPrimaryPhoto")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int?>("PurchaseMessageId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ShoeCollectionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("FileId");
+
+                    b.HasIndex("PurchaseMessageId");
+
+                    b.HasIndex("ShoeCollectionId");
+
+                    b.ToTable("Files");
                 });
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.FootOption", b =>
@@ -236,6 +305,105 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("PasswordChangeRequests");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Purchase", b =>
+                {
+                    b.Property<int>("PurchaseId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("PurchaseId"));
+
+                    b.Property<int>("BuyerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("DateCreated"));
+
+                    b.Property<DateTime?>("DatePurchased")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("PurchaseId");
+
+                    b.HasIndex("BuyerId");
+
+                    b.ToTable("Purchases");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.PurchaseMessage", b =>
+                {
+                    b.Property<int>("PurchaseMessageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("PurchaseMessageId"));
+
+                    b.Property<DateTime>("DateCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("DateCreated"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(5000)
+                        .HasColumnType("varchar(5000)");
+
+                    b.Property<int>("PurchaseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SenderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("PurchaseMessageId");
+
+                    b.HasIndex("PurchaseId");
+
+                    b.HasIndex("SenderId");
+
+                    b.ToTable("PurchaseMessages");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.PurchaseShoe", b =>
+                {
+                    b.Property<int>("PurchaseShoeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("PurchaseShoeId"));
+
+                    b.Property<DateTime>("DateCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<DateTime>("DateCreated"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("PurchaseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ShoeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("PurchaseShoeId");
+
+                    b.HasIndex("PurchaseId");
+
+                    b.HasIndex("ShoeId");
+
+                    b.ToTable("PurchaseShoes");
                 });
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.RefreshToken", b =>
@@ -421,6 +589,10 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Activity", b =>
                 {
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.File", "File")
+                        .WithMany("Activities")
+                        .HasForeignKey("FileId");
+
                     b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.FootOption", "FootOption")
                         .WithMany("Activities")
                         .HasForeignKey("FootOptionId");
@@ -432,6 +604,18 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Model", "Model")
                         .WithMany("Activities")
                         .HasForeignKey("ModelId");
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Purchase", "Purchase")
+                        .WithMany("Activities")
+                        .HasForeignKey("PurchaseId");
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.PurchaseMessage", "PurchaseMessage")
+                        .WithMany("Activities")
+                        .HasForeignKey("PurchaseMessageId");
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.PurchaseShoe", "PurchaseShoe")
+                        .WithMany()
+                        .HasForeignKey("PurchaseShoeId");
 
                     b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Role", "Role")
                         .WithMany("Activities")
@@ -449,11 +633,19 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                         .WithMany("Activities")
                         .HasForeignKey("UserId");
 
+                    b.Navigation("File");
+
                     b.Navigation("FootOption");
 
                     b.Navigation("Manufacturer");
 
                     b.Navigation("Model");
+
+                    b.Navigation("Purchase");
+
+                    b.Navigation("PurchaseMessage");
+
+                    b.Navigation("PurchaseShoe");
 
                     b.Navigation("Role");
 
@@ -473,6 +665,21 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("Activity");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.File", b =>
+                {
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.PurchaseMessage", "PurchaseMessage")
+                        .WithMany("Files")
+                        .HasForeignKey("PurchaseMessageId");
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.ShoeCollection", "ShoeCollection")
+                        .WithMany("Files")
+                        .HasForeignKey("ShoeCollectionId");
+
+                    b.Navigation("PurchaseMessage");
+
+                    b.Navigation("ShoeCollection");
                 });
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Model", b =>
@@ -495,6 +702,55 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Purchase", b =>
+                {
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.User", "Buyer")
+                        .WithMany("Purchases")
+                        .HasForeignKey("BuyerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Buyer");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.PurchaseMessage", b =>
+                {
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Purchase", "Purchase")
+                        .WithMany("PurchaseMessages")
+                        .HasForeignKey("PurchaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.User", "Sender")
+                        .WithMany("PurchaseMessages")
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Purchase");
+
+                    b.Navigation("Sender");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.PurchaseShoe", b =>
+                {
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Purchase", "Purchase")
+                        .WithMany("PurchaseShoes")
+                        .HasForeignKey("PurchaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Shoe", "Shoe")
+                        .WithMany("PurchaseShoes")
+                        .HasForeignKey("ShoeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Purchase");
+
+                    b.Navigation("Shoe");
                 });
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.RefreshToken", b =>
@@ -570,6 +826,11 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.Navigation("DescriptionItems");
                 });
 
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.File", b =>
+                {
+                    b.Navigation("Activities");
+                });
+
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.FootOption", b =>
                 {
                     b.Navigation("Activities");
@@ -591,6 +852,22 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.Navigation("ShoeCollections");
                 });
 
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Purchase", b =>
+                {
+                    b.Navigation("Activities");
+
+                    b.Navigation("PurchaseMessages");
+
+                    b.Navigation("PurchaseShoes");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.PurchaseMessage", b =>
+                {
+                    b.Navigation("Activities");
+
+                    b.Navigation("Files");
+                });
+
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Role", b =>
                 {
                     b.Navigation("Activities");
@@ -601,11 +878,15 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Shoe", b =>
                 {
                     b.Navigation("Activities");
+
+                    b.Navigation("PurchaseShoes");
                 });
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.ShoeCollection", b =>
                 {
                     b.Navigation("Activities");
+
+                    b.Navigation("Files");
 
                     b.Navigation("Shoes");
                 });
@@ -615,6 +896,10 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.Navigation("Activities");
 
                     b.Navigation("PasswordChangeRequests");
+
+                    b.Navigation("PurchaseMessages");
+
+                    b.Navigation("Purchases");
 
                     b.Navigation("RefreshTokens");
 

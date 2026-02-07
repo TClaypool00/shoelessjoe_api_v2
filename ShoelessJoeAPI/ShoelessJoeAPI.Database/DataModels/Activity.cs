@@ -34,6 +34,18 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public int? ManufacturerId { get; set; }
         public Manufacturer Manufacturer { get; set; }
 
+        public int? PurchaseId { get; set; }
+        public Purchase Purchase { get; set; }
+
+        public int? PurchaseShoeId { get; set; }
+        public PurchaseShoe PurchaseShoe { get; set; }
+
+        public int? PurchaseMessageId { get; set; }
+        public PurchaseMessage PurchaseMessage { get; set; }
+
+        public int? FileId { get; set; }
+        public File File { get; set; }
+
         #region Not Mapped
         [NotMapped]
         public string Description { get; set; }
