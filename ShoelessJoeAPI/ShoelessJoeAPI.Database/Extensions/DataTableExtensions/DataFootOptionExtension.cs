@@ -5,10 +5,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
     public static class DataFootOptionExtension
     {
-        public static async Task<bool> FootOptionExistsAsync(this DbSet<FootOption> footOptions, string name)
+        #region Public Methods
+        public static Task<bool> FootOptionExistsAsync(this DbSet<FootOption> footOptions, string name)
         {
 #pragma warning disable
-            return await footOptions.AnyAsync(f => f.Name.ToLower().Trim() == name.ToLower());
+            return footOptions.AnyAsync(f => f.Name.ToLower().Trim() == name.ToLower());
 #pragma warning enable
         }
 
@@ -21,5 +22,6 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         {
             return await footOptions.AnyAsync(f => f.FootOptionId == id);
         }
+        #endregion
     }
 }
