@@ -22,6 +22,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         {
             return manufacturers.AnyAsync(m => m.ManufacturerId == id);
         }
+
+        public static Task<string> GetManufacturerNameById(this DbSet<Manufacturer> manufacturers, int id)
+        {
+            return manufacturers
+                .Where(m => m.ManufacturerId == id)
+                .Select(m => m.ManufacturerName)
+                .FirstOrDefaultAsync();
+        }
         #endregion
     }
 }
