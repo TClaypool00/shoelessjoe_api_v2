@@ -4,10 +4,29 @@ namespace ShoelessJoeAPI.Core.CoreModels
 {
     public class CoreModel : ICoreModel
     {
+        #region Private Fields
+        private string _name;
+        #endregion
+
         #region Public Properties
         public int ModelId { get; set; }
 
-        public string Name { get; set; }
+        public string Name
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_name))
+                {
+                    return string.Empty;
+                }
+
+                return _name.Trim();
+            }
+            set
+            {
+                _name = value;
+            }
+        }
 
         public bool IsActive { get; set; }
 

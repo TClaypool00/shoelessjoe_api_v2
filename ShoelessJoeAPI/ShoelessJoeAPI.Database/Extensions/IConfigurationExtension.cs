@@ -82,7 +82,8 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         public enum Tables
         {
             FootOption,
-            Manufacturer
+            Manufacturer,
+            Model,
             Role,
             User
         }

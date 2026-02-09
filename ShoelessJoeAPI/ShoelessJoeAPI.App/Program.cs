@@ -80,6 +80,7 @@ namespace ShoelessJoeAPI.App
             builder.Services.AddScoped<IBlacklistedTokenService, BlacklistedTokenService>();
             builder.Services.AddScoped<IFootOptionService, FootOptionService>();
             builder.Services.AddScoped<IManufacturerService, ManufacturerService>();
+            builder.Services.AddScoped<IModelService, ModelService>();
             builder.Services.AddScoped<IRoleService, RoleService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.TryAddSingleton<IHttpContextAccessor, HttpContextAccessor>();

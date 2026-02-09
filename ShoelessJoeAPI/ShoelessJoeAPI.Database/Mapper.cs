@@ -10,7 +10,7 @@ namespace ShoelessJoeAPI.DataAccess
     public static class Mapper
     {
         #region Activities
-        public static Activity MapActivity(int? userId, int? role, List<string> items, int? footOptionId = null, int? manufacturerId = null)
+        public static Activity MapActivity(int? userId, int? role, List<string> items, int? footOptionId = null, int? manufacturerId = null, int? modelId = null)
         {
             var dataActivity = new Activity
             {
@@ -18,6 +18,7 @@ namespace ShoelessJoeAPI.DataAccess
                 RoleId = role,
                 FootOptionId = footOptionId,
                 ManufacturerId = manufacturerId,
+                ModelId = modelId
             };
 
             if (items is not null)
@@ -184,6 +185,68 @@ namespace ShoelessJoeAPI.DataAccess
             }
 
             return coreManufacturer;
+        }
+        #endregion
+
+        #region Models
+        public static Model MapModel(CoreModel model)
+        {
+            if (model is null)
+            {
+                return null;
+            }
+
+            var dataModel = new Model
+            {
+                ModelId = model.ModelId,
+                Name = model.Name,
+                DateCreated = model.DateCreated,
+                IsActive = model.IsActive,
+                ManufacturerId = model.ManufacturerId,
+                Manufacturer = MapManufacturer(model.Manufacturer)
+            };
+
+            if (model.Activities is not null)
+            {
+                dataModel.Activities = [];
+
+                for(int i = 0; i < model.Activities.Count; i++)
+                {
+                    dataModel.Activities.Add(MapActivity(model.Activities[i]));
+                }
+            }
+
+            return dataModel;
+        }
+
+        public static CoreModel MapModel(Model model)
+        {
+            if (model is null)
+            {
+                return null;
+            }
+
+            var coreModel = new CoreModel
+            {
+                ModelId = model.ModelId,
+                Name = model.Name,
+                DateCreated = model.DateCreated,
+                IsActive = model.IsActive,
+                ManufacturerId = model.ManufacturerId,
+                Manufacturer = MapManufacturer(model.Manufacturer)
+            };
+
+            if (model.Activities is not null)
+            {
+                coreModel.Activities = [];
+
+                for (int i = 0; i < model.Activities.Count; i++)
+                {
+                    coreModel.Activities.Add(MapActivity(model.Activities[i]));
+                }
+            }
+
+            return coreModel;
         }
         #endregion
 
