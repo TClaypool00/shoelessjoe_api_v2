@@ -57,7 +57,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return GetAllAsync(index, null);
         }
 
-        public async Task<List<CoreRole>> GetAllAsync(int? index = null, string search = null)
+        public async Task<List<CoreRole>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
@@ -66,31 +66,26 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
             }
 
-            search ??= string.Empty;
-
             ConfigureIndex(index);
 
-            List<Role> roles;
+            IQueryable<Role> query = _context.Roles;
 
-            if (string.IsNullOrEmpty(search))
-            {
-                roles = await _context.Roles
-                    .Take(_configuration.GetStandardTakeValue())
-                    .Skip(_index)
-                    .ToListAsync();
-            }
-            else
+            if (!string.IsNullOrEmpty(search))
             {
                 search = search.ToLower().Trim();
 
-                roles = await _context.Roles
-#pragma warning disable
-                    .Where(r => r.RoleName.ToLower().Contains(search))
-#pragma warning enable
-                    .Take(_configuration.GetStandardTakeValue())
-                    .Skip(_index)
-                    .ToListAsync();
+                query = query.Where(a => a.RoleName.ToLower().Trim().Contains(search));
             }
+
+            if (isActive.HasValue)
+            {
+                query = query.Where(a => a.IsActive ==  isActive.Value);
+            }
+
+            var roles = await query
+                .Take(_configuration.GetStandardTakeValue())
+                .Skip(_index)
+                .ToListAsync();
 
             if (roles.Count == 0)
             {
@@ -105,6 +100,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             return coreRoles;
+        }
+
+        public Task<List<CoreRole>> GetAllAsync(int? index = null, string search = null)
+        {
+            return GetAllAsync(index, search, null);
         }
 
         public async Task<CoreRole> GetByIdAsync(int id)

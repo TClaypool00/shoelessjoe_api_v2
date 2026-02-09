@@ -74,6 +74,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return GetAllAsync(index, null);
         }
 
+        public Task<List<CoreUser>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
+        {
+            throw new NotImplementedException();
+        }
+
         public async Task<List<CoreUser>> GetAllAsync(int? index = null, string search = null)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());

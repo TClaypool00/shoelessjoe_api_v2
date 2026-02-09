@@ -54,33 +54,36 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return GetAllAsync(index, null);
         }
 
-        public async Task<List<CoreFootOption>> GetAllAsync(int? index = null, string search = null)
+        public Task<List<CoreFootOption>> GetAllAsync(int? index = null, string search = null)
+        {
+            return GetAllAsync(index, search, null);
+        }
+
+        public async Task<List<CoreFootOption>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
         {
             ConfigureIndex(index);
 
-            List<FootOption> footOptions;
+            IQueryable<FootOption> query = _context.FootOptions;
 
-            if (string.IsNullOrEmpty(search))
-            {
-                footOptions = await _context.FootOptions
-                    .Take(_configuration.GetStandardTakeValue())
-                    .Skip(_index)
-                    .ToListAsync();
-            }
-            else
+            if (!string.IsNullOrEmpty(search))
             {
                 search = search.ToLower().Trim();
 
-                footOptions = await _context.FootOptions
-#pragma warning disable
-                    .Where(fo => fo.Name.ToLower().Trim().Contains(search))
-#pragma warning enable
-                    .Take(_configuration.GetStandardTakeValue())
-                    .Skip(_index)
-                    .ToListAsync();
+                query = query.Where(f => f.Name.ToLower().Trim() == search);
             }
 
-            if (footOptions == null || footOptions.Count == 0)
+            if (isActive.HasValue)
+            {
+                query = query.Where(f => f.IsActive == isActive.Value);
+            }
+
+            var footOptions = await query
+                .Take(_configuration.GetStandardTakeValue())
+                .Skip(_index)
+                .ToListAsync();
+
+
+            if (footOptions.Count == 0)
             {
                 throw new ShoelessJoeNotFound(_noEntitiesFoundMessage);
             }

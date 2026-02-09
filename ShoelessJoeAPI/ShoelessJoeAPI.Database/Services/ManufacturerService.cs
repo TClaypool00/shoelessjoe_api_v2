@@ -44,29 +44,33 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return GetAllAsync(index, null);
         }
 
-        public async Task<List<CoreManufacturer>> GetAllAsync(int? index = null, string search = null)
+        public async Task<List<CoreManufacturer>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
         {
             ConfigureIndex(index);
 
-            List<Manufacturer> dataManufacturers;
+            IQueryable<Manufacturer> query = _context.Manufacturers;
 
-            if (string.IsNullOrEmpty(search))
-            {
-                dataManufacturers = await _context.Manufacturers
-                    .Take(_configuration.GetStandardTakeValue())
-                    .Skip(_index)
-                    .ToListAsync();
-            }
-            else
+            if (!string.IsNullOrEmpty(search))
             {
                 search = search.ToLower().Trim();
 
-                dataManufacturers = await _context.Manufacturers
-                    .Where(m => m.ManufacturerName.ToLower().Trim().Contains(search))
-                    .Take(_configuration.GetStandardTakeValue())
-                    .Skip(_index)
-                    .ToListAsync();
+                query = query.Where(a => a.ManufacturerName.ToLower().Trim() == search);
             }
+
+            if (isActive.HasValue)
+            {
+                bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
+
+                if (!isAdmin && isActive.Value != false)
+                {
+                    throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                }
+            }
+
+            var dataManufacturers = await query
+                .Take(_configuration.GetStandardTakeValue())
+                .Skip(_index)
+                .ToListAsync();
 
             if (dataManufacturers == null || dataManufacturers.Count == 0)
             {
@@ -81,6 +85,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             return coreManufacturers;
+        }
+
+        public Task<List<CoreManufacturer>> GetAllAsync(int? index = null, string search = null)
+        {
+            return GetAllAsync(index, search, null);
         }
 
         public async Task<CoreManufacturer> GetByIdAsync(int id)
