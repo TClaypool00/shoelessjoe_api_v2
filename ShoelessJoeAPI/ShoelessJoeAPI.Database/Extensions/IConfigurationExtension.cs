@@ -14,12 +14,12 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         #region Global Application Error Messages
         public static string GetNoEntitiesFoundMessage(this IConfiguration configuration, Tables tables)
         {
-            return $"{tables}{GetValue(configuration, "GlobalApplicationErrors:NoEntitiesFoundMessage")}";
+            return $"{tables.ToString().SplitCamelCase()}{GetValue(configuration, "GlobalApplicationErrors:NoEntitiesFoundMessage")}";
         }
 
         public static string GetEntityNotFoundMessage(this IConfiguration configuration, Tables tables)
         {
-            return $"{tables} {GetValue(configuration, "GlobalApplicationErrors:EntityNotFoundMessage")}";
+            return $"{tables.ToString().SplitCamelCase()} {GetValue(configuration, "GlobalApplicationErrors:EntityNotFoundMessage")}";
         }
 
         public static string GetNewEntityIdMustBeZeroMessage(this IConfiguration configuration)
@@ -36,12 +36,12 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         #region Global Application OK Messages
         public static string GetEntityCreatedMessage(this IConfiguration configuration, Tables tables)
         {
-            return $"{tables} {GetValue(configuration, "GlobalApplicationOKMessages:EntityCreatedMessage")}";
+            return $"{tables.ToString().SplitCamelCase()} {GetValue(configuration, "GlobalApplicationOKMessages:EntityCreatedMessage")}";
         }
 
         public static string GetEntityUpdatedMessage(this IConfiguration configuration, Tables tables)
         {
-            return $"{tables} {GetValue(configuration, "GlobalApplicationOKMessages:EntityUpdatedMessage")}";
+            return $"{tables.ToString().SplitCamelCase()} {GetValue(configuration, "GlobalApplicationOKMessages:EntityUpdatedMessage")}";
         }
         #endregion
 
@@ -53,7 +53,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
 
         public static string GetEntityAlreadyExistsMessage(this IConfiguration configuration, Tables tables)
         {
-            return $"{tables} {GetTableErrorMessage(configuration, tables, "EntityExistsMessage")}";
+            return $"{tables.ToString().SplitCamelCase()} {GetTableErrorMessage(configuration, tables, "EntityExistsMessage")}";
         }
         #endregion
 
@@ -85,6 +85,8 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
             Manufacturer,
             Model,
             Role,
+            Shoe,
+            ShoeCollection,
             User
         }
         #endregion
