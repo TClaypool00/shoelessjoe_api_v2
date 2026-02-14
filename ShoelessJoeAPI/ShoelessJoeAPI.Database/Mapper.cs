@@ -10,7 +10,7 @@ namespace ShoelessJoeAPI.DataAccess
     public static class Mapper
     {
         #region Activities
-        public static Activity MapActivity(int? userId, int? role, List<string> items, int? footOptionId = null, int? manufacturerId = null, int? modelId = null)
+        public static Activity MapActivity(int? userId, int? role, List<string> items, int? footOptionId = null, int? manufacturerId = null, int? modelId = null, int? shoeId = null)
         {
             var dataActivity = new Activity
             {
@@ -18,7 +18,8 @@ namespace ShoelessJoeAPI.DataAccess
                 RoleId = role,
                 FootOptionId = footOptionId,
                 ManufacturerId = manufacturerId,
-                ModelId = modelId
+                ModelId = modelId,
+                ShoeId = shoeId
             };
 
             if (items is not null)
@@ -281,6 +282,160 @@ namespace ShoelessJoeAPI.DataAccess
                 Selected = role.Selected,
                 IsActive = role.IsActive
             };
+        }
+        #endregion
+
+        #region Shoes
+        public static Shoe MapShoe(CoreShoe shoe)
+        {
+            if (shoe is null)
+            {
+                return null;
+            }
+
+            var dataShoe = new Shoe
+            {
+                ShoeId = shoe.ShoeId,
+                Size = shoe.Size,
+                DateCreated = shoe.DateCreated,
+                IsActive = shoe.IsActive,
+                FootOptionId = shoe.FootOptionId,
+                ShoeCollectionId = shoe.ShoeCollectionId
+            };
+
+            if (shoe.Activities is not null)
+            {
+                dataShoe.Activities = [];
+
+                for (int i = 0; shoe.Activities.Count > 0; i++)
+                {
+                    dataShoe.Activities.Add(MapActivity(shoe.Activities[i]));
+                }
+            }
+
+            //TODO: Add purchase shoes
+
+            return dataShoe;
+        }
+
+        public static CoreShoe MapShoe(Shoe shoe)
+        {
+            if (shoe is null)
+            {
+                return null;
+            }
+
+            var coreShoe = new CoreShoe
+            {
+                ShoeId = shoe.ShoeId,
+                Size = shoe.Size,
+                DateCreated = shoe.DateCreated,
+                IsActive = shoe.IsActive,
+                FootOptionId = shoe.FootOptionId,
+                FootOption = MapFootOption(shoe.FootOption),
+                ShoeCollectionId = shoe.ShoeCollectionId,
+                ShoeCollection = MapShoeCollection(shoe.ShoeCollection)
+            };
+
+            if (shoe.Activities is not null)
+            {
+                coreShoe.Activities = [];
+
+                for (int i = 0; i < shoe.Activities.Count; i++)
+                {
+                    coreShoe.Activities.Add(MapActivity(shoe.Activities[i]));
+                }
+            }
+
+            //TODO: Add purchase shoes
+
+            return coreShoe;
+        }
+        #endregion
+
+        #region Shoe Collections
+        public static ShoeCollection MapShoeCollection(CoreShoeCollection shoeCollection)
+        {
+            if (shoeCollection is null)
+            {
+                return null;
+            }
+
+            var dataShoeCollection = new ShoeCollection
+            {
+                ShoeCollectionId = shoeCollection.ShoeCollectionId,
+                DateCreated = shoeCollection.DateCreated,
+                IsActive = shoeCollection.IsActive,
+                ModelId = shoeCollection.ModelId,
+                UserId = shoeCollection.UserId
+            };
+
+            if (shoeCollection.Activities is not null)
+            {
+                dataShoeCollection.Activities = [];
+
+                for(int i = 0; i < shoeCollection.Activities.Count; i++)
+                {
+                    dataShoeCollection.Activities.Add(MapActivity(shoeCollection.Activities[i]));
+                }
+            }
+
+            if (shoeCollection.Shoes is not null)
+            {
+                dataShoeCollection.Shoes = [];
+
+                for (int i = 0; i < shoeCollection.Shoes.Count; i++)
+                {
+                    dataShoeCollection.Shoes.Add(MapShoe(shoeCollection.Shoes[i]));
+                }
+            }
+
+            //TODO: Add Files
+
+            return dataShoeCollection;
+        }
+
+        public static CoreShoeCollection MapShoeCollection(ShoeCollection shoeCollection)
+        {
+            if (shoeCollection is null)
+            {
+                return null;
+            }
+
+            var coreShoeCollection = new CoreShoeCollection
+            {
+                ShoeCollectionId = shoeCollection.ShoeCollectionId,
+                DateCreated = shoeCollection.DateCreated,
+                IsActive = shoeCollection.IsActive,
+                ModelId = shoeCollection.ModelId,
+                Model = MapModel(shoeCollection.Model),
+                UserId = shoeCollection.UserId,
+                User = MapUser(shoeCollection.User)
+            };
+
+            if (shoeCollection.Activities is not null)
+            {
+                coreShoeCollection.Activities = [];
+
+                for (int i = 0; i < shoeCollection.Activities.Count; i++)
+                {
+                    coreShoeCollection.Activities.Add(MapActivity(shoeCollection.Activities[i]));
+                }
+            }
+
+            if (shoeCollection.Shoes is not null)
+            {
+                coreShoeCollection.Shoes = [];
+
+                for (int i = 0; i < shoeCollection.Shoes.Count; i++)
+                {
+                    coreShoeCollection.Shoes.Add(MapShoe(shoeCollection.Shoes[i]));
+                }
+            }
+
+            //TODO: Add Files
+
+            return coreShoeCollection;
         }
         #endregion
 
