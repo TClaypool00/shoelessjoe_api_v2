@@ -13,14 +13,19 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 #pragma warning enable
         }
 
-        public static async Task<bool> FootOptionExistsAsync(this DbSet<FootOption> footOptions, string name, int id)
+        public static Task<bool> FootOptionExistsAsync(this DbSet<FootOption> footOptions, string name, int id)
         {
-            return await footOptions.AnyAsync(f => f.Name.ToLower().Trim() == name.ToLower() && f.FootOptionId != id);
+            return footOptions.AnyAsync(f => f.Name.ToLower().Trim() == name.ToLower() && f.FootOptionId != id);
         }
 
-        public static async Task<bool> FootOptionExistsAsync(this DbSet<FootOption> footOptions, int id)
+        public static Task<bool> FootOptionExistsAsync(this DbSet<FootOption> footOptions, int id)
         {
-            return await footOptions.AnyAsync(f => f.FootOptionId == id);
+            return footOptions.AnyAsync(f => f.FootOptionId == id);
+        }
+
+        public static Task<string> GetNameByFootOptionId(this DbSet<FootOption> footOptions, int id)
+        {
+            return footOptions.Where(f => f.FootOptionId == id).Select(f => f.Name).FirstOrDefaultAsync();
         }
         #endregion
     }
