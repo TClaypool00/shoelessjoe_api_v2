@@ -260,11 +260,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (shoesToRemoved.Count > 0)
             {
-                _context.Shoes.RemoveRange(shoesToRemoved);
                 for (int i = 0; i < shoesToRemoved.Count; i++)
                 {
                     var shoe = shoesToRemoved[i];
 
+                    //TODO: Find a more efficient way to do this check.
                     if (!await _context.Shoes.ShoeExistsAsync(shoe.ShoeId))
                     {
                         throw new ShoelessJoeNotFound(_configuration.GetShoeNotFoundMessage());
@@ -273,7 +273,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                     shoe.IsActive = false;
 
                     //TODO: Put hard coded string in configuration
-                    changes.Add($"Shoe {shoesToRemoved[i].Size} has been removed");
+                    changes.Add("Shoe has been removed");
                 }
             }
 
