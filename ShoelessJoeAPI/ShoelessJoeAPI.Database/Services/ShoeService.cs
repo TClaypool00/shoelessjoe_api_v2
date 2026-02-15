@@ -127,7 +127,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 query = query.Where(a => a.ShoeCollection.UserId == userId.Value);
             }
 
-            //TODO: Find a way to only pull the date part of the DateCreated column in the query instead of pulling the entire column and comparing the date parts in memory. Put this in a extension method for DateTime
+
             if (dateCreated.HasValue)
             {
                 query = query.Where(a => a.DateCreated.Date == dateCreated.Value.Date);
@@ -213,31 +213,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             var changes = new List<string>();
 
-            if (shoe.Size != entity.Size)
-            {
-                shoe.Size = entity.Size;
-                changes.Add(_configuration.CreateActvityMessage(nameof(entity.Size), shoe.Size, entity.Size));
-            }
+            var ShoeUpdaes = await DataShoeExtension.UpdateShoe(shoe, entity, _configuration, _context, changes);
 
-            if (shoe.IsActive != entity.IsActive)
-            {
-                shoe.IsActive = entity.IsActive;
-                changes.Add(_configuration.CreateActvityMessage(nameof(entity.IsActive), shoe.IsActive, entity.IsActive));
-            }
-
-            if (shoe.FootOptionId != entity.FootOption.FootOptionId)
-            {
-                if (!await _context.FootOptions.FootOptionExistsAsync(entity.FootOption.FootOptionId))
-                {
-                    throw new ShoelessJoeNotFound(_configuration.GetFootOptionNotFoundMessage());
-                }
-
-                string oldFootOptionName = await _context.FootOptions.GetNameByFootOptionId(shoe.FootOptionId);
-                string newFootOptionName = await _context.FootOptions.GetNameByFootOptionId(entity.FootOption.FootOptionId);
-
-                shoe.FootOptionId = entity.FootOption.FootOptionId;
-                changes.Add(_configuration.CreateActvityMessage(nameof(entity.FootOption), oldFootOptionName, newFootOptionName));
-            }
+            changes.AddRange(ShoeUpdaes);
 
             if (shoe.ShoeCollectionId != entity.ShoeCollection.ShoeCollectionId)
             {
