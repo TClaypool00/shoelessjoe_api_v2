@@ -81,6 +81,7 @@ namespace ShoelessJoeAPI.App
             builder.Services.AddScoped<IFootOptionService, FootOptionService>();
             builder.Services.AddScoped<IManufacturerService, ManufacturerService>();
             builder.Services.AddScoped<IModelService, ModelService>();
+            builder.Services.AddScoped<IPurchaseMesssageService, PurchaseMessageService>();
             builder.Services.AddScoped<IRoleService, RoleService>();
             builder.Services.AddScoped<IShoeCollectionService, ShoeCollectionService>();
             builder.Services.AddScoped<IShoeService, ShoeService>();

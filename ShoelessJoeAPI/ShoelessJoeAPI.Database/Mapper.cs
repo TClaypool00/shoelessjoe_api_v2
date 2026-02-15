@@ -10,7 +10,7 @@ namespace ShoelessJoeAPI.DataAccess
     public static class Mapper
     {
         #region Activities
-        public static Activity MapActivity(int? userId, int? role, List<string> items, int? footOptionId = null, int? manufacturerId = null, int? modelId = null, int? shoeId = null, int? shoeCollectionId = null)
+        public static Activity MapActivity(int? userId, int? role, List<string> items, int? footOptionId = null, int? manufacturerId = null, int? modelId = null, int? shoeId = null, int? shoeCollectionId = null, int? fileId = null, int? purchaseMessageId = null)
         {
             var dataActivity = new Activity
             {
@@ -20,7 +20,9 @@ namespace ShoelessJoeAPI.DataAccess
                 ManufacturerId = manufacturerId,
                 ModelId = modelId,
                 ShoeId = shoeId,
-                ShoeCollectionId = shoeCollectionId
+                ShoeCollectionId = shoeCollectionId,
+                FileId = fileId,
+                PurchaseMessageId = purchaseMessageId
             };
 
             if (items is not null)
@@ -70,6 +72,72 @@ namespace ShoelessJoeAPI.DataAccess
                 RoleId = activity.RoleId,
                 Description = activity.Description,
             };
+        }
+        #endregion
+
+        #region Files
+        public static DataModels.File MapFile(CoreFile file)
+        {
+            if (file is null)
+            {
+                return null;
+            }
+            var dataFile = new DataModels.File
+            {
+                FileId = file.FileId,
+                FileName = file.FileName,
+                DateCreated = file.DateCreated,
+                IsActive = file.IsActive,
+                Description = file.Description,
+                FileData = file.FileData,
+                IsPrimaryPhoto = file.IsPrimaryPhoto,
+                PurchaseMessageId = file.PurchaseMessageId,
+                ShoeCollectionId = file.ShoeCollectionId
+            };
+
+            if (file.Activities is not null)
+            {
+                dataFile.Activities = [];
+                for (int i = 0; i < file.Activities.Count; i++)
+                {
+                    dataFile.Activities.Add(MapActivity(file.Activities[i]));
+                }
+            }
+
+            return dataFile;
+        }
+
+        public static CoreFile MapFile(DataModels.File file)
+        {
+            if (file is null)
+            {
+                return null;
+            }
+            var coreFile = new CoreFile
+            {
+                FileId = file.FileId,
+                FileName = file.FileName,
+                DateCreated = file.DateCreated,
+                IsActive = file.IsActive,
+                Description = file.Description,
+                FileData = file.FileData,
+                IsPrimaryPhoto = file.IsPrimaryPhoto,
+                PurchaseMessageId = file.PurchaseMessageId,
+                PurchaseMessage = MapPurchaseMessage(file.PurchaseMessage),
+                ShoeCollectionId = file.ShoeCollectionId,
+                ShoeCollection = MapShoeCollection(file.ShoeCollection)
+            };
+
+
+            if (file.Activities is not null)
+            {
+                coreFile.Activities = [];
+                for (int i = 0; i < file.Activities.Count; i++)
+                {
+                    coreFile.Activities.Add(MapActivity(file.Activities[i]));
+                }
+            }
+            return coreFile;
         }
         #endregion
 
@@ -249,6 +317,227 @@ namespace ShoelessJoeAPI.DataAccess
             }
 
             return coreModel;
+        }
+        #endregion
+
+        #region Purchases
+        public static Purchase MapPurchase(CorePurchase purchase)
+        {
+            if (purchase is null)
+            {
+                return null;
+            }
+            var dataPurchase = new Purchase
+            {
+                PurchaseId = purchase.PurchaseId,
+                DateCreated = purchase.DateCreated,
+                IsActive = purchase.IsActive,
+                DatePurchased = purchase.DatePurchased,
+                BuyerId = purchase.BuyerId,
+            };
+
+            if (purchase.Activities is not null)
+            {
+                dataPurchase.Activities = [];
+                for (int i = 0; i < purchase.Activities.Count; i++)
+                {
+                    dataPurchase.Activities.Add(MapActivity(purchase.Activities[i]));
+                }
+            }
+
+            if (purchase.PurchaseMessages is not null)
+            {
+                dataPurchase.PurchaseMessages = [];
+                for (int i = 0; i < purchase.PurchaseMessages.Count; i++)
+                {
+                    dataPurchase.PurchaseMessages.Add(MapPurchaseMessage(purchase.PurchaseMessages[i]));
+                }
+            }
+
+            if (purchase.PurchaseShoes is not null)
+            {
+                dataPurchase.PurchaseShoes = [];
+                for (int i = 0; i < purchase.PurchaseShoes.Count; i++)
+                {
+                    dataPurchase.PurchaseShoes.Add(MapPurchaseShoe(purchase.PurchaseShoes[i]));
+                }
+            }
+
+            return dataPurchase;
+        }
+
+        public static CorePurchase MapPurchase(Purchase purchase)
+        {
+            if (purchase is null)
+            {
+                return null;
+            }
+            var corePurchase = new CorePurchase
+            {
+                PurchaseId = purchase.PurchaseId,
+                DateCreated = purchase.DateCreated,
+                IsActive = purchase.IsActive,
+                DatePurchased = purchase.DatePurchased,
+                BuyerId = purchase.BuyerId,
+                Buyer = MapUser(purchase.Buyer),
+            };
+            if (purchase.Activities is not null)
+            {
+                corePurchase.Activities = [];
+                for (int i = 0; i < purchase.Activities.Count; i++)
+                {
+                    corePurchase.Activities.Add(MapActivity(purchase.Activities[i]));
+                }
+            }
+            if (purchase.PurchaseMessages is not null)
+            {
+                corePurchase.PurchaseMessages = [];
+                for (int i = 0; i < purchase.PurchaseMessages.Count; i++)
+                {
+                    corePurchase.PurchaseMessages.Add(MapPurchaseMessage(purchase.PurchaseMessages[i]));
+                }
+            }
+            if (purchase.PurchaseShoes is not null)
+            {
+                corePurchase.PurchaseShoes = [];
+                for (int i = 0; i < purchase.PurchaseShoes.Count; i++)
+                {
+                    corePurchase.PurchaseShoes.Add(MapPurchaseShoe(purchase.PurchaseShoes[i]));
+                }
+            }
+            return corePurchase;
+        }
+        #endregion
+
+        #region Purchase Messages
+        public static PurchaseMessage MapPurchaseMessage(CorePurchaseMessage purchaseMessage)
+        {
+            if (purchaseMessage is null)
+            {
+                return null;
+            }
+            var dataPurchaseMessage = new PurchaseMessage
+            {
+                PurchaseMessageId = purchaseMessage.PurchaseMessageId,
+                Message = purchaseMessage.Message,
+                DateCreated = purchaseMessage.DateCreated,
+                IsActive = purchaseMessage.IsActive,
+                SenderId = purchaseMessage.SenderId,
+                PurchaseId = purchaseMessage.PurchaseId,
+            };
+
+            if (purchaseMessage.Activities is not null)
+            {
+                dataPurchaseMessage.Activities = [];
+                for (int i = 0; i < purchaseMessage.Activities.Count; i++)
+                {
+                    dataPurchaseMessage.Activities.Add(MapActivity(purchaseMessage.Activities[i]));
+                }
+            }
+
+            if (purchaseMessage.Files is not null)
+            {
+                dataPurchaseMessage.Files = [];
+                for (int i = 0; i < purchaseMessage.Files.Count; i++)
+                {
+                    dataPurchaseMessage.Files.Add(MapFile(purchaseMessage.Files[i]));
+                }
+            }
+
+            return dataPurchaseMessage;
+        }
+
+        public static CorePurchaseMessage MapPurchaseMessage(PurchaseMessage purchaseMessage)
+        {
+            if (purchaseMessage is null)
+            {
+                return null;
+            }
+            var corePurchaseMessage = new CorePurchaseMessage
+            {
+                PurchaseMessageId = purchaseMessage.PurchaseMessageId,
+                Message = purchaseMessage.Message,
+                DateCreated = purchaseMessage.DateCreated,
+                IsActive = purchaseMessage.IsActive,
+                SenderId = purchaseMessage.SenderId,
+                Sender = MapUser(purchaseMessage.Sender),
+                PurchaseId = purchaseMessage.PurchaseId,
+                Purchase = MapPurchase(purchaseMessage.Purchase)
+            };
+            if (purchaseMessage.Activities is not null)
+            {
+                corePurchaseMessage.Activities = [];
+                for (int i = 0; i < purchaseMessage.Activities.Count; i++)
+                {
+                    corePurchaseMessage.Activities.Add(MapActivity(purchaseMessage.Activities[i]));
+                }
+            }
+            if (purchaseMessage.Files is not null)
+            {
+                corePurchaseMessage.Files = [];
+                for (int i = 0; i < purchaseMessage.Files.Count; i++)
+                {
+                    corePurchaseMessage.Files.Add(MapFile(purchaseMessage.Files[i]));
+                }
+            }
+            return corePurchaseMessage;
+        }
+        #endregion
+
+        #region Purchase Shoes
+        public static PurchaseShoe MapPurchaseShoe(CorePurchaseShoe purchaseShoe)
+        {
+            if (purchaseShoe is null)
+            {
+                return null;
+            }
+            var dataPurchaseShoe = new PurchaseShoe
+            {
+                PurchaseShoeId = purchaseShoe.PurchaseShoeId,
+                PurchaseId = purchaseShoe.PurchaseId,
+                ShoeId = purchaseShoe.ShoeId,
+                DateCreated = purchaseShoe.DateCreated,
+                IsActive = purchaseShoe.IsActive
+            };
+
+            if (purchaseShoe.Activities is not null)
+            {
+                dataPurchaseShoe.Activities = [];
+                for (int i = 0; i < purchaseShoe.Activities.Count; i++)
+                {
+                    dataPurchaseShoe.Activities.Add(MapActivity(purchaseShoe.Activities[i]));
+                }
+            }
+
+            return dataPurchaseShoe;
+        }
+
+        public static CorePurchaseShoe MapPurchaseShoe(PurchaseShoe purchaseShoe)
+        {
+            if (purchaseShoe is null)
+            {
+                return null;
+            }
+            var corePurchaseShoe = new CorePurchaseShoe
+            {
+                PurchaseShoeId = purchaseShoe.PurchaseShoeId,
+                PurchaseId = purchaseShoe.PurchaseId,
+                Purchase = MapPurchase(purchaseShoe.Purchase),
+                ShoeId = purchaseShoe.ShoeId,
+                Shoe = MapShoe(purchaseShoe.Shoe),
+                DateCreated = purchaseShoe.DateCreated,
+                IsActive = purchaseShoe.IsActive
+            };
+
+            if (purchaseShoe.Activities is not null)
+            {
+                corePurchaseShoe.Activities = [];
+                for (int i = 0; i < purchaseShoe.Activities.Count; i++)
+                {
+                    corePurchaseShoe.Activities.Add(MapActivity(purchaseShoe.Activities[i]));
+                }
+            }
+            return corePurchaseShoe;
         }
         #endregion
 
