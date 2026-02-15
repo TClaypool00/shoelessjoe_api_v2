@@ -1,0 +1,316 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using ShoelessJoeAPI.Core.CoreModels;
+using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.DataAccess.CustomExceptions;
+using ShoelessJoeAPI.DataAccess.DataModels;
+using ShoelessJoeAPI.DataAccess.Extensions;
+using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
+using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
+
+namespace ShoelessJoeAPI.DataAccess.Services
+{
+    public class ShoeCollectionService : ServiceHelper, IShoeCollectionService
+    {
+        #region Constructors
+        public ShoeCollectionService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
+        {
+            _noEntitiesFoundMessage = _configuration.GetNoShoeCollectionsFoundMessage();
+            _entityNotFoundMessage = _configuration.GetShoeCollectionNotFoundMessage();
+            _entityCreatedMessage = _configuration.GetShoeCollectionCreatedMessage();
+            _entityUpdatedMessage = _configuration.GetShoeCollectionUpdatedMessage();
+            _entityAlreadyExistsMessage = _configuration.GetShoeCollectionAlreadyExistsMessage();
+        }
+        #endregion
+
+        #region Public Methods
+        public async Task<CoreShoeCollection> CreateAsync(CoreShoeCollection entity)
+        {
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
+
+            if (!_httpContextAccessor.IdMatchesUserId(entity.User.UserId, isAdmin))
+            {
+                throw new ApplicationException(_configuration.GetUnauthorizedMessage());
+            }
+
+            var dataShoeCollection = Mapper.MapShoeCollection(entity);
+
+            await _context.ShoeCollections.AddAsync(dataShoeCollection);
+            await SaveAsync();
+
+            entity.ShoeCollectionId = dataShoeCollection.ShoeCollectionId;
+
+            return entity;
+        }
+
+        public async Task<List<CoreShoeCollection>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null, int? modelId = null, int? userId = null)
+        {
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
+
+            if (!isAdmin && !userId.HasValue)
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
+             ConfigureIndex(index);
+
+            IQueryable<ShoeCollection> query = _context.ShoeCollections;
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                search = search.ToLower().Trim();
+
+#pragma warning disable
+                query = query.Where(a => a.User.FirstName.ToLower().Contains(search) || a.User.LastName.ToLower().Contains(search) || a.Model.Name.ToLower().Contains(search) || a.Model.Manufacturer.ManufacturerName.ToLower().Contains(search));
+#pragma warning enable
+            }
+
+            if (isActive.HasValue)
+            {
+                query = query.Where(a => a.IsActive == isActive);
+            }
+
+            if (dateCreated.HasValue)
+            {
+                query = query.Where(a => a.DateCreated.Date == dateCreated.Value.Date);
+            }
+
+            if (modelId.HasValue)
+            {
+                query = query.Where(a => a.ModelId == modelId);
+            }
+
+            if (userId.HasValue)
+            {
+                if (!_httpContextAccessor.IdMatchesUserId(userId.Value, isAdmin))
+                {
+                    throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                }
+
+                query = query.Where(a => a.UserId == userId);
+            }
+
+            var shoeCollections = await query
+                .Take(_configuration.GetStandardTakeValue())
+                .Skip(_index)
+                .ToListAsync();
+
+            if (shoeCollections.Count == 0)
+            {
+                throw new ShoelessJoeNotFound(_noEntitiesFoundMessage);
+            }
+
+            var coreShoeCollections = new List<CoreShoeCollection>();
+
+            for (int i = 0; i < shoeCollections.Count; i++)
+            {
+                coreShoeCollections.Add(Mapper.MapShoeCollection(shoeCollections[i]));
+            }
+
+            return coreShoeCollections;
+        }
+
+        public Task<List<CoreShoeCollection>> GetAllAsync(int? index = null)
+        {
+            return GetAllAsync(index, null);
+        }
+
+        public Task<List<CoreShoeCollection>> GetAllAsync(int? index = null, string search = null)
+        {
+            return GetAllAsync(index, search, null);
+        }
+
+        public Task<List<CoreShoeCollection>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
+        {
+            return GetAllAsync(index, search, isActive, null);
+        }
+
+        public async Task<CoreShoeCollection> GetByIdAsync(int id)
+        {
+            int userId = _httpContextAccessor.GetUserId();
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            bool shoeCollectionExists;
+
+            if (isAdmin)
+            {
+                shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(id);
+            }
+            else
+            {
+                shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(id, userId);
+            }
+
+            if (!shoeCollectionExists)
+            {
+                throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            var shoeCollection = await _context.ShoeCollections
+                .Where(a => a.ShoeCollectionId == id)
+                .Select(DataShoeCollectionExtension.GetFullShoeCollectionExpression())
+                .FirstOrDefaultAsync();
+
+            shoeCollection.Shoes = await _context.Shoes
+                .Select(DataShoeExtension.GetMultiExpression())
+                .Where(s => s.ShoeCollectionId == shoeCollection.ShoeCollectionId).ToListAsync();
+
+            shoeCollection.Files = await _context.Files
+                .Select(DataFileExtension.GetMultiExpression())
+                .Where(f => f.ShoeCollectionId == shoeCollection.ShoeCollectionId).ToListAsync();
+
+            return Mapper.MapShoeCollection(shoeCollection);
+        }
+
+        public async Task<CoreShoeCollection> UpdateAsync(CoreShoeCollection entity)
+        {
+            int userId = _httpContextAccessor.GetUserId();
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            bool shoeCollectionExists;
+
+            if (isAdmin)
+            {
+                shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(entity.ShoeCollectionId);
+            }
+            else
+            {
+                shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(entity.ShoeCollectionId, userId);
+            }
+
+            if (!shoeCollectionExists)
+            {
+                throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            var shoeCollection = await _context.ShoeCollections.FindAsync(entity.ShoeCollectionId);
+
+            var changes = new List<string>();
+            var totalChanges = new List<string>();
+
+            if (shoeCollection.IsActive != entity.IsActive)
+            {
+                shoeCollection.IsActive = entity.IsActive;
+                changes.Add(_configuration.CreateActvityMessage(nameof(entity.IsActive), shoeCollection.IsActive, entity.IsActive));
+            }
+
+            if (shoeCollection.ModelId != entity.Model.ModelId)
+            {
+                if (!await _context.Models.ModelExistsAsync(entity.Model.ModelId))
+                {
+                    throw new ShoelessJoeNotFound(_configuration.GetModelNotFoundMessage());
+                }
+
+                string oldModelName = await _context.Models.GetModelNameById(shoeCollection.ModelId);
+                string newModelName = await _context.Models.GetModelNameById(entity.Model.ModelId);
+
+                shoeCollection.ModelId = entity.Model.ModelId;
+                changes.Add(_configuration.CreateActvityMessage(nameof(entity.Model), oldModelName, newModelName));
+            }
+
+            if (shoeCollection.UserId != entity.User.UserId)
+            {
+                bool userExists;
+
+                if (!_httpContextAccessor.IdMatchesUserId(entity.User.UserId, isAdmin))
+                {
+                    throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                }
+
+                if (!await _context.Users.ExistsByIdAsync(entity.User.UserId))
+                {
+                    throw new ShoelessJoeNotFound(_configuration.GetUserNotFoundMessage());
+                }
+                string oldUserName = await _context.Users.GetFullNameByUserId(shoeCollection.UserId);
+                string newUserName = await _context.Users.GetFullNameByUserId(entity.User.UserId);
+                shoeCollection.UserId = entity.User.UserId;
+                changes.Add(_configuration.CreateActvityMessage(nameof(entity.User), oldUserName, newUserName));
+            }
+
+            var dataShoes = await _context.Shoes.Where(s => s.ShoeCollectionId == shoeCollection.ShoeCollectionId).ToListAsync();
+            var formDataShoes = new List<Shoe>();
+
+            if (entity.Shoes != null)
+            {
+                for (int i = 0; i < entity.Shoes.Count; i++)
+                {
+                    formDataShoes.Add(Mapper.MapShoe(entity.Shoes[i]));
+                }
+            }
+
+            var shoesToAdded = dataShoes.Except(formDataShoes).ToList();
+            var shoesToRemoved = formDataShoes.Except(dataShoes).ToList();
+
+            if (shoesToAdded.Count > 0)
+            {
+                await _context.Shoes.AddRangeAsync(shoesToAdded);
+
+                int maxCountShoes = await _context.Shoes.Where(s => s.ShoeCollectionId == shoeCollection.ShoeCollectionId).CountAsync();
+
+                for (int i = 0; i < shoesToAdded.Count; i++)
+                {
+                    //TODO: Put hard coded string in configuration
+                    changes.Add($"Shoe {maxCountShoes + i + 1} has been added");
+                }
+
+            }
+
+            if (shoesToRemoved.Count > 0)
+            {
+                _context.Shoes.RemoveRange(shoesToRemoved);
+                for (int i = 0; i < shoesToRemoved.Count; i++)
+                {
+                    var shoe = shoesToRemoved[i];
+
+                    if (!await _context.Shoes.ShoeExistsAsync(shoe.ShoeId))
+                    {
+                        throw new ShoelessJoeNotFound(_configuration.GetShoeNotFoundMessage());
+                    }
+
+                    shoe.IsActive = false;
+
+                    //TODO: Put hard coded string in configuration
+                    changes.Add($"Shoe {shoesToRemoved[i].Size} has been removed");
+                }
+            }
+
+            var shoesToUpdated = dataShoes.Intersect(formDataShoes).ToList();
+
+            for (int i = 0; i < shoesToUpdated.Count; i++)
+            {
+                var shoe = shoesToUpdated[i];
+                var formShoe = formDataShoes.FirstOrDefault(s => s.ShoeId == shoe.ShoeId);
+
+                var shoeUpdates = await DataShoeExtension.UpdateShoe(shoe, Mapper.MapShoe(formShoe), _configuration, _context, changes);
+                totalChanges.AddRange(shoeUpdates);
+
+                if (shoeUpdates.Count > 0)
+                {
+                    var shoeActivity = Mapper.MapActivity(null, null, shoeUpdates, null, null, null, shoe.ShoeId);
+
+                    await _context.Activities.AddAsync(shoeActivity);
+                }
+            }
+
+            //TODO: Add file updates
+
+            if (totalChanges.Count > 0)
+            {
+                if (changes.Count > 0)
+                {
+                    var activity = Mapper.MapActivity(null, null, changes, null, null, null, null, shoeCollection.ShoeCollectionId);
+
+                    await _context.Activities.AddAsync(activity);
+                }
+
+                await SaveAsync();
+            }
+
+            return entity;
+        }
+        #endregion
+    }
+}

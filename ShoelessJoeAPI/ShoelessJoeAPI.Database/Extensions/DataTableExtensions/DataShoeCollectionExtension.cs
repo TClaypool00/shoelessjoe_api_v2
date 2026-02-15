@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ShoelessJoeAPI.DataAccess.DataModels;
+using System.Linq.Expressions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
@@ -22,6 +23,32 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .Where(a => a.ModelId == modelId && a.UserId == userId)
                 .Select(b => b.ShoeCollectionId)
                 .FirstOrDefaultAsync();
+        }
+
+        public static Expression<Func<ShoeCollection, ShoeCollection>> GetFullShoeCollectionExpression()
+        {
+            return s => new ShoeCollection
+            {
+                ShoeCollectionId = s.ShoeCollectionId,
+                DateCreated = s.DateCreated,
+                IsActive = s.IsActive,
+                User = new User
+                {
+                    UserId = s.User.UserId,
+                    FirstName = s.User.FirstName,
+                    LastName = s.User.LastName
+                },
+                Model = new Model
+                {
+                    ModelId = s.Model.ModelId,
+                    Name = s.Model.Name,
+                    Manufacturer = new Manufacturer
+                    {
+                        ManufacturerId = s.Model.Manufacturer.ManufacturerId,
+                        ManufacturerName = s.Model.Manufacturer.ManufacturerName,
+                    }
+                }
+            };
         }
         #endregion
     }

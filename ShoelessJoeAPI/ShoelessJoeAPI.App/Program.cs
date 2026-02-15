@@ -82,6 +82,8 @@ namespace ShoelessJoeAPI.App
             builder.Services.AddScoped<IManufacturerService, ManufacturerService>();
             builder.Services.AddScoped<IModelService, ModelService>();
             builder.Services.AddScoped<IRoleService, RoleService>();
+            builder.Services.AddScoped<IShoeCollectionService, ShoeCollectionService>();
+            builder.Services.AddScoped<IShoeService, ShoeService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.TryAddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
