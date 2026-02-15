@@ -81,9 +81,12 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         #region Enums
         public enum Tables
         {
+            File,
             FootOption,
             Manufacturer,
             Model,
+            Purchase,
+            PurchaseMessage,
             Role,
             Shoe,
             ShoeCollection,
