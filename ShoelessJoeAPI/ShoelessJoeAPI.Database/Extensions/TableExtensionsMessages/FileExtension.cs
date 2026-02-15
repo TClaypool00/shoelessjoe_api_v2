@@ -1,0 +1,34 @@
+﻿using Microsoft.Extensions.Configuration;
+
+namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
+{
+    public static class FileExtension
+    {
+        #region Public Methods
+        public static string GetNoFilesFoundMessage(this IConfiguration configuration)
+        {
+            return configuration.GetNoEntitiesFoundMessage(IConfigurationExtension.Tables.File);
+        }
+
+        public static string GetFileNotFoundMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityNotFoundMessage(IConfigurationExtension.Tables.File);
+        }
+
+        public static string GetFileCreatedMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityCreatedMessage(IConfigurationExtension.Tables.File);
+        }
+
+        public static string GetFileUpdatedMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityUpdatedMessage(IConfigurationExtension.Tables.File);
+        }
+
+        public static string GetFileAlreadyExistsMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityAlreadyExistsMessage(IConfigurationExtension.Tables.File);
+        }
+        #endregion
+    }
+}
