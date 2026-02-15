@@ -76,6 +76,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .FirstOrDefaultAsync();
         }
 
+        public static Task<string> GetFullNameByUserId(this DbSet<User> users, int id)
+        {
+            return users
+                .Where(a => a.UserId == id)
+                .Select(a => $"{a.FirstName} {a.LastName}")
+                .FirstOrDefaultAsync();
+        }
+
         public static string HashPassword(string password)
         {
             return BCrypt.Net.BCrypt.HashPassword(password);
