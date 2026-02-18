@@ -25,6 +25,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .FirstOrDefaultAsync();
         }
 
+        #region Expression Methods
         public static Expression<Func<ShoeCollection, ShoeCollection>> GetFullShoeCollectionExpression()
         {
             return s => new ShoeCollection
@@ -50,6 +51,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 }
             };
         }
+        #endregion
         #endregion
     }
 }

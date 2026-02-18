@@ -4,6 +4,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 {
     public class RefreshToken
     {
+        #region Public Properties
         [Key]
         public int RefreshTokenId { get; set; }
 
@@ -17,6 +18,6 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [Required]
         public int UserId { get; set; }
         public User User { get; set; }
-
+        #endregion
     }
 }

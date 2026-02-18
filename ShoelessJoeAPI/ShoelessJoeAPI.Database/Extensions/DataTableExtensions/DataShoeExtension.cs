@@ -5,13 +5,13 @@ using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
 using System.Linq.Expressions;
-using System.Threading.Channels;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
     public static class DataShoeExtension
     {
         #region Public Methods
+        #region Extension Methods
         public static Task<bool> ShoeExistsAsync(this DbSet<Shoe> shoes, int id)
         {
             return shoes.AnyAsync(a => a.ShoeId == id);
@@ -42,6 +42,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         {
             return shoes.AnyAsync(a => a.ShoeId == shoeId && a.ShoeCollection.UserId == userId);
         }
+        #endregion
 
         public static async Task<List<string>> UpdateShoe(Shoe shoe, CoreShoe entity, IConfiguration configuration, ShoelessJoeDbContext context, List<string> changes)
         {

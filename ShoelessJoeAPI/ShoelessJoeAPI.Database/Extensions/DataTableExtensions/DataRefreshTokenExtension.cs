@@ -5,6 +5,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
     public static class DataRefreshTokenExtension
     {
+        #region Public Methods
         public static async Task<RefreshToken> GetNewRefreshToken(this DbSet<RefreshToken> refreshTokens, int userId, int refreshTokenLength)
         {
             string token;
@@ -28,7 +29,9 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 UserId = userId
             };
         }
+        #endregion
 
+        #region Private Methods
         private static string GenerateRefreshToken(int refreshTokenLength)
         {
             var randomNumber = new byte[refreshTokenLength];
@@ -36,5 +39,6 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             rng.GetBytes(randomNumber);
             return Convert.ToBase64String(randomNumber);
         }
+        #endregion
     }
 }

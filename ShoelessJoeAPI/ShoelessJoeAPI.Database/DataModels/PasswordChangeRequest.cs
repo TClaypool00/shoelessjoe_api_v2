@@ -5,6 +5,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 {
     public class PasswordChangeRequest
     {
+        #region Public Properties
         [Key]
         public int PasswordChangeRequestId { get; set; }
 
@@ -21,5 +22,6 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public User User { get; set; }
 
         public DateTime? DateCompleted { get; set; }
+        #endregion
     }
 }

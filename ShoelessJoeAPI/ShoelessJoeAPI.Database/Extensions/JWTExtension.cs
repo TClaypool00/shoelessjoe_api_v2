@@ -7,6 +7,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
 {
     public static class JWTExtension
     {
+        #region Public Methods
         public static int GetTokenExpiryMinutes(this IConfiguration configuration)
         {
             return int.Parse(configuration["JWT:ExpirationInMinutes"]);
@@ -70,5 +71,6 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         {
             return jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase);
         }
+        #endregion
     }
 }

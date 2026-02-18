@@ -4,6 +4,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 {
     public class UserRole
     {
+        #region Public Properties
         [Key]
         public int UserRoleId { get; set; }
 
@@ -14,5 +15,6 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [Required]
         public int RoleId { get; set; }
         public Role Role { get; set; }
+        #endregion
     }
 }

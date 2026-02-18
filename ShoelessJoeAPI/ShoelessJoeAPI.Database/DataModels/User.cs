@@ -5,7 +5,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 {
     public class User
     {
-        #region Properties
+        #region Public Properties
         [Key]
         public int UserId { get; set; }
 

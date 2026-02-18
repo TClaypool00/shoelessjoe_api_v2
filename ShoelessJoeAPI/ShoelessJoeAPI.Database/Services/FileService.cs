@@ -13,6 +13,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 {
     public class FileService : ServiceHelper, IFileService
     {
+        #region Constructors
         public FileService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
         {
             _noEntitiesFoundMessage = _configuration.GetNoFilesFoundMessage();
@@ -21,7 +22,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             _entityUpdatedMessage = _configuration.GetFileUpdatedMessage();
             _entityAlreadyExistsMessage = _configuration.GetFileAlreadyExistsMessage();
         }
+        #endregion
 
+        #region Public Methods
         public async Task<CoreFile> CreateAsync(CoreFile entity)
         {
             int userId = _httpContextAccessor.GetUserId();
@@ -345,5 +348,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             return entity;
         }
+        #endregion
     }
 }

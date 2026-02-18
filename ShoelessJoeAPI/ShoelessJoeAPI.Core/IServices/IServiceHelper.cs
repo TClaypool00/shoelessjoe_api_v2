@@ -2,7 +2,7 @@
 {
     public interface IServiceHelper<T>
     {
-        #region Methods
+        #region Public Methods
         public Task<List<T>> GetAllAsync(int? index = null);
         public Task<List<T>> GetAllAsync(int? index = null, string search = null);
         public Task<List<T>> GetAllAsync(int? index = null, string search = null, bool? isActive = null);

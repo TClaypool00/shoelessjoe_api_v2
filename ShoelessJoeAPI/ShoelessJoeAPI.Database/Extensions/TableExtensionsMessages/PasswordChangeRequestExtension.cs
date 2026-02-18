@@ -4,6 +4,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
 {
     public static class PasswordChangeRequestExtension
     {
+        #region Public Methods
         public static string GetPasswordChangeRequestOKMessage(this IConfiguration configuration, string key)
         {
             return configuration[$"PasswordChangeRequest:OKMessages:{key}"];
@@ -18,5 +19,6 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
         {
             return configuration[$"PasswordChangeRequest:Errors:{key}"];
         }
+        #endregion
     }
 }

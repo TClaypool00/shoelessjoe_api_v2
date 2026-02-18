@@ -5,6 +5,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 {
     public class Role
     {
+        #region Public Properties
         [Key]
         public int RoleId { get; set; }
 
@@ -15,10 +16,15 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [Required]
         public bool IsActive { get; set; }
 
+        #region Not Mapped
         [NotMapped]
         public bool Selected { get; set; }
+        #endregion
 
+        #region Lists
         public List<UserRole> UserRoles { get; set; }
         public List<Activity> Activities { get; set; }
+        #endregion
+        #endregion
     }
 }

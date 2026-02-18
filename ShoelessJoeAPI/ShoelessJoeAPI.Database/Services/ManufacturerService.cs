@@ -13,6 +13,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 {
     public class ManufacturerService : ServiceHelper, IManufacturerService
     {
+        #region Constructors
         public ManufacturerService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
         {
             _noEntitiesFoundMessage = _configuration.GetNoManufacturersFoundMessage();
@@ -21,7 +22,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             _entityUpdatedMessage = _configuration.GetManufacturerUpdatedMessage();
             _entityAlreadyExistsMessage = _configuration.GetManufacturerAlreadyExistsMessage();
         }
+        #endregion
 
+        #region Public Methods
         public async Task<CoreManufacturer> CreateAsync(CoreManufacturer entity)
         {
             if (await _context.Manufacturers.ManufacturerExistsAsync(entity.ManufacturerName))
@@ -132,7 +135,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             var dataManufacturer = await _context.Manufacturers.FindAsync(entity.ManufacturerId);
-            
+
             var changes = new List<string>();
 
             if (dataManufacturer.ManufacturerName != entity.ManufacturerName)
@@ -160,5 +163,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             return entity;
         }
+        #endregion
     }
 }

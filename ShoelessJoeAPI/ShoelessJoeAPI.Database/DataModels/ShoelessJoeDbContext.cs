@@ -4,7 +4,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 {
     public class ShoelessJoeDbContext(DbContextOptions<ShoelessJoeDbContext> options) : DbContext(options)
     {
-        #region Properties
+        #region Public Properties
         public DbSet<BlacklistedAccessToken> BlacklistedAccessTokens { get; set; }
         public DbSet<DescriptionItem> DescriptionItems { get; set; }
         public DbSet<File> Files { get; set; }

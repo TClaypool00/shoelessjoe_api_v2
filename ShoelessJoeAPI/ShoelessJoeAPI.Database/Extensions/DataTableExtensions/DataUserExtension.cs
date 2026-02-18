@@ -8,6 +8,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
     public static class DataUserExtension
     {
         #region Public Methods
+        #region Extension Methods
         public static Task<User> GetUserById(this DbSet<User> users, int id)
         {
             return users
@@ -83,7 +84,9 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .Select(a => $"{a.FirstName} {a.LastName}")
                 .FirstOrDefaultAsync();
         }
+        #endregion
 
+        #region Passord Methods
         public static string HashPassword(string password)
         {
             return BCrypt.Net.BCrypt.HashPassword(password);
@@ -98,7 +101,9 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         {
             return Regex.IsMatch(password, @"^(.{8,20}|[^0-9]*|[^A-Z])$");
         }
+        #endregion
 
+        #region Expression Methods
         public static Expression<Func<User, User>> GetMultiExpression()
         {
             return a => new User
@@ -140,6 +145,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         {
             return GetLoginExpression(null);
         }
+        #endregion
         #endregion
     }
 }
