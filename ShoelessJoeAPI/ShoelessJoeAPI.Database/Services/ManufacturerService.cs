@@ -35,6 +35,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             await SaveAsync();
 
             entity.ManufacturerId = dataManufacturer.ManufacturerId;
+            entity.Message = _entityCreatedMessage;
 
             return entity;
         }
@@ -154,6 +155,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                 await SaveAsync();
             }
+
+            entity.Message = _entityUpdatedMessage;
 
             return entity;
         }

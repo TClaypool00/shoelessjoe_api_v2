@@ -65,6 +65,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             await SaveAsync();
 
             entity.PurchaseMessageId = dataPurchaseMessage.PurchaseMessageId;
+            entity.Message = _entityCreatedMessage;
 
             return entity;
         }
@@ -223,10 +224,10 @@ namespace ShoelessJoeAPI.DataAccess.Services
             var changes = new List<string>();
             var totalChanges = new List<string>();
 
-            if (dataPurchaseMessage.Message != entity.Message)
+            if (dataPurchaseMessage.Message != entity.Text)
             {
-                changes.Add(_configuration.CreateActvityMessage(nameof(dataPurchaseMessage.Message), dataPurchaseMessage.Message, entity.Message));
-                dataPurchaseMessage.Message = entity.Message;
+                changes.Add(_configuration.CreateActvityMessage(nameof(dataPurchaseMessage.Message), dataPurchaseMessage.Message, entity.Text));
+                dataPurchaseMessage.Message = entity.Text;
             }
 
             if (dataPurchaseMessage.IsActive != entity.IsActive)
@@ -417,6 +418,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                 await SaveAsync();
             }
+
+            entity.Message = _entityUpdatedMessage;
 
             return entity;
         }

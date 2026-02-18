@@ -48,6 +48,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             await SaveAsync();
 
             entity.RoleId = dataRole.RoleId;
+            entity.Message = _entityCreatedMessage;
 
             return entity;
         }
@@ -169,6 +170,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 await _context.Activities.AddAsync(dataActivity);
                 await SaveAsync();
             }
+
+            entity.Message = _entityUpdatedMessage;
 
             return entity;
         }

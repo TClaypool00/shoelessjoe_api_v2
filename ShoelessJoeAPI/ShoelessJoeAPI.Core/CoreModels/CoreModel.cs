@@ -2,7 +2,7 @@
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
-    public class CoreModel : ICoreModel
+    public class CoreModel : ICoreModel, ICoreMessage
     {
         #region Private Fields
         private string _name;
@@ -34,6 +34,8 @@ namespace ShoelessJoeAPI.Core.CoreModels
 
         public int ManufacturerId { get; set; }
         public CoreManufacturer Manufacturer { get; set; }
+
+        public string Message { get; set; }
 
         #region Lists
         public List<CoreActivity> Activities { get; set; }

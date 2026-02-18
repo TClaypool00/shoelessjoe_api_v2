@@ -419,7 +419,7 @@ namespace ShoelessJoeAPI.DataAccess
             var dataPurchaseMessage = new PurchaseMessage
             {
                 PurchaseMessageId = purchaseMessage.PurchaseMessageId,
-                Message = purchaseMessage.Message,
+                Message = purchaseMessage.Text,
                 DateCreated = purchaseMessage.DateCreated,
                 IsActive = purchaseMessage.IsActive,
                 SenderId = purchaseMessage.SenderId,
@@ -456,7 +456,7 @@ namespace ShoelessJoeAPI.DataAccess
             var corePurchaseMessage = new CorePurchaseMessage
             {
                 PurchaseMessageId = purchaseMessage.PurchaseMessageId,
-                Message = purchaseMessage.Message,
+                Text = purchaseMessage.Message,
                 DateCreated = purchaseMessage.DateCreated,
                 IsActive = purchaseMessage.IsActive,
                 SenderId = purchaseMessage.SenderId,

@@ -45,6 +45,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             await SaveAsync();
 
             entity.FootOptionId = dataFootOption.FootOptionId;
+            entity.Message = _entityCreatedMessage;
 
             return entity;
         }
@@ -160,6 +161,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                 await SaveAsync();
             }
+
+            entity.Message = _entityUpdatedMessage;
 
             return entity;
         }

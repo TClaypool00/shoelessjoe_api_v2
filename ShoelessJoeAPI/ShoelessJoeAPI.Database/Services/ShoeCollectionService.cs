@@ -40,6 +40,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             await SaveAsync();
 
             entity.ShoeCollectionId = dataShoeCollection.ShoeCollectionId;
+            entity.Message = _entityCreatedMessage;
 
             return entity;
         }
@@ -308,6 +309,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                 await SaveAsync();
             }
+
+            entity.Message = _entityUpdatedMessage;
 
             return entity;
         }

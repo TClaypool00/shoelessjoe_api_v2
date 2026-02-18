@@ -1,6 +1,8 @@
-﻿namespace ShoelessJoeAPI.Core.CoreModels
+﻿using ShoelessJoeAPI.Core.CoreModels.Interfaces;
+
+namespace ShoelessJoeAPI.Core.CoreModels
 {
-    public class CoreRole
+    public class CoreRole : ICoreMessage
     {
         #region Private Fields
         private string _roleName;
@@ -28,6 +30,7 @@
         public bool IsActive { get; set; }
 
         public bool Selected { get; set; }
+        public string Message { get; set; }
         #endregion
     }
 }
