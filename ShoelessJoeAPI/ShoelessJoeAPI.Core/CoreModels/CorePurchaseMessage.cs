@@ -4,9 +4,28 @@ namespace ShoelessJoeAPI.Core.CoreModels
 {
     public class CorePurchaseMessage : ICoreModel, ICoreMessage
     {
+        #region Private Fields
+        private string _text;
+        #endregion
+
         #region Public Properties
         public int PurchaseMessageId { get; set; }
-        public string Text { get; set; }
+        public string Text
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_text))
+                {
+                    return string.Empty;
+                }
+
+                return _text.Trim();
+            }
+            set
+            {
+                _text = value;
+            }
+        }
         public bool IsActive { get; set; }
         public DateTime DateCreated { get; set; }
         public int PurchaseId { get; set; }
