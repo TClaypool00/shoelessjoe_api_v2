@@ -18,6 +18,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public string Description { get; set; }
 
         [Required]
+        //TODO: Possibly restrict file types and size in the future
         public byte[] FileData { get; set; }
 
         [Required]
