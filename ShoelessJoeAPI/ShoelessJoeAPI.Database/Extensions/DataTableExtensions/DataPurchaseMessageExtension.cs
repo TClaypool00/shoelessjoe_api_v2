@@ -17,7 +17,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return purchaseMessages.AnyAsync(pm => pm.PurchaseMessageId == purchaseMessageId);
         }
 
-        public static Task<bool> PurchaseMessageExists(this DbSet<PurchaseMessage> purchaseMessages, int purchaseMessageId, int userId)
+        public static Task<bool> PurchaseMessageExistsAsync(this DbSet<PurchaseMessage> purchaseMessages, int purchaseMessageId, int userId)
         {
             return purchaseMessages.AnyAsync(pm => pm.PurchaseMessageId == purchaseMessageId && pm.SenderId == userId);
         }

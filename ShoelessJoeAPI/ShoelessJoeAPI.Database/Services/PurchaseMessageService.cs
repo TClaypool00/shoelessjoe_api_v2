@@ -168,7 +168,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
             else
             {
-                purchaseMessageExists = await _context.PurchaseMessages.PurchaseMessageExists(id, userId);
+                purchaseMessageExists = await _context.PurchaseMessages.PurchaseMessageExistsAsync(id, userId);
             }
 
             if (!purchaseMessageExists)
@@ -203,7 +203,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
             else
             {
-                purchaseMessageExists = await _context.PurchaseMessages.PurchaseMessageExists(entity.PurchaseMessageId, userId);
+                purchaseMessageExists = await _context.PurchaseMessages.PurchaseMessageExistsAsync(entity.PurchaseMessageId, userId);
             }
 
             if (!purchaseMessageExists)
