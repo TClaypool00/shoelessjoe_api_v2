@@ -335,7 +335,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                     if (file.FileData != formFile.FileData)
                     {
-                        changes.Add(_configuration.CreateActvityMessage(nameof(file.FileData), file.FileData, formFile.FileData));
+                        //BSA Rule: Changing the file data will not be logged in the activity feed. This is because the file data can be very large and we don't want to log large amounts of data in the activity feed.
                         file.FileData = formFile.FileData;
                     }
 
