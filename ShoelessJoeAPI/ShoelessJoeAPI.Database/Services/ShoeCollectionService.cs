@@ -193,8 +193,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (shoeCollection.IsActive != entity.IsActive)
             {
-                shoeCollection.IsActive = entity.IsActive;
                 changes.Add(_configuration.CreateActvityMessage(nameof(entity.IsActive), shoeCollection.IsActive, entity.IsActive));
+                shoeCollection.IsActive = entity.IsActive;
             }
 
             if (shoeCollection.ModelId != entity.Model.ModelId)

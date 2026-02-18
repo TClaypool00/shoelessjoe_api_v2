@@ -47,14 +47,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         {
             if (shoe.Size != entity.Size)
             {
-                shoe.Size = entity.Size;
                 changes.Add(configuration.CreateActvityMessage(nameof(entity.Size), shoe.Size, entity.Size));
+                shoe.Size = entity.Size;
             }
 
             if (shoe.IsActive != entity.IsActive)
             {
-                shoe.IsActive = entity.IsActive;
                 changes.Add(configuration.CreateActvityMessage(nameof(entity.IsActive), shoe.IsActive, entity.IsActive));
+                shoe.IsActive = entity.IsActive;
             }
 
             if (shoe.FootOptionId != entity.FootOption.FootOptionId)
