@@ -1,0 +1,34 @@
+﻿using ShoelessJoeAPI.DataAccess.DataModels;
+using System.Linq.Expressions;
+
+namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
+{
+    public static class DataPurchaseShoeExtension
+    {
+        #region Public Methods
+        #region Expressions
+        public static Expression<Func<PurchaseShoe, PurchaseShoe>> GetMultiExpressions()
+        {
+            return ps => new PurchaseShoe
+            {
+                PurchaseShoeId = ps.PurchaseShoeId,
+                DateCreated = ps.DateCreated,
+                IsActive = ps.IsActive,
+                Shoe = new Shoe
+                {
+                    ShoeId = ps.Shoe.ShoeId,
+                    Size = ps.Shoe.Size,
+                    DateCreated = ps.Shoe.DateCreated,
+                    IsActive = ps.Shoe.IsActive,
+                    FootOption = new FootOption
+                    {
+                        FootOptionId = ps.Shoe.FootOption.FootOptionId,
+                        Name = ps.Shoe.FootOption.Name,
+                    }
+                }
+            };
+        }
+        #endregion
+        #endregion
+    }
+}
