@@ -22,6 +22,13 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 
         public DateTime? DatePurchased { get; set; }
 
+        #region Not Mapped
+        [NotMapped]
+        public int SellerId { get; set; }
+        [NotMapped]
+        public User Seller { get; set; }
+        #endregion
+
         #region Lists
         public List<Activity> Activities { get; set; }
         public List<PurchaseShoe> PurchaseShoes { get; set; }

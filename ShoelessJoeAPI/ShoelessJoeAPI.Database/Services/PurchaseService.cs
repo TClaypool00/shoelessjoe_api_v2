@@ -1,0 +1,327 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using ShoelessJoeAPI.Core.CoreModels;
+using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.DataAccess.CustomExceptions;
+using ShoelessJoeAPI.DataAccess.DataModels;
+using ShoelessJoeAPI.DataAccess.Extensions;
+using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
+using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
+
+namespace ShoelessJoeAPI.DataAccess.Services
+{
+    public class PurchaseService : ServiceHelper, IPurchaseService
+    {
+        public PurchaseService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
+        {
+            _noEntitiesFoundMessage = _configuration.GetNoPurchasesFoundMessage();
+            _entityNotFoundMessage = _configuration.GetPurchaseNotFoundMessage();
+            _entityCreatedMessage = _configuration.GetPurchaseCreatedMessage();
+            _entityUpdatedMessage = _configuration.GetPurchaseUpdatedMessage();
+            _entityAlreadyExistsMessage = _configuration.GetPurchaseAlreadyExistsMessage();
+        }
+
+        public async Task<CorePurchase> CreateAsync(CorePurchase entity)
+        {
+            int userId = _httpContextAccessor.GetUserId();
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            var dataPurchase = Mapper.MapPurchase(entity);
+
+            if (!_httpContextAccessor.IdMatchesUserId(dataPurchase.BuyerId, isAdmin))
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
+            var formShoeIds = dataPurchase.PurchaseShoes.Select(a => a.ShoeId).ToList();
+
+            var dataShoes = await _context.Shoes
+                .Where(a => a.IsActive == true && formShoeIds.Contains(a.ShoeId))
+                .ToListAsync();
+
+            if (dataShoes.Count == 0)
+            {
+                //TODO: Put hard-coded strings in appsettings.json
+                throw new ApplicationException("At least one shoe is required");
+            }
+
+            var dataShoeIds = dataShoes.Select(a => a.ShoeId).ToList();
+
+            var idsDoNotExists = dataShoeIds.Except(formShoeIds).ToList();
+
+            if (idsDoNotExists.Count > 0)
+            {
+                //TODO: Put hard-coded strings in appsettings.json
+                throw new ShoelessJoeNotFound($"Shoe ids {string.Join(',', idsDoNotExists)} do not exists.");
+            }
+
+            int buyerId = await _context.Shoes
+                .Where(a => a.ShoeId == dataShoeIds.FirstOrDefault())
+                .Select(a => a.ShoeCollection.UserId)
+                .FirstOrDefaultAsync();
+
+            if (buyerId == dataPurchase.BuyerId)
+            {
+                throw new ApplicationException("You cannot buy your own shoes.");
+            }
+
+
+            var purchaseShoeIds = await _context.PurchaseShoes
+                .Where(a => a.Purchase.BuyerId == dataPurchase.BuyerId && formShoeIds.Contains(a.ShoeId))
+                .Select(a => a.ShoeId)
+                .ToListAsync();
+
+            if (purchaseShoeIds.Count > 0)
+            {
+                //TODO: Put hard-coded strings in appsettings.json
+                throw new ApplicationException($"Shoe ids {string.Join(',', purchaseShoeIds)} are in a request.");
+            }
+
+            //TODO: May be able to optimize this by doing a group by shoe collection id in the original shoe query and then ensuring only one shoe collection id is returned. Would need to test performance of both ways.
+            if (dataShoes.Count > 1)
+            {
+                int shoeCollectionId = dataShoes[0].ShoeCollectionId;
+
+                for (int i = 1; i < dataShoes.Count; i++)
+                {
+                    if (dataShoes[i].ShoeId != shoeCollectionId)
+                    {
+                        throw new ApplicationException("Shoes must be from the same shoe collection");
+                    }
+                }
+            }
+
+
+            if (!dataPurchase.IsActive)
+            {
+                dataPurchase.IsActive = true;
+            }
+
+            await _context.Purchases.AddAsync(dataPurchase);
+            await SaveAsync();
+
+            entity.PurchaseId = dataPurchase.PurchaseId;
+            entity.Message = _entityCreatedMessage;
+            entity.DateCreated = dataPurchase.DateCreated;
+
+            return entity;
+        }
+
+        public async Task<List<CorePurchase>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null, DateTime? datePurchased = null, bool? purchased = null, int? buyerId = null, int? sellerId = null)
+        {
+            int userId = _httpContextAccessor.GetUserId();
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            ConfigureIndex(index);
+
+            IQueryable<Purchase> query = _context.Purchases;
+
+            if (isActive.HasValue)
+            {
+                query = query.Where(p => p.IsActive == isActive.Value);
+            }
+
+            if (dateCreated.HasValue)
+            {
+                query = query.Where(p => p.DateCreated.Date == dateCreated.Value.Date);
+            }
+
+            if (datePurchased.HasValue)
+            {
+                query = query.Where(p => p.DatePurchased.Value.Date == datePurchased.Value.Date);
+            }
+
+            if (purchased.HasValue)
+            {
+                if (purchased.Value)
+                {
+                    query = query.Where(p => p.DatePurchased.HasValue);
+                }
+                else
+                {
+                    query = query.Where(p => !p.DatePurchased.HasValue);
+                }
+            }
+
+            if (buyerId.HasValue)
+            {
+                if (!_httpContextAccessor.IdMatchesUserId(buyerId.Value, isAdmin))
+                {
+                    throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                }
+
+                query = query.Where(p => p.BuyerId == buyerId.Value);
+            }
+
+            if (sellerId.HasValue)
+            {
+                if (!_httpContextAccessor.IdMatchesUserId(sellerId.Value, isAdmin))
+                {
+                    throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                }
+
+                query = query.Where(p => p.PurchaseShoes.Any(s => s.Shoe.ShoeCollection.UserId == sellerId.Value));
+            }
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                search = search.ToLower().Trim();
+
+#pragma warning disable
+
+                //TODO: Add security to ensure users can only search for buyers they are involved in
+                query = query.Where(p => p.DateCreated.ToShortDateString().Contains(search) || p.DatePurchased.Value.ToShortDateString().Contains(search) || p.Buyer.FirstName.ToLower().Contains(search) || p.Buyer.LastName.ToLower().Contains(search));
+#pragma warning restore
+            }
+
+            var purchases = await query
+                .Select(DataPurchaseExtension.GetMultiExpression())
+                .Take(_configuration.GetStandardTakeValue())
+                .Skip(_index)
+                .ToListAsync();
+
+            if (purchases.Count == 0)
+            {
+                throw new ShoelessJoeNotFound(_noEntitiesFoundMessage);
+            }
+
+            var corePurchases = new List<CorePurchase>();
+
+            for (int i = 0; i < purchases.Count; i++)
+            {
+                corePurchases.Add(Mapper.MapPurchase(purchases[i]));
+            }
+
+            return corePurchases;
+        }
+
+        public Task<List<CorePurchase>> GetAllAsync(int? index = null)
+        {
+            return GetAllAsync(index, null);
+        }
+
+        public Task<List<CorePurchase>> GetAllAsync(int? index = null, string search = null)
+        {
+            return GetAllAsync(index, search, null);
+        }
+
+        public Task<List<CorePurchase>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
+        {
+            return GetAllAsync(index, search, isActive, null);
+        }
+
+        public async Task<CorePurchase> GetByIdAsync(int id)
+        {
+            int userId = _httpContextAccessor.GetUserId();
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            bool purchaseExists;
+
+            if (isAdmin)
+            {
+                purchaseExists = await _context.Purchases.PurchaseExistsAsync(id);
+            }
+            else
+            {
+                purchaseExists = await _context.Purchases.PurchaseExistsAsync(id, userId);
+            }
+
+            if (!purchaseExists)
+            {
+                throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            var dataPurchase = await _context.Purchases
+                .Select(DataPurchaseExtension.GetSingleExpression())
+                .FirstOrDefaultAsync(a => a.PurchaseId == id);
+
+            dataPurchase.Seller = await _context.Users
+                .Select(DataUserExtension.GetMultiExpression())
+                .FirstOrDefaultAsync(a => a.UserId == dataPurchase.SellerId);
+
+            dataPurchase.PurchaseShoes = await _context.PurchaseShoes
+                .Select(DataPurchaseShoeExtension.GetMultiExpressions())
+                .Where(a => a.PurchaseId == dataPurchase.PurchaseId)
+                .ToListAsync();
+
+            return Mapper.MapPurchase(dataPurchase);
+        }
+
+        public async Task<CorePurchase> UpdateAsync(CorePurchase entity)
+        {
+            int userId = _httpContextAccessor.GetUserId();
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            bool purchaseExists;
+
+            if (isAdmin)
+            {
+                purchaseExists = await _context.Purchases.PurchaseExistsAsync(entity.PurchaseId);
+            }
+            else
+            {
+                purchaseExists = await _context.Purchases.PurchaseExistsAsync(entity.PurchaseId, userId);
+            }
+
+            if (!purchaseExists)
+            {
+                throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            var dataPurchase = await _context.Purchases
+                .FindAsync(entity.PurchaseId);
+
+            var changes = new List<string>();
+
+            if (dataPurchase.IsActive != entity.IsActive)
+            {
+                changes.Add(_configuration.CreateActvityMessage(nameof(dataPurchase.IsActive), dataPurchase.IsActive, entity.IsActive));
+                dataPurchase.IsActive = entity.IsActive;
+            }
+
+            if (dataPurchase.BuyerId != entity.Buyer.UserId)
+            {
+                if (!isAdmin)
+                {
+                    throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                }
+
+                if (!await _context.Users.ExistsByIdAsync(entity.Buyer.UserId))
+                {
+                    throw new ShoelessJoeNotFound(_configuration.GetUserNotFoundMessage());
+                }
+
+                string newbuyerName = await _context.Users
+                    .GetFullNameByUserId(entity.Buyer.UserId);
+
+                string oldBuyerName = await _context.Users
+                    .GetFullNameByUserId(dataPurchase.BuyerId);
+
+                changes.Add(_configuration.CreateActvityMessage(nameof(dataPurchase.Buyer), oldBuyerName, newbuyerName));
+                dataPurchase.BuyerId = entity.Buyer.UserId;
+            }
+
+            //BSA Rule: Cannot change date pruchased in this method.
+            //BSA Rule: Cannot change PurchaseShoes in this method.
+            //TODO: May want to add a method for changing the shoes in a purchase and then ensure that the same rules are applied as in the create method.
+
+            if (changes.Count > 0)
+            {
+                var activity = Mapper.MapActivity(null, null, changes, null, null, null, null, null, null, null, dataPurchase.PurchaseId);
+
+                await _context.Activities.AddAsync(activity);
+
+                await SaveAsync();
+            }
+
+            entity.Message = _entityUpdatedMessage;
+
+            return entity;
+        }
+    }
+}

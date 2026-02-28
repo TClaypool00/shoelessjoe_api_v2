@@ -10,7 +10,7 @@ namespace ShoelessJoeAPI.DataAccess
     public static class Mapper
     {
         #region Activities
-        public static Activity MapActivity(int? userId, int? role, List<string> items, int? footOptionId = null, int? manufacturerId = null, int? modelId = null, int? shoeId = null, int? shoeCollectionId = null, int? fileId = null, int? purchaseMessageId = null)
+        public static Activity MapActivity(int? userId, int? role, List<string> items, int? footOptionId = null, int? manufacturerId = null, int? modelId = null, int? shoeId = null, int? shoeCollectionId = null, int? fileId = null, int? purchaseMessageId = null, int? purchaseId = null)
         {
             var dataActivity = new Activity
             {
@@ -22,7 +22,8 @@ namespace ShoelessJoeAPI.DataAccess
                 ShoeId = shoeId,
                 ShoeCollectionId = shoeCollectionId,
                 FileId = fileId,
-                PurchaseMessageId = purchaseMessageId
+                PurchaseMessageId = purchaseMessageId,
+                PurchaseId = purchaseId
             };
 
             if (items is not null)
@@ -380,6 +381,7 @@ namespace ShoelessJoeAPI.DataAccess
                 DatePurchased = purchase.DatePurchased,
                 BuyerId = purchase.BuyerId,
                 Buyer = MapUser(purchase.Buyer),
+                Seller = MapUser(purchase.Seller),
             };
             if (purchase.Activities is not null)
             {
