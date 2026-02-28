@@ -1,4 +1,5 @@
-﻿using ShoelessJoeAPI.DataAccess.DataModels;
+﻿using Microsoft.EntityFrameworkCore;
+using ShoelessJoeAPI.DataAccess.DataModels;
 using System.Linq.Expressions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
@@ -6,6 +7,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
     public static class DataPurchaseShoeExtension
     {
         #region Public Methods
+        public static Task<bool> PurchaseShoeExistsAsync(this DbSet<PurchaseShoe> purchaseShoes, int id)
+        {
+            return purchaseShoes.AnyAsync(a => a.PurchaseShoeId == id);
+        }
+
         #region Expressions
         public static Expression<Func<PurchaseShoe, PurchaseShoe>> GetMultiExpressions()
         {
