@@ -51,7 +51,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
             else
             {
-                purchaseExists = await _context.Purchases.PurchaseExist(entity.PurchaseId, entity.Sender.UserId);
+                purchaseExists = await _context.Purchases.PurchaseExistsAsync(entity.PurchaseId, entity.Sender.UserId);
             }
 
             if (!purchaseExists)
@@ -101,7 +101,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (purchaseId.HasValue)
             {
-                if (!isAdmin && !await _context.Purchases.PurchaseExist(purchaseId.Value, currentUserId))
+                if (!isAdmin && !await _context.Purchases.PurchaseExistsAsync(purchaseId.Value, currentUserId))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
