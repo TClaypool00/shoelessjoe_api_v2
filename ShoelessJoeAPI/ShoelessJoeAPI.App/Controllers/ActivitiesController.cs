@@ -20,9 +20,9 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         [HttpGet]
         [ProducesResponseType(typeof(List<ActivityViewModel>), 200)]
-        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, int? userId = null, int? roleId = null)
+        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, int? roleId = null, int? shoeCollectionId = null, int? shoeId = null, int? footOptionId = null, int? modelId = null, int? manufacturerId = null, int? purchaseId = null, int? purchaseShoeId = null, int? purchaseMessageId = null, int? fileId = null, DateTime? createdAt = null, int? userId = null)
         {
-            var coreActivities = await _activityService.GetAllActivitiesAsync(index, search, userId, roleId);
+            var coreActivities = await _activityService.GetAllActivitiesAsync(index, search, roleId, shoeCollectionId, shoeId, footOptionId, modelId, manufacturerId, purchaseId, purchaseShoeId, purchaseMessageId, fileId, createdAt, userId);
 
             var activityViewModels = new List<ActivityViewModel>();
 
