@@ -28,6 +28,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
 
+            //TODO: Check to see if Purchase already exists
+
             var dataPurchase = Mapper.MapPurchase(entity);
 
             if (!_httpContextAccessor.IdMatchesUserId(dataPurchase.BuyerId, isAdmin))
