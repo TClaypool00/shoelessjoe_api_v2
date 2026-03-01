@@ -16,6 +16,9 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [Required]
         public bool IsActive { get; set; }
 
+        [Required]
+        public DateTime DateCreated { get; set; }
+
         #region Not Mapped
         [NotMapped]
         public bool Selected { get; set; }
