@@ -2,7 +2,7 @@
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
-    public class CorePurchaseShoe : ICoreModel
+    public class CorePurchaseShoe : ICoreModel, ICoreMessage
     {
         #region Public Properties
         public int PurchaseShoeId { get; set; }
@@ -12,6 +12,7 @@ namespace ShoelessJoeAPI.Core.CoreModels
         public CorePurchase Purchase { get; set; }
         public int ShoeId { get; set; }
         public CoreShoe Shoe { get; set; }
+        public string Message { get; set; }
 
         #region Lists
         public List<CoreActivity> Activities { get; set; }

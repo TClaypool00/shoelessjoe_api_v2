@@ -12,6 +12,16 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return purchaseShoes.AnyAsync(a => a.PurchaseShoeId == id);
         }
 
+        public static Task<bool> PurchaseShoeExistsAsync(this DbSet<PurchaseShoe> purchaseShoes, int purchaseId, int shoeId)
+        {
+            return purchaseShoes.AnyAsync(a => a.PurchaseId == purchaseId && a.ShoeId == shoeId);
+        }
+
+        public static Task<bool> PurchaseShoeExistsAsync(this DbSet<PurchaseShoe> purchaseShoes, int purchaseId, int shoeId, int purchaseShoeId)
+        {
+            return purchaseShoes.AnyAsync(a => a.PurchaseId == purchaseId && a.ShoeId == shoeId && a.PurchaseShoeId != purchaseShoeId);
+        }
+
         public static Task<DateTime> GetDateCreatedAsync(this DbSet<PurchaseShoe> purchaseShoes, int id)
         {
             return purchaseShoes.Where(a => a.PurchaseShoeId == id).Select(a => a.DateCreated).FirstOrDefaultAsync();
@@ -27,13 +37,42 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 Shoe = new Shoe
                 {
                     ShoeId = ps.Shoe.ShoeId,
-                    Size = ps.Shoe.Size,
                     DateCreated = ps.Shoe.DateCreated,
-                    IsActive = ps.Shoe.IsActive,
                     FootOption = new FootOption
                     {
                         FootOptionId = ps.Shoe.FootOption.FootOptionId,
                         Name = ps.Shoe.FootOption.Name,
+                    }
+                }
+            };
+        }
+
+        public static Expression<Func<PurchaseShoe, PurchaseShoe>> GetSingleExpressions()
+        {
+            return ps => new PurchaseShoe
+            {
+                PurchaseShoeId = ps.PurchaseShoeId,
+                DateCreated = ps.DateCreated,
+                IsActive = ps.IsActive,
+                Shoe = new Shoe
+                {
+                    ShoeId = ps.Shoe.ShoeId,
+                    DateCreated = ps.Shoe.DateCreated,
+                    FootOption = new FootOption
+                    {
+                        FootOptionId = ps.Shoe.FootOption.FootOptionId,
+                        Name = ps.Shoe.FootOption.Name,
+                    }
+                },
+                Purchase = new Purchase
+                {
+                    PurchaseId = ps.Purchase.PurchaseId,
+                    DateCreated = ps.Purchase.DateCreated,
+                    Buyer = new User
+                    {
+                        UserId = ps.Purchase.Buyer.UserId,
+                        FirstName = ps.Purchase.Buyer.FirstName,
+                        LastName = ps.Purchase.Buyer.LastName,
                     }
                 }
             };
