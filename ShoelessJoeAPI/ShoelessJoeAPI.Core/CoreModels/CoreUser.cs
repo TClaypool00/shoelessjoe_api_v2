@@ -2,7 +2,7 @@
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
-    public class CoreUser : ICoreMessage, ICoreModelHelper
+    public class CoreUser : ICoreMessage
     {
         #region Private Fields
         private string _firstName;
@@ -104,13 +104,6 @@ namespace ShoelessJoeAPI.Core.CoreModels
 
         public List<CoreRole> Roles { get; set; }
         public List<CoreUserRole> UserRoles { get; set; }
-        #endregion
-
-        #region Public Methods
-        public bool ParamIdMatches(int id)
-        {
-            return UserId == id;
-        }
         #endregion
     }
 }
