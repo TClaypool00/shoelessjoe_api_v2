@@ -284,6 +284,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 for (int i = 0; i < filesToBeAdded.Count; i++)
                 {
                     //TODO: Put hard coded string in configuration
+                    //TODO: Add "Name" for ALL entities
                     changes.Add($"File {maxFileCount + i + 1 } has been been added.");
                 }
             }
