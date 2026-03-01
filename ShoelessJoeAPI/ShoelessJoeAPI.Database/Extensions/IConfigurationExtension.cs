@@ -90,6 +90,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
             Role,
             Shoe,
             ShoeCollection,
+            UserRole,
             User
         }
         #endregion

@@ -10,7 +10,7 @@ namespace ShoelessJoeAPI.DataAccess
     public static class Mapper
     {
         #region Activities
-        public static Activity MapActivity(int? userId, int? role, List<string> items, int? footOptionId = null, int? manufacturerId = null, int? modelId = null, int? shoeId = null, int? shoeCollectionId = null, int? fileId = null, int? purchaseMessageId = null, int? purchaseId = null)
+        public static Activity MapActivity(int? userId, int? role, List<string> items, int? footOptionId = null, int? manufacturerId = null, int? modelId = null, int? shoeId = null, int? shoeCollectionId = null, int? fileId = null, int? purchaseMessageId = null, int? purchaseId = null, int? userRoleId = null)
         {
             var dataActivity = new Activity
             {
@@ -23,7 +23,8 @@ namespace ShoelessJoeAPI.DataAccess
                 ShoeCollectionId = shoeCollectionId,
                 FileId = fileId,
                 PurchaseMessageId = purchaseMessageId,
-                PurchaseId = purchaseId
+                PurchaseId = purchaseId,
+                UserRoleId = userRoleId
             };
 
             if (items is not null)
@@ -728,6 +729,43 @@ namespace ShoelessJoeAPI.DataAccess
             //TODO: Add Files
 
             return coreShoeCollection;
+        }
+        #endregion
+
+        #region User Roles
+        public static UserRole MapUserRole(CoreUserRole userRole)
+        {
+            if (userRole is null)
+            {
+                return null;
+            }
+
+            return new UserRole
+            {
+                UserRoleId = userRole.UserRoleId,
+                UserId = userRole.User.UserId,
+                RoleId = userRole.Role.RoleId,
+                DateCreated = userRole.DateCreated,
+                IsActive = userRole.IsActive
+            };
+        }
+
+        public static CoreUserRole MapUserRole(UserRole userRole)
+        {
+            if (userRole is null)
+            {
+                return null;
+            }
+            return new CoreUserRole
+            {
+                UserRoleId = userRole.UserRoleId,
+                UserId = userRole.UserId,
+                User = MapUser(userRole.User),
+                RoleId = userRole.RoleId,
+                Role = MapRole(userRole.Role),
+                DateCreated = userRole.DateCreated,
+                IsActive = userRole.IsActive
+            };
         }
         #endregion
 
