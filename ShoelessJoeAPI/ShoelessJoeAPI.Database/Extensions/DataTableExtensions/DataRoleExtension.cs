@@ -6,18 +6,6 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
     public static class DataRoleExtension
     {
         #region Public Methods
-        public static Task<List<Role>> GetRolesByUserId(this DbSet<Role> roles, int userId)
-        {
-            return roles
-                .Select(r => new Role
-                {
-                    RoleId = r.RoleId,
-                    RoleName = r.RoleName,
-                    Selected = r.UserRoles.Any(ur => ur.UserId == userId)
-                })
-                .ToListAsync();
-        }
-
         public static Task<bool> RoleExistsAsync(this DbSet<Role> roles, int id)
         {
             return roles.AnyAsync(r => r.RoleId == id);
@@ -39,6 +27,25 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 return roles.AnyAsync(r => r.RoleName.ToLower().Trim() == name);
             }
         }
+
+        public static Task<string> GetRoleNameByIdAsync(this DbSet<Role> roles, int id)
+        {
+            return roles.Where(r => r.RoleId == id).Select(r => r.RoleName).FirstOrDefaultAsync();
+        }
+
+        #region Expressions
+        public static Task<List<Role>> GetRolesByUserId(this DbSet<Role> roles, int userId)
+        {
+            return roles
+                .Select(r => new Role
+                {
+                    RoleId = r.RoleId,
+                    RoleName = r.RoleName,
+                    Selected = r.UserRoles.Any(ur => ur.UserId == userId)
+                })
+                .ToListAsync();
+        }
+        #endregion
         #endregion
     }
 }
