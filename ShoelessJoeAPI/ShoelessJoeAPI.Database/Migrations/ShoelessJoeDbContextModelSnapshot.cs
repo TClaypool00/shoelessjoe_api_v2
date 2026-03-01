@@ -69,6 +69,9 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.Property<int?>("UserId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("UserRoleId")
+                        .HasColumnType("int");
+
                     b.HasKey("ActivityId");
 
                     b.HasIndex("FileId");
@@ -92,6 +95,8 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.HasIndex("ShoeId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("UserRoleId");
 
                     b.ToTable("Activities");
                 });
@@ -575,6 +580,12 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("UserRoleId"));
 
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
 
@@ -617,7 +628,7 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                         .HasForeignKey("PurchaseMessageId");
 
                     b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.PurchaseShoe", "PurchaseShoe")
-                        .WithMany()
+                        .WithMany("Activities")
                         .HasForeignKey("PurchaseShoeId");
 
                     b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.Role", "Role")
@@ -635,6 +646,10 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.User", "User")
                         .WithMany("Activities")
                         .HasForeignKey("UserId");
+
+                    b.HasOne("ShoelessJoeAPI.DataAccess.DataModels.UserRole", "UserRole")
+                        .WithMany()
+                        .HasForeignKey("UserRoleId");
 
                     b.Navigation("File");
 
@@ -657,6 +672,8 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.Navigation("ShoeCollection");
 
                     b.Navigation("User");
+
+                    b.Navigation("UserRole");
                 });
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.DescriptionItem", b =>
@@ -869,6 +886,11 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.Navigation("Activities");
 
                     b.Navigation("Files");
+                });
+
+            modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.PurchaseShoe", b =>
+                {
+                    b.Navigation("Activities");
                 });
 
             modelBuilder.Entity("ShoelessJoeAPI.DataAccess.DataModels.Role", b =>

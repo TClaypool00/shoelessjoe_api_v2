@@ -15,6 +15,12 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [Required]
         public int RoleId { get; set; }
         public Role Role { get; set; }
+
+        [Required]
+        public bool IsActive { get; set; }
+
+        [Required]
+        public DateTime DateCreated { get; set; }
         #endregion
     }
 }

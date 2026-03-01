@@ -31,6 +31,8 @@ namespace ShoelessJoeAPI.Core.CoreModels
 
         public bool Selected { get; set; }
         public string Message { get; set; }
+
+        public List<CoreUserRole> UserRoles { get; set; }
         #endregion
     }
 }

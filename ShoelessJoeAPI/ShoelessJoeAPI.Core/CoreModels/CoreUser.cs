@@ -103,6 +103,7 @@ namespace ShoelessJoeAPI.Core.CoreModels
         public string RefreshToken { get; set; }
 
         public List<CoreRole> Roles { get; set; }
+        public List<CoreUserRole> UserRoles { get; set; }
         #endregion
 
         #region Public Methods
