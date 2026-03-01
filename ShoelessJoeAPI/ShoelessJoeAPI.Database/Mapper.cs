@@ -167,10 +167,17 @@ namespace ShoelessJoeAPI.DataAccess
                 FootOptionId = footOption.FootOptionId,
                 Name = footOption.Name,
                 DateCreated = footOption.DateCreated,
-                IsActive = footOption.IsActive
+                IsActive = footOption.IsActive,
             };
 
-            // TODO: Add  shoes if needed
+            if (footOption.Shoes is not null)
+            {
+                dataFootOption.Shoes = [];
+                for (int i = 0; i < footOption.Shoes.Count; i++)
+                {
+                    dataFootOption.Shoes.Add(MapShoe(footOption.Shoes[i]));
+                }
+            }
 
             if (footOption.Activities is not null)
             {
@@ -225,10 +232,17 @@ namespace ShoelessJoeAPI.DataAccess
                 ManufacturerId = manufacturer.ManufacturerId,
                 ManufacturerName = manufacturer.ManufacturerName,
                 DateCreated = manufacturer.DateCreated,
-                IsActive = manufacturer.IsActive
+                IsActive = manufacturer.IsActive,
             };
 
-            //TODO: Add models if needed
+            if (manufacturer.Models is not null)
+            {
+                dataManufacturer.Models = [];
+                for (int i = 0; i < manufacturer.Models.Count; i++)
+                {
+                    dataManufacturer.Models.Add(MapModel(manufacturer.Models[i]));
+                }
+            }
 
             if (manufacturer.Activities is not null)
             {
@@ -254,10 +268,17 @@ namespace ShoelessJoeAPI.DataAccess
                 ManufacturerId = manufacturer.ManufacturerId,
                 ManufacturerName = manufacturer.ManufacturerName,
                 DateCreated = manufacturer.DateCreated,
-                IsActive = manufacturer.IsActive
+                IsActive = manufacturer.IsActive,
             };
 
-            //TODO: Add models if needed
+            if (manufacturer.Models is not null)
+            {
+                coreManufacturer.Models = [];
+                for (int i = 0; i < manufacturer.Models.Count; i++)
+                {
+                    coreManufacturer.Models.Add(MapModel(manufacturer.Models[i]));
+                }
+            }
 
             if (manufacturer.Activities is not null)
             {
@@ -605,7 +626,7 @@ namespace ShoelessJoeAPI.DataAccess
                 DateCreated = shoe.DateCreated,
                 IsActive = shoe.IsActive,
                 FootOptionId = shoe.FootOptionId,
-                ShoeCollectionId = shoe.ShoeCollectionId
+                ShoeCollectionId = shoe.ShoeCollectionId,
             };
 
             if (shoe.Activities is not null)
@@ -618,7 +639,14 @@ namespace ShoelessJoeAPI.DataAccess
                 }
             }
 
-            //TODO: Add purchase shoes
+            if (shoe.PurchaseShoes is not null)
+            {
+                dataShoe.PurchaseShoes = [];
+                for (int i = 0; shoe.PurchaseShoes.Count > 0; i++)
+                {
+                    dataShoe.PurchaseShoes.Add(MapPurchaseShoe(shoe.PurchaseShoes[i]));
+                }
+            }
 
             return dataShoe;
         }
@@ -652,7 +680,14 @@ namespace ShoelessJoeAPI.DataAccess
                 }
             }
 
-            //TODO: Add purchase shoes
+            if (shoe.PurchaseShoes is not null)
+            {
+                coreShoe.PurchaseShoes = [];
+                for (int i = 0; i < shoe.PurchaseShoes.Count; i++)
+                {
+                    coreShoe.PurchaseShoes.Add(MapPurchaseShoe(shoe.PurchaseShoes[i]));
+                }
+            }
 
             return coreShoe;
         }
@@ -695,7 +730,14 @@ namespace ShoelessJoeAPI.DataAccess
                 }
             }
 
-            //TODO: Add Files
+            if (shoeCollection.Files is not null)
+            {
+                dataShoeCollection.Files = [];
+                for (int i = 0; i < shoeCollection.Files.Count; i++)
+                {
+                    dataShoeCollection.Files.Add(MapFile(shoeCollection.Files[i]));
+                }
+            }
 
             return dataShoeCollection;
         }
@@ -738,7 +780,14 @@ namespace ShoelessJoeAPI.DataAccess
                 }
             }
 
-            //TODO: Add Files
+            if (shoeCollection.Files is not null)
+            {
+                coreShoeCollection.Files = [];
+                for (int i = 0; i < shoeCollection.Files.Count; i++)
+                {
+                    coreShoeCollection.Files.Add(MapFile(shoeCollection.Files[i]));
+                }
+            }
 
             return coreShoeCollection;
         }
