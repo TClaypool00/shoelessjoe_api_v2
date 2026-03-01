@@ -50,14 +50,14 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ApplicationException(_userExistsByEmail);
             }
 
-            if (!DataUserExtension.PasswordMeetsRequirements(entity.Password))
+            if (!PasswordExtension.PasswordMeetsRequirements(entity.Password))
             {
                 throw new ApplicationException(_configuration.GetPasswordDoesNotMeetRequirementsMessage());
             }
 
             var dataUser = Mapper.MapUser(entity);
 
-            dataUser.Password = DataUserExtension.HashPassword(entity.Password);
+            dataUser.Password = PasswordExtension.HashPassword(entity.Password);
 
             await _context.Users.AddAsync(dataUser);
             await SaveAsync();
@@ -210,17 +210,17 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             var dataUser = await _context.Users.FindAsync(id);
 
-            if (!DataUserExtension.VerifyPassword(oldPassword, dataUser.Password))
+            if (!PasswordExtension.VerifyPassword(oldPassword, dataUser.Password))
             {
                 throw new ApplicationException(_configuration.GetInvalidCredentialsMessage());
             }
 
-            if (!DataUserExtension.PasswordMeetsRequirements(newPassword))
+            if (!PasswordExtension.PasswordMeetsRequirements(newPassword))
             {
                 throw new ApplicationException(_configuration.GetPasswordDoesNotMeetRequirementsMessage());
             }
 
-            dataUser.Password = DataUserExtension.HashPassword(newPassword);
+            dataUser.Password = PasswordExtension.HashPassword(newPassword);
 
             var activity = Mapper.MapActivity(id, null, [_configuration.GetPasswordHasbeenChangedMessage()]);
 
@@ -243,7 +243,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 .Select(DataUserExtension.GetLoginExpression())
                 .FirstOrDefaultAsync(a => a.Email.ToLower().Trim() == user.Email);
 
-            if (!DataUserExtension.VerifyPassword(user.Password, dataUser.Password))
+            if (!PasswordExtension.VerifyPassword(user.Password, dataUser.Password))
             {
                 throw new ApplicationException(_configuration.GetInvalidCredentialsMessage());
             }

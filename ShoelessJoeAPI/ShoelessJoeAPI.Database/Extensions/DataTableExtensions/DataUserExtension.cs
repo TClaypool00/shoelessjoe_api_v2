@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using System.Linq.Expressions;
-using System.Text.RegularExpressions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
@@ -91,23 +90,6 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .Where(a => a.UserId == id)
                 .Select(a => a.DateCreated)
                 .FirstOrDefaultAsync();
-        }
-        #endregion
-
-        #region Passord Methods
-        public static string HashPassword(string password)
-        {
-            return BCrypt.Net.BCrypt.HashPassword(password);
-        }
-
-        public static bool VerifyPassword(string password, string hashedPassword)
-        {
-            return BCrypt.Net.BCrypt.Verify(password, hashedPassword);
-        }
-
-        public static bool PasswordMeetsRequirements(string password)
-        {
-            return Regex.IsMatch(password, @"^(.{8,20}|[^0-9]*|[^A-Z])$");
         }
         #endregion
 
