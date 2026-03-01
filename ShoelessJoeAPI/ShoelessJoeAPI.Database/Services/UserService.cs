@@ -222,7 +222,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             dataUser.Password = PasswordExtension.HashPassword(newPassword);
 
-            var activity = Mapper.MapActivity(id, null, [_configuration.GetPasswordHasbeenChangedMessage()]);
+            var activity = Mapper.MapActivity([_configuration.GetPasswordHasbeenChangedMessage()], id);
 
             await _context.Activities.AddAsync(activity);
 
@@ -466,7 +466,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (changes.Count > 0)
             {
-                activity = Mapper.MapActivity(dataUser.UserId, null, changes);
+                activity = Mapper.MapActivity(changes, dataUser.UserId);
 
                 await _context.Activities.AddAsync(activity);
 

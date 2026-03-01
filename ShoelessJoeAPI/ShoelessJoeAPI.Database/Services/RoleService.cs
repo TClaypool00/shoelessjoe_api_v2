@@ -165,7 +165,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (changes.Count > 0)
             {
-                var dataActivity = Mapper.MapActivity(null, dataRole.RoleId, changes);
+                var dataActivity = Mapper.MapActivity(changes, null, dataRole.RoleId);
 
                 await _context.Activities.AddAsync(dataActivity);
                 await SaveAsync();

@@ -290,7 +290,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                 if (shoeUpdates.Count > 0)
                 {
-                    var shoeActivity = Mapper.MapActivity(null, null, shoeUpdates, null, null, null, shoe.ShoeId);
+                    var shoeActivity = Mapper.MapActivity(shoeUpdates, null, null, null, null, null, shoe.ShoeId);
 
                     await _context.Activities.AddAsync(shoeActivity);
                 }
@@ -302,7 +302,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             {
                 if (changes.Count > 0)
                 {
-                    var activity = Mapper.MapActivity(null, null, changes, null, null, null, null, shoeCollection.ShoeCollectionId);
+                    var activity = Mapper.MapActivity(changes, null, null, null, null, null, null, shoeCollection.ShoeCollectionId);
 
                     await _context.Activities.AddAsync(activity);
                 }

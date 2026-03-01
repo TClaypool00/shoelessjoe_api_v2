@@ -155,7 +155,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (changes.Count > 0)
             {
-                var activity = Mapper.MapActivity(null, null, changes, footOption.FootOptionId);
+                var activity = Mapper.MapActivity(changes, null, null, footOption.FootOptionId);
 
                 await _context.Activities.AddAsync(activity);
 

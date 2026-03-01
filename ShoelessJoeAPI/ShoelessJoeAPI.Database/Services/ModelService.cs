@@ -180,7 +180,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (changes.Count > 0)
             {
-                var activity = Mapper.MapActivity(null, null, changes, null, null, dataModel.ModelId);
+                var activity = Mapper.MapActivity(changes, null, null, null, null, dataModel.ModelId);
 
                 await _context.Activities.AddAsync(activity);
 

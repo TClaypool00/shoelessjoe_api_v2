@@ -402,7 +402,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                     if (fileChanges.Count > 0)
                     {
-                        var fileActivity = Mapper.MapActivity(null, null, fileChanges, null, null, null, null, null, file.FileId);
+                        var fileActivity = Mapper.MapActivity(fileChanges, null, null, null, null, null, null, null, file.FileId);
                         await _context.Activities.AddAsync(fileActivity);
                     }
                 }
@@ -412,7 +412,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             {
                 if (changes.Count > 0)
                 {
-                    var activity = Mapper.MapActivity(null, null, totalChanges, null, null, null, null, null, null, entity.PurchaseMessageId);
+                    var activity = Mapper.MapActivity(changes, null, null, null, null, null, null, null, null, entity.PurchaseMessageId);
                     await _context.Activities.AddAsync(activity);
                 }
 
