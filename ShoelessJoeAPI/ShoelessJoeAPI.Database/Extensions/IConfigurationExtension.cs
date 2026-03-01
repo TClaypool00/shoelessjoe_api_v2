@@ -63,6 +63,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
             return GetValue(configuration, $"TableOKMessages:{tables}:{key}");
         }
         #endregion
+
+        public static string GetCreatedAtDescription(this IConfiguration configuration, Tables tables, DateTime createdAt)
+        {
+            return $"{tables} {GetValue(configuration, "CreatedAtDescription")} {createdAt.ToShortDateString()}";
+        }
         #endregion
         #endregion
 
@@ -87,6 +92,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
             Model,
             Purchase,
             PurchaseMessage,
+            PurchaseShoe,
             Role,
             Shoe,
             ShoeCollection,
