@@ -84,6 +84,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .Select(a => $"{a.FirstName} {a.LastName}")
                 .FirstOrDefaultAsync();
         }
+
+        public static Task<DateTime> GetDateCreatedAsync(this DbSet<User> users, int id)
+        {
+            return users
+                .Where(a => a.UserId == id)
+                .Select(a => a.DateCreated)
+                .FirstOrDefaultAsync();
+        }
         #endregion
 
         #region Passord Methods

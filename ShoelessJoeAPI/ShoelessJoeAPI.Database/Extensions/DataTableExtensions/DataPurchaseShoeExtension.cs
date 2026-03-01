@@ -12,6 +12,10 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return purchaseShoes.AnyAsync(a => a.PurchaseShoeId == id);
         }
 
+        public static Task<DateTime> GetDateCreatedAsync(this DbSet<PurchaseShoe> purchaseShoes, int id)
+        {
+            return purchaseShoes.Where(a => a.PurchaseShoeId == id).Select(a => a.DateCreated).FirstOrDefaultAsync();
+        }
         #region Expressions
         public static Expression<Func<PurchaseShoe, PurchaseShoe>> GetMultiExpressions()
         {

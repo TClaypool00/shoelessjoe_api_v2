@@ -29,6 +29,10 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return models.Where(m => m.ModelId == id).Select(m => m.Name).FirstOrDefaultAsync();
         }
 
+        public static Task<DateTime> GetDateCreatedAsync(this DbSet<Model> models, int id)
+        {
+            return models.Where(m => m.ModelId == id).Select(m => m.DateCreated).FirstOrDefaultAsync();
+        }
         #region Expressions
         public static Expression<Func<Model, Model>> GetExpression()
         {

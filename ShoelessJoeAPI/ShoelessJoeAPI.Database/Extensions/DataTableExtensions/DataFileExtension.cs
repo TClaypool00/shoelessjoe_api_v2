@@ -7,6 +7,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
     public static class DataFileExtension
     {
         #region Public Methods
+        #region Extensions
         public static Task<bool> FileExistsAsync(this DbSet<DataModels.File> files, int fileId)
         {
             return files.AnyAsync(f => f.FileId == fileId);
@@ -26,6 +27,12 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         {
             return files.AnyAsync(f => f.ShoeCollectionId == shoeCollectionId && f.IsPrimaryPhoto && f.FileId != fileId);
         }
+
+        public static Task<DateTime> GetDateCreatedAsync(this DbSet<DataModels.File> files, int fileId)
+        {
+            return files.Where(f => f.FileId == fileId).Select(f => f.DateCreated).FirstOrDefaultAsync();
+        }
+        #endregion
 
         public static string NewFileName(string fileName)
         {

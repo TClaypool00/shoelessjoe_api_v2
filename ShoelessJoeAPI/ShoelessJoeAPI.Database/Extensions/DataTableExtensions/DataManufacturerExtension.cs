@@ -30,6 +30,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .Select(m => m.ManufacturerName)
                 .FirstOrDefaultAsync();
         }
+
+        public static Task<DateTime> GetDateCreatedAsync(this DbSet<Manufacturer> manufacturers, int id)
+        {
+            return manufacturers
+                .Where(m => m.ManufacturerId == id)
+                .Select(m => m.DateCreated)
+                .FirstOrDefaultAsync();
+        }
         #endregion
     }
 }

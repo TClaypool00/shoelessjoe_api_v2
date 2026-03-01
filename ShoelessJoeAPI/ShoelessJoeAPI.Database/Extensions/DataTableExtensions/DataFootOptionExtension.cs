@@ -27,6 +27,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         {
             return footOptions.Where(f => f.FootOptionId == id).Select(f => f.Name).FirstOrDefaultAsync();
         }
+
+        public static Task<DateTime> GetDateCreatedAsync(this DbSet<FootOption> footOptions, int id)
+        {
+            return footOptions.Where(f => f.FootOptionId == id).Select(f => f.DateCreated).FirstOrDefaultAsync();
+        }
         #endregion
     }
 }

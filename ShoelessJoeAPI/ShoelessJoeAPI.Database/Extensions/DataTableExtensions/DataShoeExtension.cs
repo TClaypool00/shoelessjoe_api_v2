@@ -42,6 +42,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         {
             return shoes.AnyAsync(a => a.ShoeId == shoeId && a.ShoeCollection.UserId == userId);
         }
+
+        public static Task<DateTime> GetDateCreatedAsync(this DbSet<Shoe> shoes, int id)
+        {
+            return shoes.Where(a => a.ShoeId == id).Select(a => a.DateCreated).FirstOrDefaultAsync();
+        }
         #endregion
 
         public static async Task<List<string>> UpdateShoe(Shoe shoe, CoreShoe entity, IConfiguration configuration, ShoelessJoeDbContext context, List<string> changes)

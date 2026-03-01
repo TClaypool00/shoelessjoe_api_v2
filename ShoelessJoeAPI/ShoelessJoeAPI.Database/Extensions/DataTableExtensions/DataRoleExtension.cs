@@ -33,6 +33,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return roles.Where(r => r.RoleId == id).Select(r => r.RoleName).FirstOrDefaultAsync();
         }
 
+        public static Task<DateTime> GetDateCreatedAsync(this DbSet<Role> roles, int id)
+        {
+            return roles.Where(r => r.RoleId == id).Select(r => r.DateCreated).FirstOrDefaultAsync();
+        }
+
         #region Expressions
         public static Task<List<Role>> GetRolesByUserId(this DbSet<Role> roles, int userId)
         {
