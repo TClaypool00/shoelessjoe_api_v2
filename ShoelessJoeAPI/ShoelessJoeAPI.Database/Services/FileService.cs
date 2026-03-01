@@ -166,12 +166,12 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
         public Task<List<CoreFile>> GetAllAsync(int? index = null, string search = null)
         {
-            return GetAllAsync(index, search, null);
+            return GetAllAsync(index, search, null, null);
         }
 
-        public Task<List<CoreFile>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
+        public Task<List<CoreFile>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
         {
-            return GetAllAsync(index, search, isActive, null);
+            return GetAllAsync(index, search, isActive, dateCreated, null);
         }
 
         public async Task<CoreFile> GetByIdAsync(int id)

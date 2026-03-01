@@ -48,7 +48,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return GetAllAsync(index, null);
         }
 
-        public async Task<List<CoreManufacturer>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
+        public async Task<List<CoreManufacturer>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
         {
             ConfigureIndex(index);
 
@@ -69,6 +69,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
+            }
+
+            if (dateCreated.HasValue)
+            {
+                query = query.Where(a => a.DateCreated.Date == dateCreated.Value.Date);
             }
 
             var dataManufacturers = await query

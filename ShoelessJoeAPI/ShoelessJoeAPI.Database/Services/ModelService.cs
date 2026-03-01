@@ -48,7 +48,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CoreModel>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, int? manufacturerId = null)
+        public async Task<List<CoreModel>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, int? manufacturerId = null, DateTime? dateCreated = null)
         {
             ConfigureIndex(index);
             IQueryable<Model> query = _context.Models;
@@ -76,6 +76,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 query = query.Where(a => a.Manufacturer.ManufacturerId == manufacturerId.Value);
             }
 
+            if (dateCreated.HasValue)
+            {
+                query = query.Where(m => m.DateCreated.Date == dateCreated.Value.Date);
+            }
+
             var models = await query
                 .Select(DataModelExtension.GetExpression())
                 .Take(_configuration.GetStandardTakeValue())
@@ -99,17 +104,17 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
         public Task<List<CoreModel>> GetAllAsync(int? index = null)
         {
-            return GetAllAsync(index, null, null);
+            return GetAllAsync(index, null);
         }
 
         public Task<List<CoreModel>> GetAllAsync(int? index = null, string search = null)
         {
-            return GetAllAsync(index, search, null);
+            return GetAllAsync(index, search, null, null);
         }
 
-        public Task<List<CoreModel>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
+        public Task<List<CoreModel>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
         {
-            return GetAllAsync(index, search, isActive);
+            return GetAllAsync(index, search, isActive, null, null);
         }
 
         public async Task<CoreModel> GetByIdAsync(int id)

@@ -60,7 +60,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return GetAllAsync(index, search, null);
         }
 
-        public async Task<List<CoreFootOption>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
+        public async Task<List<CoreFootOption>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
         {
             ConfigureIndex(index);
 
@@ -76,6 +76,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
             if (isActive.HasValue)
             {
                 query = query.Where(f => f.IsActive == isActive.Value);
+            }
+
+            if (dateCreated.HasValue)
+            {
+                query = query.Where(f => f.DateCreated.Date == dateCreated.Value.Date);
             }
 
             var footOptions = await query

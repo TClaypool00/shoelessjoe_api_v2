@@ -58,7 +58,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return GetAllAsync(index, null);
         }
 
-        public async Task<List<CoreRole>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
+        public async Task<List<CoreRole>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
@@ -81,6 +81,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
             if (isActive.HasValue)
             {
                 query = query.Where(a => a.IsActive ==  isActive.Value);
+            }
+
+            if (dateCreated.HasValue)
+            {
+                query = query.Where(a => a.DateCreated.Date == dateCreated.Value.Date);
             }
 
             var roles = await query

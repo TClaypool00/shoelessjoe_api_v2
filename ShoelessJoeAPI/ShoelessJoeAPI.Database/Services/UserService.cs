@@ -74,12 +74,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return GetAllAsync(index, null);
         }
 
-        public Task<List<CoreUser>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
-        {
-            throw new NotImplementedException();
-        }
-
-        public async Task<List<CoreUser>> GetAllAsync(int? index = null, string search = null)
+        public async Task<List<CoreUser>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
@@ -89,31 +84,32 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             search ??= string.Empty;
-            List<User> users;
+            IQueryable<User> query = _context.Users;
 
             ConfigureIndex(index);
 
-            if (search == string.Empty)
-            {
-                users = await _context.Users
-                    .Select(DataUserExtension.GetMultiExpression())
-                    .Take(_configuration.GetStandardTakeValue())
-                    .Skip(_index)
-                    .ToListAsync();
-            }
-            else
+            if (!string.IsNullOrEmpty(search))
             {
                 search = search.ToLower();
 
-                users = await _context.Users
-                    .Select(DataUserExtension.GetMultiExpression())
 #pragma warning disable
-                    .Where(a => a.FirstName.ToLower().Contains(search) || a.LastName.ToLower().Contains(search))
+                query = query.Where(a => a.FirstName.ToLower().Contains(search) || a.LastName.ToLower().Contains(search) || a.Email.ToLower().Contains(search) || a.PhoneNumber.ToLower().Contains(search));
 #pragma warning enable
-                    .Take(_configuration.GetStandardTakeValue())
-                    .Skip(_index)
-                    .ToListAsync();
             }
+
+            if (dateCreated.HasValue)
+            {
+                query = query.Where(a => a.DateCreated.Date == dateCreated.Value.Date);
+            }
+
+            //TODO: Add IsActive to Users
+
+            var users = await query
+                .Take(_configuration.GetStandardTakeValue())
+                .Skip(_index)
+                .ToListAsync();
+
+
 
             if (users.Count == 0)
             {
@@ -128,6 +124,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             return coreUsers;
+        }
+
+        public Task<List<CoreUser>> GetAllAsync(int? index = null, string search = null)
+        {
+            return GetAllAsync(index, search, null, null);
         }
 
         public async Task<CoreUser> GetByIdAsync(int id)

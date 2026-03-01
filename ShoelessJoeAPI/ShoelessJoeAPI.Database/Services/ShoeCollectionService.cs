@@ -119,10 +119,10 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
         public Task<List<CoreShoeCollection>> GetAllAsync(int? index = null, string search = null)
         {
-            return GetAllAsync(index, search, null);
+            return GetAllAsync(index, search, null, null);
         }
 
-        public Task<List<CoreShoeCollection>> GetAllAsync(int? index = null, string search = null, bool? isActive = null)
+        public Task<List<CoreShoeCollection>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
         {
             return GetAllAsync(index, search, isActive, null);
         }
