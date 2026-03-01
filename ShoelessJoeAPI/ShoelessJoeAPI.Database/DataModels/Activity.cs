@@ -46,6 +46,9 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public int? FileId { get; set; }
         public File File { get; set; }
 
+        public int? UserRoleId { get; set; }
+        public UserRole UserRole { get; set; }
+
         #region Not Mapped
         [NotMapped]
         public string Description { get; set; }
