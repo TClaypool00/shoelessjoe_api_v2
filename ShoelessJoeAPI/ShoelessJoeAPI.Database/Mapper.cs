@@ -75,6 +75,17 @@ namespace ShoelessJoeAPI.DataAccess
                 Description = activity.Description,
             };
         }
+
+        public static CoreActivity MapActivity(string description, DateTime dateCreated)
+        {
+            return string.IsNullOrEmpty(description)
+                ? throw new ArgumentException(null, nameof(description))
+                : new CoreActivity
+            {
+                Description = description,
+                CreatedAt = dateCreated
+            };
+        }
         #endregion
 
         #region Files

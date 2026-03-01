@@ -15,9 +15,45 @@ namespace ShoelessJoeAPI.DataAccess.Services
         #region Public Methods
         public async Task<List<CoreActivity>> GetAllActivitiesAsync(int? index = null, string search = null, int? roleId = null, int? shoeCollectionId = null, int? shoeId = null, int? footOptionId = null, int? modelId = null, int? manufacturerId = null, int? purchaseId = null, int? purchaseShoeId = null, int? purchaseMessageId = null, int? fileId = null, DateTime? createdAt = null, int? userId = null)
         {
+
+            var parameters = new List<int?>
+            {
+                roleId,
+                shoeCollectionId,
+                shoeId,
+                footOptionId,
+                modelId,
+                manufacturerId,
+                purchaseId,
+                purchaseShoeId,
+                purchaseMessageId,
+                fileId,
+                userId
+            };
+
+            bool allParametersAreNull = parameters.All(p => !p.HasValue);
+            bool onlyOneParameter;
+
+            if (!allParametersAreNull)
+            {
+                onlyOneParameter = parameters.Count(p => p.HasValue) == 1;
+            }
+            else
+            {
+                onlyOneParameter = false;
+            }
+
             int currentUserId = _httpContextAccessor.GetUserId();
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(currentUserId);
+
+            if (allParametersAreNull && !isAdmin)
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
+            string createdDateDescription = null;
+            DateTime? createdDate = null;
 
             ConfigureIndex(index);
 
@@ -30,6 +66,16 @@ namespace ShoelessJoeAPI.DataAccess.Services
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
+                if (onlyOneParameter)
+                {
+                    createdDate = await _context.Roles.GetDateCreatedAsync(roleId.Value);
+                    
+                    if (createdDate.HasValue)
+                    {
+                        createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.Role, createdDate.Value);
+                    }
+                }
+
                 query = query.Where(a => a.RoleId == roleId.Value);
             }
 
@@ -38,6 +84,16 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 if (!isAdmin && !await _context.ShoeCollections.ShoeCollectionExistsAsync(shoeCollectionId.Value, currentUserId))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                }
+
+                if (onlyOneParameter)
+                {
+                    createdDate = await _context.ShoeCollections.GetDateCreatedAsync(shoeCollectionId.Value);
+                    
+                    if (createdDate.HasValue)
+                    {
+                        createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.ShoeCollection, createdDate.Value);
+                    }
                 }
 
                 query = query.Where(a => a.ShoeCollectionId == shoeCollectionId.Value);
@@ -49,6 +105,17 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
+
+                if (onlyOneParameter)
+                {
+                    createdDate = await _context.Shoes.GetDateCreatedAsync(shoeId.Value);
+
+                    if (createdDate.HasValue)
+                    {
+                        createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.Shoe, createdDate.Value);
+                    }
+                }
+
                 query = query.Where(a => a.ShoeId == shoeId.Value);
             }
 
@@ -57,6 +124,15 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 if (!isAdmin)
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                }
+
+                if (onlyOneParameter)
+                {
+                    createdDate = await _context.FootOptions.GetDateCreatedAsync(footOptionId.Value);
+                    if (createdDate.HasValue)
+                    {
+                        createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.FootOption, createdDate.Value);
+                    }
                 }
 
                 query = query.Where(a => a.FootOptionId == footOptionId.Value);
@@ -68,6 +144,16 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
+
+                if (onlyOneParameter)
+                {
+                    createdDate = await _context.Models.GetDateCreatedAsync(modelId.Value);
+                    if (createdDate.HasValue)
+                    {
+                        createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.Model, createdDate.Value);
+                    }
+                }
+
                 query = query.Where(a => a.ModelId == modelId.Value);
             }
 
@@ -77,6 +163,16 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
+
+                if (onlyOneParameter)
+                {
+                    createdDate = await _context.Manufacturers.GetDateCreatedAsync(manufacturerId.Value);
+                    if (createdDate.HasValue)
+                    {
+                        createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.Manufacturer, createdDate.Value);
+                    }
+                }
+
                 query = query.Where(a => a.ManufacturerId == manufacturerId.Value);
             }
 
@@ -86,17 +182,35 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
+
+                if (onlyOneParameter)
+                {
+                    createdDate = await _context.Purchases.GetDateCreatedAsync(purchaseId.Value);
+                    if (createdDate.HasValue)
+                    {
+                        createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.Purchase, createdDate.Value);
+                    }
+                }
                 query = query.Where(a => a.PurchaseId == purchaseId.Value);
             }
 
             if (purchaseShoeId.HasValue)
             {
-
                 //TODO: May need to check if the purchase shoe exists for the user instead of just if it exists at all. This is because the activity log could be showing activities for a purchase shoe that belongs to a different user and we want to make sure they can't see that.
                 if (!isAdmin && !await _context.PurchaseShoes.PurchaseShoeExistsAsync(purchaseShoeId.Value))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
+
+                if (onlyOneParameter)
+                {
+                    createdDate = await _context.PurchaseShoes.GetDateCreatedAsync(purchaseShoeId.Value);
+                    if (createdDate.HasValue)
+                    {
+                        createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.PurchaseShoe, createdDate.Value);
+                    }
+                }
+
                 query = query.Where(a => a.PurchaseShoeId == purchaseShoeId.Value);
             }
 
@@ -106,6 +220,16 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
+
+                if (onlyOneParameter)
+                {
+                    createdDate = await _context.PurchaseMessages.GetDateCreatedAsync(purchaseMessageId.Value);
+                    if (createdDate.HasValue)
+                    {
+                        createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.PurchaseMessage, createdDate.Value);
+                    }
+                }
+
                 query = query.Where(a => a.PurchaseMessageId == purchaseMessageId.Value);
             }
 
@@ -115,6 +239,16 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
+
+                if (onlyOneParameter)
+                {
+                    createdDate = await _context.Files.GetDateCreatedAsync(fileId.Value);
+                    if (createdDate.HasValue)
+                    {
+                        createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.File, createdDate.Value);
+                    }
+                }
+
                 query = query.Where(a => a.FileId == fileId.Value);
             }
 
@@ -137,24 +271,39 @@ namespace ShoelessJoeAPI.DataAccess.Services
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
+                if (onlyOneParameter)
+                {
+                    createdDate = await _context.Users.GetDateCreatedAsync(userId.Value);
+                    if (createdDate.HasValue)
+                    {
+                        createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.User, createdDate.Value);
+                    }
+                }
+
                 query = query.Where(a => a.UserId == userId.Value);
             }
 
-            var activityies = await query
+            var activities = await query
+                .Select(DataActivityExtension.GetMultiExpression())
                 .Take(_configuration.GetStandardTakeValue())
                 .Skip(_index)
                 .ToListAsync();
 
-            if (activityies.Count == 0)
+            if (activities.Count == 0)
             {
                 throw new ShoelessJoeNotFound(_noEntitiesFoundMessage);
             }
 
             var coreActivities = new List<CoreActivity>();
 
-            for (int i = 0; i < activityies.Count; i++)
+            if (createdDateDescription != null && createdDate.HasValue)
             {
-                coreActivities.Add(Mapper.MapActivity(activityies[i]));
+                coreActivities.Add(Mapper.MapActivity(createdDateDescription, createdDate.Value));
+            }
+
+            for (int i = 0; i < activities.Count; i++)
+            {
+                coreActivities.Add(Mapper.MapActivity(activities[i]));
             }
 
             return coreActivities;
