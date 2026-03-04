@@ -10,6 +10,10 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public int PurchaseShoeId { get; set; }
 
         [Required]
+        [MaxLength(255)]
+        public string NicName { get; set; }
+
+        [Required]
         public bool IsActive { get; set; }
 
         [Required]

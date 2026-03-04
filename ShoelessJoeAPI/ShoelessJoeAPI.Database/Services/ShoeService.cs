@@ -8,6 +8,7 @@ using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
 using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
 using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
+using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
@@ -27,18 +28,20 @@ namespace ShoelessJoeAPI.DataAccess.Services
         #region Public Methods
         public async Task<CoreShoe> CreateAsync(CoreShoe entity)
         {
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
+
             int userId = entity.ShoeCollection.User.UserId;
 
-            if (!_httpContextAccessor.IdMatchesUserId(userId))
+            if (!_httpContextAccessor.IdMatchesUserId(userId, isAdmin))
             {
                 throw new UnauthorizedAccessException(_configuration.GetUnauthorizedMessage());
             }
 
-            int shoeCollectionId = await _context.ShoeCollections.GetShoeCollectionIdAsync(entity.ShoeCollection.Model.ModelId, userId);
+            int? shoeCollectionId = await _context.ShoeCollections.GetShoeCollectionIdAsync(entity.ShoeCollection.Model.ModelId, userId);
 
             bool exists;
 
-            if (shoeCollectionId != 0)
+            if (shoeCollectionId.HasValue)
             {
                 exists = await _context.Shoes.ShoeExistsAsync(entity.Size, entity.FootOption.FootOptionId, shoeCollectionId);
             }
@@ -52,12 +55,28 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ApplicationException(_entityAlreadyExistsMessage);
             }
 
-            var dataShoe = Mapper.MapShoe(entity);
-            
-            await _context.Shoes.AddAsync(dataShoe);
+            var shoe = Mapper.MapShoe(entity);
+
+            if (!shoe.IsActive)
+            {
+                shoe.IsActive = true;
+            }
+
+            if (string.IsNullOrEmpty(shoe.NickName))
+            {
+                int shoeCount = await _context.Shoes.CountAsync(a => a.ShoeCollection.UserId == userId);
+                shoe.NickName = $"{Tables.Shoe} {shoeCount}";
+            }
+            else if (await _context.Shoes.ShoeExistsAsync(shoe.NickName, shoe.ShoeCollection.UserId))
+            {
+                //TODO: Put hard-coded strings in appsettings.json
+                throw new ApplicationException("Nickname already exists!");
+            }
+
+            await _context.Shoes.AddAsync(shoe);
             await SaveAsync();
 
-            entity.ShoeId = dataShoe.ShoeId;
+            entity.ShoeId = shoe.ShoeId;
             entity.Message = _entityCreatedMessage;
 
             return entity;
@@ -192,9 +211,14 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             bool shoeExists;
 
+            if (!_httpContextAccessor.IdMatchesUserId(entity.ShoeCollection.User.UserId, isAdmin))
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
             if (!isAdmin)
             {
-                shoeExists = await _context.Shoes.ShoeExistsAsync(entity.ShoeId, userId);
+                shoeExists = await _context.Shoes.ShoeExistsAsync(entity.ShoeId, entity.ShoeCollection.User.UserId);
             }
             else
             {
@@ -205,6 +229,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             {
                 throw new ShoelessJoeNotFound(_entityNotFoundMessage);
             }
+
             if (await _context.Shoes.ShoeExistsAsync(entity.Size, entity.FootOption.FootOptionId, entity.ShoeCollection.ShoeCollectionId, entity.ShoeId))
             {
                 throw new ApplicationException(_entityAlreadyExistsMessage);
@@ -229,7 +254,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
                 else
                 {
-                    shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(entity.ShoeCollection.ShoeCollectionId, userId);
+                    shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(entity.ShoeCollection.ShoeCollectionId, entity.ShoeCollection.User.UserId);
                 }
 
                 if (!shoeCollectionExists)

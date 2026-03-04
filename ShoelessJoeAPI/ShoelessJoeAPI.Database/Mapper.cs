@@ -1,5 +1,6 @@
 ﻿using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.DataAccess.DataModels;
+using System.Data;
 
 namespace ShoelessJoeAPI.DataAccess
 {
@@ -368,7 +369,9 @@ namespace ShoelessJoeAPI.DataAccess
                 DateCreated = purchase.DateCreated,
                 IsActive = purchase.IsActive,
                 DatePurchased = purchase.DatePurchased,
-                BuyerId = purchase.BuyerId,
+                BuyerId = purchase.Buyer.UserId,
+                NicName = purchase.NickName,
+                SellerId = purchase.Seller.UserId,
             };
 
             if (purchase.Activities is not null)
@@ -416,6 +419,7 @@ namespace ShoelessJoeAPI.DataAccess
                 BuyerId = purchase.BuyerId,
                 Buyer = MapUser(purchase.Buyer),
                 Seller = MapUser(purchase.Seller),
+                NickName = purchase.NicName,
             };
             if (purchase.Activities is not null)
             {
@@ -495,9 +499,7 @@ namespace ShoelessJoeAPI.DataAccess
                 Text = purchaseMessage.Message,
                 DateCreated = purchaseMessage.DateCreated,
                 IsActive = purchaseMessage.IsActive,
-                SenderId = purchaseMessage.SenderId,
                 Sender = MapUser(purchaseMessage.Sender),
-                PurchaseId = purchaseMessage.PurchaseId,
                 Purchase = MapPurchase(purchaseMessage.Purchase)
             };
             if (purchaseMessage.Activities is not null)
@@ -585,13 +587,34 @@ namespace ShoelessJoeAPI.DataAccess
                 return null;
             }
 
-            return new Role
+            var dataRole = new Role
             {
                 RoleId = role.RoleId,
                 RoleName = role.RoleName,
                 Selected = role.Selected,
-                IsActive = role.IsActive
+                IsActive = role.IsActive,
+                DateCreated = role.DateCreated
             };
+
+            if (role.UserRoles is not null)
+            {
+                dataRole.UserRoles = [];
+                for (int i = 0; i < role.UserRoles.Count; i++)
+                {
+                    dataRole.UserRoles.Add(MapUserRole(role.UserRoles[i]));
+                }
+            }
+
+            if (role.Activities is not null)
+            {
+                dataRole.Activities = [];
+                for (int i = 0; i < role.Activities.Count; i++)
+                {
+                    dataRole.Activities.Add(MapActivity(role.Activities[i]));
+                }
+            }
+
+            return dataRole;
         }
 
         public static CoreRole MapRole(Role role)
@@ -601,13 +624,34 @@ namespace ShoelessJoeAPI.DataAccess
                 return null;
             }
 
-            return new CoreRole
+            var coreRole = new CoreRole
             {
                 RoleId = role.RoleId,
                 RoleName = role.RoleName,
                 Selected = role.Selected,
-                IsActive = role.IsActive
+                IsActive = role.IsActive,
+                DateCreated = role.DateCreated,
             };
+
+            if (role.UserRoles is not null)
+            {
+                coreRole.UserRoles = [];
+                for (int i = 0; i < role.UserRoles.Count; i++)
+                {
+                    coreRole.UserRoles.Add(MapUserRole(role.UserRoles[i]));
+                }
+            }
+
+            if (role.Activities is not null)
+            {
+                coreRole.Activities = [];
+                for (int i = 0; i < role.Activities.Count; i++)
+                {
+                    coreRole.Activities.Add(MapActivity(role.Activities[i]));
+                }
+            }
+
+            return coreRole;
         }
         #endregion
 
@@ -625,8 +669,9 @@ namespace ShoelessJoeAPI.DataAccess
                 Size = shoe.Size,
                 DateCreated = shoe.DateCreated,
                 IsActive = shoe.IsActive,
-                FootOptionId = shoe.FootOptionId,
-                ShoeCollectionId = shoe.ShoeCollectionId,
+                FootOptionId = shoe.FootOption.FootOptionId,
+                ShoeCollectionId = shoe.ShoeCollection.ShoeCollectionId,
+                NickName = shoe.NickName,
             };
 
             if (shoe.Activities is not null)
@@ -663,6 +708,7 @@ namespace ShoelessJoeAPI.DataAccess
                 ShoeId = shoe.ShoeId,
                 Size = shoe.Size,
                 DateCreated = shoe.DateCreated,
+                NickName = shoe.NickName,
                 IsActive = shoe.IsActive,
                 FootOptionId = shoe.FootOptionId,
                 FootOption = MapFootOption(shoe.FootOption),
@@ -707,7 +753,8 @@ namespace ShoelessJoeAPI.DataAccess
                 DateCreated = shoeCollection.DateCreated,
                 IsActive = shoeCollection.IsActive,
                 ModelId = shoeCollection.ModelId,
-                UserId = shoeCollection.UserId
+                UserId = shoeCollection.UserId,
+                NickName = shoeCollection.NickName,
             };
 
             if (shoeCollection.Activities is not null)
@@ -753,10 +800,9 @@ namespace ShoelessJoeAPI.DataAccess
             {
                 ShoeCollectionId = shoeCollection.ShoeCollectionId,
                 DateCreated = shoeCollection.DateCreated,
+                NickName = shoeCollection.NickName,
                 IsActive = shoeCollection.IsActive,
-                ModelId = shoeCollection.ModelId,
                 Model = MapModel(shoeCollection.Model),
-                UserId = shoeCollection.UserId,
                 User = MapUser(shoeCollection.User)
             };
 
@@ -846,7 +892,36 @@ namespace ShoelessJoeAPI.DataAccess
                 Email = user.Email,
                 Password = user.Password,
                 PhoneNumber = user.PhoneNumber,
+                DateCreated = user.DateCreated,
+
             };
+
+            if (user.Activities is not null)
+            {
+                dataUser.Activities = [];
+                for (int i = 0; i < user.Activities.Count; i++)
+                {
+                    dataUser.Activities.Add(MapActivity(user.Activities[i]));
+                }
+            }
+
+            if (user.Purchases is not null)
+            {
+                dataUser.Purchases = [];
+                for (int i = 0; i < user.Purchases.Count; i++)
+                {
+                    dataUser.Purchases.Add(MapPurchase(user.Purchases[i]));
+                }
+            }
+
+            if (user.PurchaseMessages is not null)
+            {
+                dataUser.PurchaseMessages = [];
+                for (int i = 0; i < user.PurchaseMessages.Count; i++)
+                {
+                    dataUser.PurchaseMessages.Add(MapPurchaseMessage(user.PurchaseMessages[i]));
+                }
+            }
 
             if (user.Roles is not null)
             {
@@ -857,6 +932,25 @@ namespace ShoelessJoeAPI.DataAccess
                     dataUser.Roles.Add(MapRole(user.Roles[i]));
                 }
             }
+
+            if (user.ShoeCollections is not null)
+            {
+                dataUser.ShoeCollections = [];
+                for (int i = 0; i < user.ShoeCollections.Count; i++)
+                {
+                    dataUser.ShoeCollections.Add(MapShoeCollection(user.ShoeCollections[i]));
+                }
+            }
+
+            if (user.UserRoles is not null)
+            {
+                dataUser.UserRoles = [];
+                for (int i = 0; i < user.UserRoles.Count; i++)
+                {
+                    dataUser.UserRoles.Add(MapUserRole(user.UserRoles[i]));
+                }
+            }
+
 
             return dataUser;
         }
@@ -878,12 +972,58 @@ namespace ShoelessJoeAPI.DataAccess
                 PhoneNumber = user.PhoneNumber
             };
 
+            if (user.Activities is not null)
+            {
+                coreUser.Activities = [];
+                for (int i = 0; i < user.Activities.Count; i++)
+                {
+                    coreUser.Activities.Add(MapActivity(user.Activities[i]));
+                }
+            }
+
+            if (user.Purchases is not null)
+            {
+                coreUser.Purchases = [];
+                for (int i = 0; i < user.Purchases.Count; i++)
+                {
+                    coreUser.Purchases.Add(MapPurchase(user.Purchases[i]));
+                }
+            }
+
+            if (user.PurchaseMessages is not null)
+            {
+                coreUser.PurchaseMessages = [];
+                for (int i = 0; i < user.PurchaseMessages.Count; i++)
+                {
+                    coreUser.PurchaseMessages.Add(MapPurchaseMessage(user.PurchaseMessages[i]));
+                }
+            }
+
             if (user.Roles is not null)
             {
                 coreUser.Roles = [];
+
                 for (int i = 0; i < user.Roles.Count; i++)
                 {
                     coreUser.Roles.Add(MapRole(user.Roles[i]));
+                }
+            }
+
+            if (user.ShoeCollections is not null)
+            {
+                coreUser.ShoeCollections = [];
+                for (int i = 0; i < user.ShoeCollections.Count; i++)
+                {
+                    coreUser.ShoeCollections.Add(MapShoeCollection(user.ShoeCollections[i]));
+                }
+            }
+
+            if (user.UserRoles is not null)
+            {
+                coreUser.UserRoles = [];
+                for (int i = 0; i < user.UserRoles.Count; i++)
+                {
+                    coreUser.UserRoles.Add(MapUserRole(user.UserRoles[i]));
                 }
             }
 

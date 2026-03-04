@@ -27,7 +27,6 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return shoes.AnyAsync(a => a.Size == size && a.FootOptionId == footOptionId);
         }
 
-
         public static Task<bool> ShoeExistsAsync(this DbSet<Shoe> shoes, decimal size, int footOptionId, int shoeCollectionId, int? id = null)
         {
             if (id.HasValue)
@@ -41,6 +40,20 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         public static Task<bool> ShoeExistsAsync(this DbSet<Shoe> shoes, int shoeId, int userId)
         {
             return shoes.AnyAsync(a => a.ShoeId == shoeId && a.ShoeCollection.UserId == userId);
+        }
+
+        public static Task<bool> ShoeExistsAsync(this DbSet<Shoe> shoes, string nickName,  int userId)
+        {
+#pragma warning disable
+            return shoes.AnyAsync(a => a.NickName.ToLower().Trim() == nickName.ToLower() && a.ShoeCollection.UserId == userId);
+#pragma warning enable
+        }
+
+        public static Task<bool> ShoeExistsAsync(this DbSet<Shoe> shoes, string nickName, int userId, int id)
+        {
+#pragma warning disable
+            return shoes.AnyAsync(a => a.NickName.ToLower().Trim() == nickName.ToLower() && a.ShoeCollection.UserId == userId && a.ShoeId == id);
+#pragma warning enable
         }
 
         public static Task<DateTime> GetDateCreatedAsync(this DbSet<Shoe> shoes, int id)
@@ -61,6 +74,18 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             {
                 changes.Add(configuration.CreateActvityMessage(nameof(entity.IsActive), shoe.IsActive, entity.IsActive));
                 shoe.IsActive = entity.IsActive;
+            }
+
+            if (!string.IsNullOrEmpty(entity.NickName) && entity.NickName != shoe.NickName)
+            {
+                if (await context.Shoes.ShoeExistsAsync(entity.NickName, entity.ShoeCollection.User.UserId, shoe.ShoeId))
+                {
+                    //TODO: Put hard-coded values in appsettings.json
+                    throw new ApplicationException("Nickname already exists!");
+                }
+
+                changes.Add(configuration.CreateActvityMessage(nameof(entity.NickName), shoe.NickName, entity.NickName));
+                shoe.NickName = entity.NickName;
             }
 
             if (shoe.FootOptionId != entity.FootOption.FootOptionId)

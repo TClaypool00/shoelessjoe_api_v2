@@ -4,8 +4,28 @@ namespace ShoelessJoeAPI.Core.CoreModels
 {
     public class CorePurchaseShoe : ICoreModel, ICoreMessage
     {
+        #region Private Fields
+        private string _nickName;
+        #endregion
+
         #region Public Properties
         public int PurchaseShoeId { get; set; }
+        public string NickName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_nickName))
+                {
+                    return string.Empty;
+                }
+
+                return _nickName.Trim();
+            }
+            set
+            {
+                _nickName = value;
+            }
+        }
         public bool IsActive { get; set; }
         public DateTime DateCreated { get; set; }
         public int PurchaseId { get; set; }

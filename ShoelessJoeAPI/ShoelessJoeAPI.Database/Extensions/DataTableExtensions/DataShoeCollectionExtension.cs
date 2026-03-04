@@ -12,6 +12,16 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return shoeCollections.AnyAsync(sc => sc.ShoeCollectionId == shoeCollectionId && sc.UserId == userId);
         }
 
+        public static Task<bool> ShoeCollectionExistsAsync(this DbSet<ShoeCollection> shoeCollections, string nickName, int userId)
+        {
+            return shoeCollections.AnyAsync(sc => sc.NickName == nickName && sc.UserId == userId);
+        }
+
+        public static Task<bool> ShoeCollectionExistsAsync(this DbSet<ShoeCollection> shoeCollections, string nickName, int userId, int shoeCollectionId)
+        {
+            return shoeCollections.AnyAsync(sc => sc.NickName == nickName && sc.UserId == userId && sc.ShoeCollectionId != shoeCollectionId);
+        }
+
         public static Task<bool> ShoeCollectionExistsAsync(this DbSet<ShoeCollection> shoeCollections, int shoeCollectionId)
         {
             return shoeCollections.AnyAsync(sc => sc.ShoeCollectionId == shoeCollectionId);
@@ -40,6 +50,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             {
                 ShoeCollectionId = s.ShoeCollectionId,
                 DateCreated = s.DateCreated,
+                NickName = s.NickName,
                 IsActive = s.IsActive,
                 User = new User
                 {
@@ -57,6 +68,24 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                         ManufacturerName = s.Model.Manufacturer.ManufacturerName,
                     }
                 }
+            };
+        }
+
+        public static Expression<Func<ShoeCollection, ShoeCollection>> GetMultiExpression()
+        {
+            return s => new ShoeCollection
+            {
+                ShoeCollectionId = s.ShoeCollectionId,
+                DateCreated = s.DateCreated,
+                IsActive = s.IsActive,
+                NickName = s.NickName,
+                ShoeCount = s.Shoes.Count,
+                User = new User
+                {
+                    UserId = s.User.UserId,
+                    FirstName = s.User.FirstName,
+                    LastName = s.User.LastName
+                },
             };
         }
         #endregion

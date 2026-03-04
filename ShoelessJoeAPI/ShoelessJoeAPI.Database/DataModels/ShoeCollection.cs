@@ -10,6 +10,10 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public int ShoeCollectionId { get; set; }
 
         [Required]
+        [MaxLength(255)]
+        public string NickName { get; set; }
+
+        [Required]
         public bool IsActive { get; set; }
 
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -22,6 +26,10 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [Required]
         public int UserId { get; set; }
         public User User { get; set; }
+
+        #region Not Mapped
+        public int ShoeCount { get; set; }
+        #endregion
 
         #region Lists
         public List<Activity> Activities { get; set; }

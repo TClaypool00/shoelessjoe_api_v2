@@ -8,6 +8,7 @@ using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
 using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
 using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
+using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
@@ -27,6 +28,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
             int userId = _httpContextAccessor.GetUserId();
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            if (!_httpContextAccessor.IdMatchesUserId(entity.Purchase.Buyer.UserId, isAdmin))
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
 
             if (await _context.PurchaseShoes.PurchaseShoeExistsAsync(entity.Purchase.PurchaseId, entity.Shoe.ShoeId))
             {
@@ -65,19 +71,29 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ShoelessJoeNotFound(_configuration.GetShoeNotFoundMessage());
             }
 
-            var dataPurchaseShoe = Mapper.MapPurchaseShoe(entity);
+            var purchaseShoe = Mapper.MapPurchaseShoe(entity);
 
-            if (!dataPurchaseShoe.IsActive)
+            if (!purchaseShoe.IsActive)
             {
-                dataPurchaseShoe.IsActive = true;
+                purchaseShoe.IsActive = true;
             }
 
-            await _context.PurchaseShoes.AddAsync(dataPurchaseShoe);
+            if (string.IsNullOrEmpty(purchaseShoe.NicName))
+            {
+                int purchaseShoeCount = await _context.PurchaseShoes.CountAsync(a => a.Purchase.BuyerId == a.Purchase.BuyerId);
+                purchaseShoe.NicName = $"{Tables.PurchaseShoe} {purchaseShoeCount}";
+            }
+            else if (await _context.PurchaseShoes.PurchaseShoeExistsAsync(purchaseShoe.NicName, purchaseShoe.Purchase.BuyerId))
+            {
+                throw new ApplicationException("Nickname already exists");
+            }
+
+            await _context.PurchaseShoes.AddAsync(purchaseShoe);
 
             await SaveAsync();
 
-            entity.PurchaseShoeId = dataPurchaseShoe.PurchaseShoeId;
-            entity.DateCreated = dataPurchaseShoe.DateCreated;
+            entity.PurchaseShoeId = purchaseShoe.PurchaseShoeId;
+            entity.DateCreated = purchaseShoe.DateCreated;
             entity.Message = _entityCreatedMessage;
 
             return entity;
@@ -245,6 +261,18 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 changes.Add(_configuration.CreateActvityMessage(nameof(dataPurchaseShoe.IsActive), dataPurchaseShoe.IsActive, entity.IsActive));
 
                 dataPurchaseShoe.IsActive = entity.IsActive;
+            }
+
+            if (!string.IsNullOrEmpty(entity.NickName) && entity.NickName != dataPurchaseShoe.NicName)
+            {
+                if (await _context.PurchaseShoes.PurchaseShoeExistsAsync(entity.NickName, dataPurchaseShoe.Purchase.BuyerId, entity.PurchaseShoeId))
+                {
+                    //TODO: Move this message to the configuration file
+                    throw new ApplicationException("Nickname already exists");
+                }
+
+                changes.Add(_configuration.CreateActvityMessage(nameof(dataPurchaseShoe.NicName), dataPurchaseShoe.NicName, entity.NickName));
+                dataPurchaseShoe.NicName = entity.NickName;
             }
 
             if (dataPurchaseShoe.PurchaseId != entity.Purchase.PurchaseId)

@@ -8,6 +8,7 @@ using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
 using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
 using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
+using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
@@ -36,11 +37,28 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             var dataShoeCollection = Mapper.MapShoeCollection(entity);
 
-            await _context.ShoeCollections.AddAsync(dataShoeCollection);
+            if (!dataShoeCollection.IsActive)
+            {
+                dataShoeCollection.IsActive = true;
+            }
+
+            if (string.IsNullOrEmpty(entity.NickName))
+            {
+                int shoeCollectionCount = await _context.ShoeCollections.CountAsync(a => a.UserId == dataShoeCollection.UserId) + 1;
+                dataShoeCollection.NickName = $"{Tables.ShoeCollection} {shoeCollectionCount}";
+            }
+            else if (await _context.ShoeCollections.ShoeCollectionExistsAsync(entity.NickName, entity.User.UserId))
+            {
+                //TODO: Put hard coded string in configuration
+                throw new ApplicationException("Nickname already exists!");
+            }
+
+                await _context.ShoeCollections.AddAsync(dataShoeCollection);
             await SaveAsync();
 
             entity.ShoeCollectionId = dataShoeCollection.ShoeCollectionId;
             entity.Message = _entityCreatedMessage;
+            entity.DateCreated = dataShoeCollection.DateCreated;
 
             return entity;
         }
@@ -93,6 +111,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             var shoeCollections = await query
+                .Select(DataShoeCollectionExtension.GetMultiExpression())
                 .Take(_configuration.GetStandardTakeValue())
                 .Skip(_index)
                 .ToListAsync();
@@ -229,6 +248,18 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 string newUserName = await _context.Users.GetFullNameByUserId(entity.User.UserId);
                 shoeCollection.UserId = entity.User.UserId;
                 changes.Add(_configuration.CreateActvityMessage(nameof(entity.User), oldUserName, newUserName));
+            }
+
+            if (shoeCollection.NickName != entity.NickName)
+            {
+                if (await _context.ShoeCollections.ShoeCollectionExistsAsync(entity.NickName, entity.User.UserId, shoeCollection.ShoeCollectionId))
+                {
+                    //TODO: Put hard coded string in configuration
+                    throw new ApplicationException("Nickname already exists!");
+                }
+
+                changes.Add(_configuration.CreateActvityMessage(nameof(entity.NickName), shoeCollection.NickName, entity.NickName));
+                shoeCollection.NickName = entity.NickName;
             }
 
             var dataShoes = await _context.Shoes.Where(s => s.ShoeCollectionId == shoeCollection.ShoeCollectionId).ToListAsync();

@@ -10,6 +10,10 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public int ShoeId { get; set; }
 
         [Required]
+        [MaxLength(255)]
+        public string NickName { get; set; }
+
+        [Required]
         public decimal Size { get; set; }
 
         [Required]

@@ -4,10 +4,30 @@ namespace ShoelessJoeAPI.Core.CoreModels
 {
     public class CorePurchase : ICoreModel, ICoreMessage
     {
+        #region Private Fields
+        private string _nickName;
+        #endregion
+
         #region Public Properties
         public int PurchaseId { get; set; }
         public bool IsActive { get; set; }
         public DateTime DateCreated { get; set; }
+
+        public string NickName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_nickName))
+                {
+                    return null;
+                }
+                return _nickName.Trim();
+            }
+            set
+            {
+                _nickName = value;
+            }
+        }
 
         public int BuyerId { get; set; }
         public CoreUser Buyer { get; set; }

@@ -8,6 +8,7 @@ using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
 using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
 using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
+using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
@@ -30,14 +31,26 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             //TODO: Check to see if Purchase already exists
 
-            var dataPurchase = Mapper.MapPurchase(entity);
+            var purchase = Mapper.MapPurchase(entity);
 
-            if (!_httpContextAccessor.IdMatchesUserId(dataPurchase.BuyerId, isAdmin))
+            if (!_httpContextAccessor.IdMatchesUserId(purchase.BuyerId, isAdmin))
             {
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
             }
 
-            var formShoeIds = dataPurchase.PurchaseShoes.Select(a => a.ShoeId).ToList();
+            if (string.IsNullOrEmpty(purchase.NicName))
+            {
+                int purchaseCount = await _context.Purchases.CountAsync(a => a.Buyer.UserId == entity.Buyer.UserId) + 1;
+
+                purchase.NicName = $"{Tables.Purchase} {purchaseCount}";
+            }
+            else if (await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId))
+            {
+                //TODO: Put hard-coded strings in appsettings.json
+                throw new ApplicationException("Nickname already exists!");
+            }
+
+            var formShoeIds = purchase.PurchaseShoes.Select(a => a.ShoeId).ToList();
 
             var dataShoes = await _context.Shoes
                 .Where(a => a.IsActive == true && formShoeIds.Contains(a.ShoeId))
@@ -64,14 +77,13 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 .Select(a => a.ShoeCollection.UserId)
                 .FirstOrDefaultAsync();
 
-            if (buyerId == dataPurchase.BuyerId)
+            if (buyerId == purchase.BuyerId)
             {
                 throw new ApplicationException("You cannot buy your own shoes.");
             }
 
-
             var purchaseShoeIds = await _context.PurchaseShoes
-                .Where(a => a.Purchase.BuyerId == dataPurchase.BuyerId && formShoeIds.Contains(a.ShoeId))
+                .Where(a => a.Purchase.BuyerId == purchase.BuyerId && formShoeIds.Contains(a.ShoeId))
                 .Select(a => a.ShoeId)
                 .ToListAsync();
 
@@ -96,17 +108,17 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
 
-            if (!dataPurchase.IsActive)
+            if (!purchase.IsActive)
             {
-                dataPurchase.IsActive = true;
+                purchase.IsActive = true;
             }
 
-            await _context.Purchases.AddAsync(dataPurchase);
+            await _context.Purchases.AddAsync(purchase);
             await SaveAsync();
 
-            entity.PurchaseId = dataPurchase.PurchaseId;
+            entity.PurchaseId = purchase.PurchaseId;
             entity.Message = _entityCreatedMessage;
-            entity.DateCreated = dataPurchase.DateCreated;
+            entity.DateCreated = purchase.DateCreated;
 
             return entity;
         }
@@ -284,6 +296,18 @@ namespace ShoelessJoeAPI.DataAccess.Services
             {
                 changes.Add(_configuration.CreateActvityMessage(nameof(dataPurchase.IsActive), dataPurchase.IsActive, entity.IsActive));
                 dataPurchase.IsActive = entity.IsActive;
+            }
+
+            if (!string.IsNullOrEmpty(entity.NickName) && entity.NickName != dataPurchase.NicName)
+            {
+                if (await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId, dataPurchase.PurchaseId))
+                {
+                    //TODO: Put hard-coded strings in appsettings.json
+                    throw new ApplicationException("Nickname already exists!");
+                }
+
+                changes.Add(_configuration.CreateActvityMessage(nameof(dataPurchase.NicName), dataPurchase.NicName, entity.NickName));
+                dataPurchase.NicName = entity.NickName;
             }
 
             if (dataPurchase.BuyerId != entity.Buyer.UserId)

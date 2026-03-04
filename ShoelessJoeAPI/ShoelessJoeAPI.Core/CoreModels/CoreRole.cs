@@ -32,7 +32,10 @@ namespace ShoelessJoeAPI.Core.CoreModels
         public bool Selected { get; set; }
         public string Message { get; set; }
 
+        public DateTime DateCreated { get; set; }
+
         public List<CoreUserRole> UserRoles { get; set; }
+        public List<CoreActivity> Activities { get; set; }
         #endregion
     }
 }

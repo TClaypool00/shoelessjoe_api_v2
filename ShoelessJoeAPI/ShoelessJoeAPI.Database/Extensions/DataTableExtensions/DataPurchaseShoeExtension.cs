@@ -22,6 +22,20 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return purchaseShoes.AnyAsync(a => a.PurchaseId == purchaseId && a.ShoeId == shoeId && a.PurchaseShoeId != purchaseShoeId);
         }
 
+        public static Task<bool> PurchaseShoeExistsAsync(this DbSet<PurchaseShoe> purchaseShoes, string nickName, int userId)
+        {
+#pragma warning disable
+            return purchaseShoes.AnyAsync(a => a.NicName.ToLower().Trim() == nickName.ToLower() && a.Purchase.BuyerId == userId);
+#pragma warning enable
+        }
+
+        public static Task<bool> PurchaseShoeExistsAsync(this DbSet<PurchaseShoe> purchaseShoes, string nickName, int userId, int purchaseShoeId)
+        {
+#pragma warning disable
+            return purchaseShoes.AnyAsync(a => a.NicName.ToLower().Trim() == nickName.ToLower() && a.Purchase.BuyerId == userId && a.PurchaseShoeId != purchaseShoeId);
+#pragma warning enable
+        }
+
         public static Task<DateTime> GetDateCreatedAsync(this DbSet<PurchaseShoe> purchaseShoes, int id)
         {
             return purchaseShoes.Where(a => a.PurchaseShoeId == id).Select(a => a.DateCreated).FirstOrDefaultAsync();

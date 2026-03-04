@@ -338,6 +338,11 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("NicName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
                     b.HasKey("PurchaseId");
 
                     b.HasIndex("BuyerId");
@@ -398,6 +403,11 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("NicName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
 
                     b.Property<int>("PurchaseId")
                         .HasColumnType("int");
@@ -484,6 +494,11 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("NickName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
                     b.Property<int>("ShoeCollectionId")
                         .HasColumnType("int");
 
@@ -518,6 +533,11 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     b.Property<int>("ModelId")
                         .HasColumnType("int");
+
+                    b.Property<string>("NickName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
