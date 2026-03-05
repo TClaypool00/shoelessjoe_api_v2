@@ -302,6 +302,18 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (shoesToRemoved.Count > 0)
             {
+                var shoeIds = shoesToRemoved.OrderBy(b => b.ShoeId).Select(s => s.ShoeId).ToList();
+
+                if (shoeIds.Count > 0)
+                {
+                    var dataShoeIds = await _context.Shoes.OrderBy(b => b.ShoeId).Where(s => shoeIds.Contains(s.ShoeId)).Select(s => s.ShoeId).ToListAsync();
+
+                    if (!dataShoeIds.SequenceEqual(shoeIds))
+                    {
+                        throw new ShoelessJoeNotFound(_configuration.GetShoeIdsNotFound(shoeIds));
+                    }
+                }
+
                 for (int i = 0; i < shoesToRemoved.Count; i++)
                 {
                     var shoe = shoesToRemoved[i];
