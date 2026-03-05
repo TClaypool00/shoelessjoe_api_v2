@@ -49,8 +49,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
             else if (await _context.ShoeCollections.ShoeCollectionExistsAsync(entity.NickName, entity.User.UserId))
             {
-                //TODO: Put hard coded string in configuration
-                throw new ApplicationException("Nickname already exists!");
+                throw new ApplicationException(_configuration.GetNickNameExistsMessage());
             }
 
                 await _context.ShoeCollections.AddAsync(dataShoeCollection);
@@ -254,8 +253,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             {
                 if (await _context.ShoeCollections.ShoeCollectionExistsAsync(entity.NickName, entity.User.UserId, shoeCollection.ShoeCollectionId))
                 {
-                    //TODO: Put hard coded string in configuration
-                    throw new ApplicationException("Nickname already exists!");
+                    throw new ApplicationException(_configuration.GetNickNameExistsMessage());
                 }
 
                 changes.Add(_configuration.CreateActvityMessage(nameof(entity.NickName), shoeCollection.NickName, entity.NickName));
@@ -284,8 +282,20 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                 for (int i = 0; i < shoesToAdded.Count; i++)
                 {
-                    //TODO: Put hard coded string in configuration
-                    changes.Add($"Shoe {maxCountShoes + i + 1} has been added");
+                    var shoe = shoesToAdded[i];
+                    int shoeCount = await _context.Shoes.GetShoeCountByUserAsync(shoeCollection.User.UserId);
+
+                    if (string.IsNullOrEmpty(shoe.NickName))
+                    {
+                        shoeCount += 1;
+                        shoe.NickName = $"{Tables.Shoe} {shoeCount}";
+                    }
+                    else if (await _context.Shoes.ShoeExistsAsync(shoe.NickName, shoeCollection.User.UserId))
+                    {
+                        throw new ApplicationException(_configuration.GetNickNameExistsMessage());
+                    }
+
+                    changes.Add($"{Tables.Shoe} {shoe.NickName} {_configuration["GlobalApplicationOKMessages:EntityCreatedMessage"]}");
                 }
 
             }
@@ -304,8 +314,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                     shoe.IsActive = false;
 
-                    //TODO: Put hard coded string in configuration
-                    changes.Add("Shoe has been removed");
+                    changes.Add($"{Tables.Shoe} {_configuration["GlobalApplicationOKMessages:EntityDeletedMessage"]}");
                 }
             }
 

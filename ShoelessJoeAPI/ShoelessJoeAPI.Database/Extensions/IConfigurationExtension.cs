@@ -31,6 +31,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         {
             return configuration["UnauthorizedMessage"];
         }
+
+        public static string GetNickNameExistsMessage(this IConfiguration configuration)
+        {
+            return GetValue(configuration, "GlobalApplicationErrors:NicknameExistsMessage");
+        }
         #endregion
 
         #region Global Application OK Messages

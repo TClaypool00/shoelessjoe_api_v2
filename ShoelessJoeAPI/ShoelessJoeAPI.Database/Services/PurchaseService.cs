@@ -46,8 +46,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
             else if (await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId))
             {
-                //TODO: Put hard-coded strings in appsettings.json
-                throw new ApplicationException("Nickname already exists!");
+                throw new ApplicationException(_configuration.GetNickNameExistsMessage());
             }
 
             var formShoeIds = purchase.PurchaseShoes.Select(a => a.ShoeId).ToList();
@@ -58,8 +57,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (dataShoes.Count == 0)
             {
-                //TODO: Put hard-coded strings in appsettings.json
-                throw new ApplicationException("At least one shoe is required");
+                throw new ApplicationException(_configuration["TableErrorMessages:Shoe:OneShoeRequiredMessage"]);
             }
 
             var dataShoeIds = dataShoes.Select(a => a.ShoeId).ToList();
@@ -68,8 +66,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (idsDoNotExists.Count > 0)
             {
-                //TODO: Put hard-coded strings in appsettings.json
-                throw new ShoelessJoeNotFound($"Shoe ids {string.Join(',', idsDoNotExists)} do not exists.");
+                throw new ShoelessJoeNotFound($"{_configuration["TableErrorMessages:Shoe:ShoeIdsMessage"]} {string.Join(',', idsDoNotExists)} {_configuration["GlobalApplicationErrors:EntityNotFoundMessage"]}");
             }
 
             int buyerId = await _context.Shoes
@@ -79,7 +76,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (buyerId == purchase.BuyerId)
             {
-                throw new ApplicationException("You cannot buy your own shoes.");
+                throw new ApplicationException(_configuration["TableErrorMessages:Shoe:BuyOwnShoesMessage"]);
             }
 
             var purchaseShoeIds = await _context.PurchaseShoes
@@ -89,8 +86,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (purchaseShoeIds.Count > 0)
             {
-                //TODO: Put hard-coded strings in appsettings.json
-                throw new ApplicationException($"Shoe ids {string.Join(',', purchaseShoeIds)} are in a request.");
+                throw new ShoelessJoeNotFound($"{_configuration["TableErrorMessages:Shoe:ShoeIdsMessage"]} {string.Join(',', idsDoNotExists)} {_configuration["GlobalApplicationErrors:AlreadyInRequestMessage"]}");
             }
 
             //TODO: May be able to optimize this by doing a group by shoe collection id in the original shoe query and then ensuring only one shoe collection id is returned. Would need to test performance of both ways.
@@ -102,7 +98,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     if (dataShoes[i].ShoeId != shoeCollectionId)
                     {
-                        throw new ApplicationException("Shoes must be from the same shoe collection");
+                        throw new ApplicationException(_configuration["TableErrorMessages:Shoe:SameShoeCollectionMessage"]);
                     }
                 }
             }
@@ -302,8 +298,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             {
                 if (await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId, dataPurchase.PurchaseId))
                 {
-                    //TODO: Put hard-coded strings in appsettings.json
-                    throw new ApplicationException("Nickname already exists!");
+                    throw new ApplicationException(_configuration.GetNickNameExistsMessage());
                 }
 
                 changes.Add(_configuration.CreateActvityMessage(nameof(dataPurchase.NicName), dataPurchase.NicName, entity.NickName));

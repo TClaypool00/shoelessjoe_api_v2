@@ -267,8 +267,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             {
                 if (await _context.PurchaseShoes.PurchaseShoeExistsAsync(entity.NickName, dataPurchaseShoe.Purchase.BuyerId, entity.PurchaseShoeId))
                 {
-                    //TODO: Move this message to the configuration file
-                    throw new ApplicationException("Nickname already exists");
+                    throw new ApplicationException(_configuration.GetNickNameExistsMessage());
                 }
 
                 changes.Add(_configuration.CreateActvityMessage(nameof(dataPurchaseShoe.NicName), dataPurchaseShoe.NicName, entity.NickName));

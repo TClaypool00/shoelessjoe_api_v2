@@ -64,13 +64,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (string.IsNullOrEmpty(shoe.NickName))
             {
-                int shoeCount = await _context.Shoes.CountAsync(a => a.ShoeCollection.UserId == userId);
-                shoe.NickName = $"{Tables.Shoe} {shoeCount}";
+                shoe.NickName = await _context.Shoes.GetNewNickNameAsync(entity.ShoeCollection.User.UserId);
             }
             else if (await _context.Shoes.ShoeExistsAsync(shoe.NickName, shoe.ShoeCollection.UserId))
             {
-                //TODO: Put hard-coded strings in appsettings.json
-                throw new ApplicationException("Nickname already exists!");
+                throw new ApplicationException(_configuration.GetNickNameExistsMessage());
             }
 
             await _context.Shoes.AddAsync(shoe);

@@ -8,6 +8,7 @@ using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
 using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
 using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
+using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
@@ -283,9 +284,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                 for (int i = 0; i < filesToBeAdded.Count; i++)
                 {
-                    //TODO: Put hard coded string in configuration
-                    //TODO: Add "Name" for ALL entities
-                    changes.Add($"File {maxFileCount + i + 1 } has been been added.");
+                    changes.Add($"{Tables.File} {maxFileCount + i + 1 } {_configuration["GlobalApplicationOKMessages:EntityCreatedMessage"]}");
                 }
             }
 
@@ -302,7 +301,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                     file.IsActive = false;
 
-                    changes.Add($"{file.FileName} has been removed.");
+                    changes.Add($"{file.FileName} {_configuration["EntityCreatedMessage:EntityDeletedMessage"]}");
                 }
             }
 
@@ -351,14 +350,12 @@ namespace ShoelessJoeAPI.DataAccess.Services
                     {
                         if (formFile.IsPrimaryPhoto && dataFormFiles.Any(a => a.IsPrimaryPhoto && a.FileId != formFile.FileId))
                         {
-                            //TODO: Put hard coded string in configuration
-                            throw new ApplicationException("Only one file can be the primary photo.");
+                            throw new ApplicationException(_configuration["TableErrorMessages:File:OnlyOnePrimaryPictureMessage"]);
                         }
 
                         if (!formFile.IsPrimaryPhoto && !dataFormFiles.Any(a => a.IsPrimaryPhoto == false && a.FileId != formFile.FileId))
                         {
-                            //TODO: Put hard coded string in configuration
-                            throw new ApplicationException("At least one file must be the primary photo.");
+                            throw new ApplicationException(_configuration["TableErrorMessages:File:PrimaryPictureNeededMessage"]);
                         }
 
                         fileChanges.Add(_configuration.CreateActvityMessage(nameof(file.IsPrimaryPhoto), file.IsPrimaryPhoto, formFile.IsPrimaryPhoto));
