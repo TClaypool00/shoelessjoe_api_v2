@@ -25,6 +25,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
         {
             return configuration.GetEntityAlreadyExistsMessage(IConfigurationExtension.Tables.Shoe);
         }
+
+        public static string GetShoeIdsNotFound(this IConfiguration configuration, List<int> shoeIds)
+        {
+            return $"{configuration["TableErrorMessages:Shoe:ShoeIdsMessage"]} {string.Join(',', shoeIds)} {configuration["GlobalApplicationErrors:EntityNotFoundMessage"]}";
+        }
         #endregion
     }
 }

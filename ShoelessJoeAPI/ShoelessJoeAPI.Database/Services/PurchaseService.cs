@@ -66,7 +66,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (idsDoNotExists.Count > 0)
             {
-                throw new ShoelessJoeNotFound($"{_configuration["TableErrorMessages:Shoe:ShoeIdsMessage"]} {string.Join(',', idsDoNotExists)} {_configuration["GlobalApplicationErrors:EntityNotFoundMessage"]}");
+                throw new ShoelessJoeNotFound(_configuration.GetShoeIdsNotFound(idsDoNotExists));
             }
 
             int buyerId = await _context.Shoes
