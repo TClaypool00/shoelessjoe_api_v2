@@ -5,6 +5,7 @@ using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
 using System.Linq.Expressions;
+using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
@@ -25,6 +26,18 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             }
 
             return shoes.AnyAsync(a => a.Size == size && a.FootOptionId == footOptionId);
+        }
+
+        public static async Task<string> GetNewNickNameAsync(this DbSet<Shoe> shoes, int userId)
+        {
+            int shoeCount = await GetShoeCountByUserAsync(shoes, userId) + 1;
+
+            return $"{Tables.Shoe} {shoeCount}";
+        }
+
+        public static Task<int> GetShoeCountByUserAsync(this DbSet<Shoe> shoes, int userId)
+        {
+            return shoes.CountAsync(a => a.ShoeCollection.UserId == userId);
         }
 
         public static Task<bool> ShoeExistsAsync(this DbSet<Shoe> shoes, decimal size, int footOptionId, int shoeCollectionId, int? id = null)
@@ -80,8 +93,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             {
                 if (await context.Shoes.ShoeExistsAsync(entity.NickName, entity.ShoeCollection.User.UserId, shoe.ShoeId))
                 {
-                    //TODO: Put hard-coded values in appsettings.json
-                    throw new ApplicationException("Nickname already exists!");
+                    throw new ApplicationException(configuration.GetNickNameExistsMessage());
                 }
 
                 changes.Add(configuration.CreateActvityMessage(nameof(entity.NickName), shoe.NickName, entity.NickName));
