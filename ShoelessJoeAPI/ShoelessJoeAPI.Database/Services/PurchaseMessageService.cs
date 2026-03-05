@@ -309,18 +309,19 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (filesToBeUpdated.Count > 0)
             {
+                var formFileIds = dataFormFiles.OrderBy(a => a.FileId).Select(f => f.FileId).ToList();
+                var dataFileIds = await _context.Files.OrderBy(a => a.FileId).Where(f => formFileIds.Contains(f.FileId)).Select(f => f.FileId).ToListAsync();
+
+                if (!dataFileIds.SequenceEqual(formFileIds))
+                {
+                    throw new ShoelessJoeNotFound($"{Tables.File} {_configuration["Ids"]} {string.Join(',', formFileIds)} {_configuration["GlobalApplicationErrors:EntityNotFoundMessage"]}");
+                }
+
                 for (int i = 0; i < filesToBeUpdated.Count; i++)
                 {
                     var file = filesToBeUpdated[i];
                     var formFile = entity.Files.FirstOrDefault(f => f.FileId == file.FileId);
                     var fileChanges = new List<string>();
-
-
-                    //TODO: Find a better way to do this. This is really bad for performance. Maybe use a dictionary to get the form file instead of using linq to find it each time in the loop.
-                    if (!await _context.Files.FileExistsAsync(formFile.FileId))
-                    {
-                        throw new ShoelessJoeNotFound(_configuration.GetFileNotFoundMessage());
-                    }
 
                     if (file.FileName != formFile.FileName)
                     {
