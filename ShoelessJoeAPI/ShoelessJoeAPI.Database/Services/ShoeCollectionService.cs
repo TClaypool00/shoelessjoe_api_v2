@@ -318,12 +318,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     var shoe = shoesToRemoved[i];
 
-                    //TODO: Find a more efficient way to do this check.
-                    if (!await _context.Shoes.ShoeExistsAsync(shoe.ShoeId))
-                    {
-                        throw new ShoelessJoeNotFound(_configuration.GetShoeNotFoundMessage());
-                    }
-
                     shoe.IsActive = false;
 
                     changes.Add($"{Tables.Shoe} {_configuration["GlobalApplicationOKMessages:EntityDeletedMessage"]}");
