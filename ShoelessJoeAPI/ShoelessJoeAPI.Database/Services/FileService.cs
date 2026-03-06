@@ -95,8 +95,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 search = search.ToLower().Trim();
 
                 query = query.Where(f => f.FileName.ToLower().Trim().Contains(search) || f.Description.ToLower().Trim().Contains(search) || f.DateCreated.ToShortDateString().Contains(search));
-
-                //TODO: Add shoe collection name and purchase message content to search when those entities are added
             }
 
             if (isActive.HasValue)
@@ -127,6 +125,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
 
                 query = query.Where(f => f.ShoeCollectionId == shoeCollectionId.Value);
+
+                if (!string.IsNullOrEmpty(search))
+                {
+                    query = query.Where(f => f.ShoeCollection.NickName.ToLower().Trim().Contains(search) && f.ShoeCollectionId == shoeCollectionId.Value);
+                }
             }
 
             if (purchaseMessageId.HasValue)
@@ -135,7 +138,13 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     throw new UnauthorizedAccessException(_configuration.GetUnauthorizedMessage());
                 }
+
                 query = query.Where(f => f.PurchaseMessageId == purchaseMessageId.Value);
+
+                if (!string.IsNullOrEmpty(search))
+                {
+                    query = query.Where(f => f.PurchaseMessage.Message.ToLower().Trim().Contains(search) && f.PurchaseMessageId == purchaseMessageId.Value);
+                }
             }
 
             var dataFiles = await query
