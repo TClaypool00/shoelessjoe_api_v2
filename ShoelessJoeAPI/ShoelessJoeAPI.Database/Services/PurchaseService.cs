@@ -93,20 +93,12 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ShoelessJoeNotFound($"{_configuration["TableErrorMessages:Shoe:ShoeIdsMessage"]} {string.Join(',', idsDoNotExists)} {_configuration["GlobalApplicationErrors:AlreadyInRequestMessage"]}");
             }
 
-            //TODO: May be able to optimize this by doing a group by shoe collection id in the original shoe query and then ensuring only one shoe collection id is returned. Would need to test performance of both ways.
-            if (dataShoes.Count > 1)
+            var shoeCollectionIds = dataShoes.Select(a => a.ShoeCollectionId).ToList();
+
+            if (shoeCollectionIds.Count > 1 && shoeCollectionIds.Distinct().Skip(1).Any())
             {
-                int shoeCollectionId = dataShoes[0].ShoeCollectionId;
-
-                for (int i = 1; i < dataShoes.Count; i++)
-                {
-                    if (dataShoes[i].ShoeId != shoeCollectionId)
-                    {
-                        throw new ApplicationException(_configuration["TableErrorMessages:Shoe:SameShoeCollectionMessage"]);
-                    }
-                }
+                throw new ApplicationException(_configuration["TableErrorMessages:Shoe:SameShoeCollectionMessage"]);
             }
-
 
             if (!purchase.IsActive)
             {
