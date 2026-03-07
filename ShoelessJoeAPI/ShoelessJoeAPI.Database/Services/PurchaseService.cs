@@ -342,7 +342,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             //BSA Rule: Cannot change date pruchased in this method.
             //BSA Rule: Cannot change PurchaseShoes in this method.
-            //TODO: May want to add a method for changing the shoes in a purchase and then ensure that the same rules are applied as in the create method.
 
             if (changes.Count > 0)
             {
