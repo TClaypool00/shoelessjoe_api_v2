@@ -264,7 +264,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
 
                 shoe.ShoeCollectionId = entity.ShoeCollection.ShoeCollectionId;
-                changes.Add(_configuration.CreateActvityMessage(nameof(entity.ShoeCollection), shoe.ShoeCollection.GetShoeCollectionToString(), entity.ShoeCollection.GetShoeCollectionToString()));
+                changes.Add(_configuration.CreateActvityMessage(nameof(entity.ShoeCollection), shoe.ShoeCollection.NickName, entity.ShoeCollection.NickName));
             }
 
             if (changes.Count > 0)

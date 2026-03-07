@@ -34,17 +34,6 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
         {
             return configuration.GetEntityAlreadyExistsMessage(IConfigurationExtension.Tables.ShoeCollection);
         }
-
-        //TODO: Remove these two methods
-        public static string GetShoeCollectionToString(this ShoeCollection shoeCollection)
-        {
-            return $"{nameof(shoeCollection)}| {nameof(shoeCollection.User)}: {shoeCollection.User.FirstName} {shoeCollection.User.LastName} {nameof(shoeCollection.DateCreated)}: {shoeCollection.DateCreated.ToShortDateString()} {nameof(shoeCollection.Model)}: {shoeCollection.Model.Name} {shoeCollection.Model.Manufacturer}: {shoeCollection.Model.Manufacturer.ManufacturerName}";
-        }
-
-        public static string GetShoeCollectionToString(this CoreShoeCollection shoeCollection)
-        {
-            return $"{nameof(shoeCollection)}| {nameof(shoeCollection.User)}: {shoeCollection.User.FirstName} {shoeCollection.User.LastName} {nameof(shoeCollection.DateCreated)}: {shoeCollection.DateCreated.ToShortDateString()} {nameof(shoeCollection.Model)}: {shoeCollection.Model.Name} {shoeCollection.Model.Manufacturer}: {shoeCollection.Model.Manufacturer.ManufacturerName}";
-        }
         #endregion
     }
 }
