@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
+    /// <summary>
+    /// CoreShoe represents a shoe owned by a user. It contains properties for the shoe's size, nickname, whether it is active, the date it was created, and navigation properties for the foot option and shoe collection it belongs to. It also contains lists of activities and purchase shoes associated with the shoe.
+    /// </summary>
     public class CoreShoe : ICoreModel, ICoreMessage
     {
         #region Private Fields

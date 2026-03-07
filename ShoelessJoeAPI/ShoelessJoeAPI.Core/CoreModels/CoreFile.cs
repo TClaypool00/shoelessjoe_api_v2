@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
+    /// <summary>
+    /// CoreFile represents a file associated with a shoe collection or purchase message. It contains properties for the file name, description, file data, whether it is active, the date it was created, and navigation properties for the shoe collection and purchase message it belongs to. It also implements the ICoreModel and ICoreMessage interfaces for consistency across core models in the application.
+    /// </summary>
     public class CoreFile : ICoreModel, ICoreMessage
     {
         #region Private Fields

@@ -1,5 +1,8 @@
 ﻿namespace ShoelessJoeAPI.Core.CoreModels
 {
+    /// <summary>
+    /// CoreActivity represents an activity that occurs within the application. It contains properties for the activity ID, creation date, and navigation properties for the user, role, shoe collection, shoe, foot option, model, manufacturer, purchase, purchase shoe, and purchase message associated with the activity. It also contains a description of the activity and a list of description items that provide additional details about the activity.
+    /// </summary>
     public class CoreActivity
     {
         #region Public Properties

@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.IServices
 {
+    /// <summary>
+    /// Interface for Shoe Service. Contains methods for shoe management.
+    /// </summary>
     public interface IShoeService : IServiceHelper<CoreShoe>
     {
         #region Public Methods

@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.IServices
 {
+    /// <summary>
+    /// Interface for File Service. Contains methods for managing files.
+    /// </summary>
     public interface IFileService : IServiceHelper<CoreFile>
     {
         #region Public Methods

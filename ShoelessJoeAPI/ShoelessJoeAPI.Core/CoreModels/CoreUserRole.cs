@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
+    /// <summary>
+    /// CoreUserRole is the junction table between CoreUser and CoreRole. It is used to assign roles to users and to determine which users have which roles.
+    /// </summary>
     public class CoreUserRole : ICoreMessage
     {
         #region Public Properties

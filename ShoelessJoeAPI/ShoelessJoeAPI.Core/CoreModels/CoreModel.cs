@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
+    /// <summary>
+    /// CoreModel represents a shoe model produced by a manufacturer. It contains properties for the model's name, whether it is active, the date it was created, and navigation properties for the manufacturer it belongs to. It also contains lists of activities and shoe collections associated with the model.
+    /// </summary>
     public class CoreModel : ICoreModel, ICoreMessage
     {
         #region Private Fields

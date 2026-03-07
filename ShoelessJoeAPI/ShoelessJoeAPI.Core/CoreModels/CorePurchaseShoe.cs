@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
+    /// <summary>
+    /// CorePurchaseShoe represents the association between a purchase and a shoe. It contains properties for the purchase shoe ID, nickname, whether it is active, the date it was created, and navigation properties for the purchase and shoe it belongs to. It also contains a list of activities associated with the purchase shoe.
+    /// </summary>
     public class CorePurchaseShoe : ICoreModel, ICoreMessage
     {
         #region Private Fields

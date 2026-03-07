@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
+    /// <summary>
+    /// CoreManufacturer represents a shoe manufacturer. It contains properties for the manufacturer's name, whether it is active, the date it was created, and lists of activities and shoe models associated with the manufacturer. It also implements the ICoreModel and ICoreMessage interfaces for consistency across core models in the application.
+    /// </summary>
     public class CoreManufacturer : ICoreModel, ICoreMessage
     {
         #region Private Fields

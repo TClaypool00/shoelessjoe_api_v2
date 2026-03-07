@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
+    /// <summary>
+    /// CoreUser represents a user of the application. It contains properties for the user's first name, last name, email, password, phone number, and other relevant information. It also contains navigation properties for the user's activities, purchases, roles, shoe collections, and purchase messages.
+    /// </summary>
     public class CoreUser : ICoreMessage
     {
         #region Private Fields

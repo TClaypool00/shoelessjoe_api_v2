@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.IServices
 {
+    /// <summary>
+    /// Interface for Model Service. Contains methods for managing models.
+    /// </summary>
     public interface IModelService : IServiceHelper<CoreModel>
     {
         #region Public Methods

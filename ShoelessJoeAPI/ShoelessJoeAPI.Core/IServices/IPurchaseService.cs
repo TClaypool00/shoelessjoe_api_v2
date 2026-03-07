@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.IServices
 {
+    /// <summary>
+    /// Interface for Purchase Service. Contains methods for managing purchases.
+    /// </summary>
     public interface IPurchaseService : IServiceHelper<CorePurchase>
     {
         #region Public Methods

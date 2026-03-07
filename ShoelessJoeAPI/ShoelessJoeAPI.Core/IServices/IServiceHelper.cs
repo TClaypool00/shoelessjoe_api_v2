@@ -1,5 +1,9 @@
 ﻿namespace ShoelessJoeAPI.Core.IServices
 {
+    /// <summary>
+    /// Interface for Service Helper. Contains common methods for all services.
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
     public interface IServiceHelper<T>
     {
         #region Public Methods

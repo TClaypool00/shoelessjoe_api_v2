@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.IServices
 {
+    /// <summary>
+    /// Interface for User Service. Contains methods for user authentication and management.
+    /// </summary>
     public interface IUserService : IServiceHelper<CoreUser>
     {
         #region Public Methods

@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
+    /// <summary>
+    /// CorePurchaseMessage represents a message associated with a purchase. It contains properties for the purchase message ID, text, whether it is active, the date it was created, and navigation properties for the purchase and sender. It also contains a list of activities and files associated with the purchase message.
+    /// </summary>
     public class CorePurchaseMessage : ICoreModel, ICoreMessage
     {
         #region Private Fields
