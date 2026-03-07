@@ -125,6 +125,15 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             IQueryable<Purchase> query = _context.Purchases;
 
+            if (!string.IsNullOrEmpty(search))
+            {
+                search = search.ToLower().Trim();
+
+#pragma warning disable
+                query = query.Where(p => p.DateCreated.ToShortDateString().Contains(search) || p.DatePurchased.Value.ToShortDateString().Contains(search));
+#pragma warning restore
+            }
+
             if (isActive.HasValue)
             {
                 query = query.Where(p => p.IsActive == isActive.Value);
@@ -160,6 +169,13 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
 
                 query = query.Where(p => p.BuyerId == buyerId.Value);
+
+                if (!string.IsNullOrEmpty(search))
+                {
+#pragma warning disable
+                    query = query.Where(p => (p.Buyer.FirstName.ToLower().Contains(search) || p.Buyer.LastName.ToLower().Contains(search)) && p.BuyerId == buyerId.Value);
+#pragma warning enable
+                }
             }
 
             if (sellerId.HasValue)
@@ -170,17 +186,13 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
 
                 query = query.Where(p => p.PurchaseShoes.Any(s => s.Shoe.ShoeCollection.UserId == sellerId.Value));
-            }
 
-            if (!string.IsNullOrEmpty(search))
-            {
-                search = search.ToLower().Trim();
-
+                if (!string.IsNullOrEmpty(search))
+                {
 #pragma warning disable
-
-                //TODO: Add security to ensure users can only search for buyers they are involved in
-                query = query.Where(p => p.DateCreated.ToShortDateString().Contains(search) || p.DatePurchased.Value.ToShortDateString().Contains(search) || p.Buyer.FirstName.ToLower().Contains(search) || p.Buyer.LastName.ToLower().Contains(search));
-#pragma warning restore
+                    query = query.Where(p => p.PurchaseShoes.Any(s => s.Shoe.ShoeCollection.UserId == sellerId.Value && (s.Shoe.ShoeCollection.User.FirstName.ToLower().Trim().Contains(search) || s.Shoe.ShoeCollection.User.LastName.ToLower().Trim().Contains(search))));
+#pragma warning enable
+                }
             }
 
             var purchases = await query
