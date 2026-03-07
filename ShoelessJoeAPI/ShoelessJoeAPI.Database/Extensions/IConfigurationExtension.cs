@@ -73,6 +73,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         {
             return $"{tables} {GetValue(configuration, "CreatedAtDescription")} {createdAt.ToShortDateString()}";
         }
+
+        public static string GetIdsNotFoundMessage(this IConfiguration configuration, List<int> ids)
+        {
+            return $"{configuration["Ids"]} {string.Join(',', ids)} {configuration["GlobalApplicationErrors:EntityNotFoundMessage"]}";
+        }
         #endregion
         #endregion
 
