@@ -196,8 +196,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (purchaseShoeId.HasValue)
             {
-                //TODO: May need to check if the purchase shoe exists for the user instead of just if it exists at all. This is because the activity log could be showing activities for a purchase shoe that belongs to a different user and we want to make sure they can't see that.
-                if (!isAdmin && !await _context.PurchaseShoes.PurchaseShoeExistsAsync(purchaseShoeId.Value))
+                if (!isAdmin && !await _context.PurchaseShoes.PurchaseShoeExistsByUserIdAsync(purchaseShoeId.Value, currentUserId))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
