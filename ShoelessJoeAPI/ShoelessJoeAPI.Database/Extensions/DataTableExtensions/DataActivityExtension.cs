@@ -11,7 +11,6 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         #region Public Methods
         public static Expression<Func<Activity, Activity>> GetMultiExpression()
         {
-            //TODO: Find a way to not have to include all ids in the select statement. Maybe create a new class that only has the properties we want to return and select into that instead of selecting into the Activity class?
             return activity => new Activity
             {
                 ActivityId = activity.ActivityId,
