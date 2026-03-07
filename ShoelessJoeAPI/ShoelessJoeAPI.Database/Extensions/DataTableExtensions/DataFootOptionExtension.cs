@@ -3,6 +3,9 @@ using ShoelessJoeAPI.DataAccess.DataModels;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the FootOption data table. Includes methods for checking if a foot option exists by name or id, and for retrieving the name and date created of a foot option by id.
+    /// </summary>
     public static class DataFootOptionExtension
     {
         #region Public Methods

@@ -3,6 +3,9 @@ using ShoelessJoeAPI.DataAccess.DataModels;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the RefreshToken data model, including generating a new refresh token and ensuring its uniqueness in the database.
+    /// </summary>
     public static class DataRefreshTokenExtension
     {
         #region Public Methods

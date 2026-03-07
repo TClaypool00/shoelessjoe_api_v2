@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.Extensions
 {
+    /// <summary>
+    /// Extension methods for creating activity messages related to changes in the system, such as updates to properties or user role modifications.
+    /// </summary>
     public static class ChangesExtension
     {
         #region Public Methods

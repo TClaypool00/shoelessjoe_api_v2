@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
 {
+    /// <summary>
+    /// Extension methods for IConfiguration to retrieve messages related to the Model table from appsettings.json.
+    /// </summary>
     public static class ModelExtension
     {
         #region Public Properties

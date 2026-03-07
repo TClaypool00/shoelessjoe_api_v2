@@ -4,6 +4,9 @@ using System.Linq.Expressions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the PurchaseMessage data model. Includes methods for checking if a purchase message exists and retrieving the date created of a purchase message. Also includes an expression for selecting specific properties of a purchase message and its sender.
+    /// </summary>
     public static class DataPurchaseMessageExtension
     {
         #region Public Methods

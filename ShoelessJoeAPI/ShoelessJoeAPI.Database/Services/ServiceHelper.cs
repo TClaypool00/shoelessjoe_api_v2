@@ -6,6 +6,9 @@ using ShoelessJoeAPI.DataAccess.Extensions;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// A helper class for services that provides common functionality and properties, such as the database context, configuration, and standard messages. This class is intended to be inherited by specific service classes to reduce code duplication and centralize common logic.
+    /// </summary>
     public abstract class ServiceHelper
     {
         #region Protected Fields

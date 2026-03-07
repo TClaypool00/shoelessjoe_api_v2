@@ -1,8 +1,10 @@
 ﻿using Microsoft.Extensions.Configuration;
-using ShoelessJoeAPI.DataAccess.Extensions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
 {
+    /// <summary>
+    /// Extension methods for IConfiguration to retrieve user-related messages from appsettings.json.
+    /// </summary>
     public static class UserExtension
     {
         #region Public Methods

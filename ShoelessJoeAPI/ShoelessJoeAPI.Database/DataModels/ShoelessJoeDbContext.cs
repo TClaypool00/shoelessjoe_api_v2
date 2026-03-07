@@ -2,6 +2,10 @@
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents the Entity Framework Core database context for the Shoeless Joe application, providing DbSet properties for each entity and configuring the database connection.
+    /// </summary>
+    /// <param name="options"></param>
     public class ShoelessJoeDbContext(DbContextOptions<ShoelessJoeDbContext> options) : DbContext(options)
     {
         #region Public Properties

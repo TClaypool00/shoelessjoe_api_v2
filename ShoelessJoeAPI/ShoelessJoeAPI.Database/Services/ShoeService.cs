@@ -12,6 +12,9 @@ using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// Service for handling shoe related database operations. This service will handle all shoe related database operations and will be used by the ShoeController. It will also handle all shoe related business logic and will be used by the ShoeController to return appropriate responses to the client.
+    /// </summary>
     public class ShoeService : ServiceHelper, IShoeService
     {
         #region Constructors

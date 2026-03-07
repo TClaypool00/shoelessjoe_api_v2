@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents a password change request made by a user, containing a unique token for verification, the date of the request, and the associated user information. This entity is used to manage and track password reset processes within the system.
+    /// </summary>
     public class PasswordChangeRequest
     {
         #region Public Properties

@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents a shoe manufacturer, including its name, active status, creation date, and relationships to the models it produces and activities associated with it.
+    /// </summary>
     public class Manufacturer
     {
         #region Public Properties

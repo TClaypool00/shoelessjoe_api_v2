@@ -11,6 +11,9 @@ using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// The ModelService class provides methods for managing Models in the database. It implements the IModelService interface and extends the ServiceHelper class to utilize common functionality and properties. This service includes methods for creating, retrieving, and updating shoe models, as well as handling various filtering options when retrieving multiple models. It also incorporates error handling to manage cases where entities are not found or when unauthorized access is attempted.
+    /// </summary>
     public class ModelService : ServiceHelper, IModelService
     {
         #region Constructors

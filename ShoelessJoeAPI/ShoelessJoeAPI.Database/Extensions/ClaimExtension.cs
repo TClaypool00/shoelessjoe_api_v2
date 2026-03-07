@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.Extensions
 {
+    /// <summary>
+    /// Extension methods for the Claim class.
+    /// </summary>
     public static class ClaimExtension
     {
         #region Public Methods

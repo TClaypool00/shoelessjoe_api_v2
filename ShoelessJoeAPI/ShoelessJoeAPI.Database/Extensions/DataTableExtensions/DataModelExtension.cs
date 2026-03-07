@@ -4,6 +4,9 @@ using System.Linq.Expressions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the Model data table. Includes methods for checking if a model exists, getting a model name by id, and getting the date created for a model. Also includes an expression for selecting a model with its manufacturer.
+    /// </summary>
     public static class DataModelExtension
     {
         #region Public Methods

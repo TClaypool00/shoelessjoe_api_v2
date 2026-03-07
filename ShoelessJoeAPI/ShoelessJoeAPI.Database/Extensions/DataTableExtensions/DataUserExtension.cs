@@ -4,6 +4,9 @@ using System.Linq.Expressions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the User table including expressions and any commonly used queries.
+    /// </summary>
     public static class DataUserExtension
     {
         #region Public Methods

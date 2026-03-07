@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
 {
+    /// <summary>
+    /// Extension methods for IConfiguration to retrieve shoe-specific messages from appsettings.json.
+    /// </summary>
     public static class ShoeExtension
     {
         #region Public Methods

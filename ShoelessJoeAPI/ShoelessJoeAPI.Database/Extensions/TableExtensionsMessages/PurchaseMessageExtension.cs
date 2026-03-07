@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
 {
+    /// <summary>
+    /// Extension methods for IConfiguration to retrieve messages related to PurchaseMessage entities from appsettings.json.
+    /// </summary>
     public static class PurchaseMessageExtension
     {
         #region Public Methods

@@ -11,6 +11,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// Service for managing foot options, which are likely attributes related to shoes in the application. This service provides methods for creating, retrieving, and updating foot options, and includes authorization checks to ensure that only admin users can perform certain actions. It also handles various scenarios such as checking for existing foot options, managing activity logs for changes, and returning appropriate messages based on the outcome of operations.
+    /// </summary>
     public class FootOptionService : ServiceHelper, IFootOptionService
     {
         #region Constructors

@@ -9,6 +9,9 @@ using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the Shoe table including expressions and any commonly used queries.
+    /// </summary>
     public static class DataShoeExtension
     {
         #region Public Methods

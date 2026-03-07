@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents a purchase in the system, containing details such as nickname, active status, buyer information, purchase date, and relationships to activities, purchased shoes, and purchase messages.
+    /// </summary>
     public class Purchase
     {
         #region Public Properties

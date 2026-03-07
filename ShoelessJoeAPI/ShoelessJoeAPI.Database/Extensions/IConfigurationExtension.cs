@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.Extensions
 {
+    /// <summary>
+    /// Extension methods for IConfiguration to retrieve values from appsettings.json and construct messages.
+    /// </summary>
     public static class IConfigurationExtension
     {
         #region Public Methods

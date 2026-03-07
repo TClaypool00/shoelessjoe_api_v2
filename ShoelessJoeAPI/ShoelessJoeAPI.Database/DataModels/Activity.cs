@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents an activity in the system, which can be associated with various entities such as users, roles, shoe collections, shoes, foot options, models, manufacturers, purchases, purchase shoes, purchase messages, files, and user roles. Each activity has a creation date and can have a description that is not mapped to the database. The activity serves as a log of actions taken on these entities within the application.
+    /// </summary>
     public class Activity
     {
         #region Public Properties

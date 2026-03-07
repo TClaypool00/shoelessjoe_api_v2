@@ -4,6 +4,9 @@ using ShoelessJoeAPI.DataAccess.DataModels;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
 {
+    /// <summary>
+    /// Extension methods for ShoeCollection related messages. These methods utilize the IConfigurationExtension to construct messages based on the appsettings.json configuration.
+    /// </summary>
     public static class ShoeCollectionExtension
     {
         #region Public Methods
@@ -32,6 +35,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
             return configuration.GetEntityAlreadyExistsMessage(IConfigurationExtension.Tables.ShoeCollection);
         }
 
+        //TODO: Remove these two methods
         public static string GetShoeCollectionToString(this ShoeCollection shoeCollection)
         {
             return $"{nameof(shoeCollection)}| {nameof(shoeCollection.User)}: {shoeCollection.User.FirstName} {shoeCollection.User.LastName} {nameof(shoeCollection.DateCreated)}: {shoeCollection.DateCreated.ToShortDateString()} {nameof(shoeCollection.Model)}: {shoeCollection.Model.Name} {shoeCollection.Model.Manufacturer}: {shoeCollection.Model.Manufacturer.ManufacturerName}";

@@ -3,6 +3,9 @@ using System.Linq.Expressions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the Activity data table. Includes methods for checking if an activity exists by id, and for retrieving the description of an activity by id.
+    /// </summary>
     public class DataActivityExtension
     {
         #region Public Methods

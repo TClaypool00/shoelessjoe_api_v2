@@ -11,8 +11,12 @@ using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// Service for handling UserRole related database operations. Only Admin users can perform these operations.
+    /// </summary>
     public class UserRoleService : ServiceHelper, IUserRoleService
     {
+        #region Constructors
         public UserRoleService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
         {
             _noEntitiesFoundMessage = _configuration.GetNoUserRolesFoundMessage();
@@ -21,7 +25,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             _entityUpdatedMessage = _configuration.GetUserRoleUpdatedMessage();
             _entityAlreadyExistsMessage = _configuration.GetUserRoleAlreadyExistsMessage();
         }
+        #endregion
 
+        #region Public Methods
         public async Task<CoreUserRole> CreateAsync(CoreUserRole entity)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
@@ -202,7 +208,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 dataUserRole.UserId = entity.User.UserId;
             }
 
-            if (dataUserRole.RoleId !=  entity.Role.RoleId)
+            if (dataUserRole.RoleId != entity.Role.RoleId)
             {
                 if (!await _context.Roles.RoleExistsAsync(entity.Role.RoleId))
                 {
@@ -236,5 +242,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             return entity;
         }
+        #endregion
     }
 }

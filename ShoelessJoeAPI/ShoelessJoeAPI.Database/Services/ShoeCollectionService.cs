@@ -12,6 +12,9 @@ using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// Service for handling ShoeCollection related database operations. Admin users can perform these operations for any shoe collection, while regular users can only perform these operations for their own shoe collections.
+    /// </summary>
     public class ShoeCollectionService : ServiceHelper, IShoeCollectionService
     {
         #region Constructors

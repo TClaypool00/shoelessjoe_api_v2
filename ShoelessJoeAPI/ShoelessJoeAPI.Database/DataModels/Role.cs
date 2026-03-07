@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents a role that can be assigned to users in the system, containing details such as role name, active status, and relationships to user roles and activities.
+    /// </summary>
     public class Role
     {
         #region Public Properties

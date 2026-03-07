@@ -12,8 +12,12 @@ using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// The PurchaseShoeService class provides methods for managing the relationship between purchases and shoes in the Shoeless Joe application. It allows for creating, retrieving, and updating purchase-shoe associations while ensuring that appropriate permissions and validations are in place. This service interacts with the database context to perform CRUD operations and uses configuration settings for standardized messages and behavior.
+    /// </summary>
     public class PurchaseShoeService : ServiceHelper, IPurchaseShoeService
     {
+        #region Constructors
         public PurchaseShoeService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
         {
             _noEntitiesFoundMessage = _configuration.GetNoPurchaseShoesFoundMessage();
@@ -22,7 +26,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             _entityUpdatedMessage = _configuration.GetPurchaseShoeUpdatedMessage();
             _entityAlreadyExistsMessage = _configuration.GetPurchaseShoeAlreadyExistsMessage();
         }
+        #endregion
 
+        #region Public Methods
         public async Task<CorePurchaseShoe> CreateAsync(CorePurchaseShoe entity)
         {
             int userId = _httpContextAccessor.GetUserId();
@@ -328,5 +334,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             return entity;
         }
+        #endregion
     }
 }

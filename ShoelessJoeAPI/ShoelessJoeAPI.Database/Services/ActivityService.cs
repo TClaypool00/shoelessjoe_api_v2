@@ -10,6 +10,12 @@ using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// The ActivityService class is responsible for handling all operations related to activities in the Shoeless Joe application. It provides methods to retrieve activity data based on various filters and parameters. The service ensures that only authorized users can access activity data and that the appropriate messages are returned when no data is found or when unauthorized access is attempted.
+    /// </summary>
+    /// <param name="context"></param>
+    /// <param name="configuration"></param>
+    /// <param name="httpContextAccessor"></param>
     public class ActivityService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : ServiceHelper(context, configuration, httpContextAccessor), IActivityService
     {
         #region Public Methods

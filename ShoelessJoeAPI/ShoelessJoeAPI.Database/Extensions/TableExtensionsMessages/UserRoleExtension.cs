@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
 {
+    /// <summary>
+    /// Extension methods for IConfiguration to retrieve UserRole-specific messages from appsettings.json.
+    /// </summary>
     public static class UserRoleExtension
     {
         #region Public Methods

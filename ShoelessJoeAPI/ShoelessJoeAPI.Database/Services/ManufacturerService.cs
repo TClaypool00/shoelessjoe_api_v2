@@ -11,6 +11,9 @@ using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// Service for managing manufacturers, providing methods to create, retrieve, and update manufacturer records in the database. This service includes validation to ensure that manufacturers are unique and that only authorized users can access or modify manufacturer data. It also handles the mapping between core models and data models, as well as activity logging for changes made to manufacturer records.
+    /// </summary>
     public class ManufacturerService : ServiceHelper, IManufacturerService
     {
         #region Constructors

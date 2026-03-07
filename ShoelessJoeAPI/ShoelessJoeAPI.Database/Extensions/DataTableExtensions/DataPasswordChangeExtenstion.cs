@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the PasswordChangeRequest data model.
+    /// </summary>
     public static class DataPasswordChangeExtenstion
     {
         #region Public Methods

@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents a user in the system, containing personal information, authentication details, and relationships to other entities such as activities, purchases, and roles.
+    /// </summary>
     public class User
     {
         #region Public Properties

@@ -15,6 +15,9 @@ using System.Security.Claims;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// Service for handling User related database operations and business logic
+    /// </summary>
     public class UserService : ServiceHelper, IUserService
     {
         #region Protected Fields
@@ -23,6 +26,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
         protected readonly string _passwordDoesNotMeetRequirementsMessage;
         #endregion
 
+        #region Constructors
         public UserService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
         {
             _noEntitiesFoundMessage = _configuration.GetNoUsersFoundMessage();
@@ -32,6 +36,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             _userExistsByPhoneNumber = _configuration.GePhoneNumberExistsMessage();
             _userExistsByEmail = _configuration.GetEmailExistsMessage();
         }
+        #endregion
 
         #region Public Properties
         public string UnAuthorizeMessage => _configuration.GetUnauthorizedMessage();
@@ -520,7 +525,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
         }
         #endregion
 
-        #region Private Fields
+        #region Private Methods
         private string GenerateToken(IEnumerable<Claim> claims)
         {
             var tokenHandler = new JwtSecurityTokenHandler();

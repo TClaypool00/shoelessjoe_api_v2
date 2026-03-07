@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents a single item in the description of an activity. This allows for more structured and detailed descriptions of activities, which can be useful for tracking specific changes or actions taken by users.
+    /// </summary>
     public class DescriptionItem
     {
         [Key]

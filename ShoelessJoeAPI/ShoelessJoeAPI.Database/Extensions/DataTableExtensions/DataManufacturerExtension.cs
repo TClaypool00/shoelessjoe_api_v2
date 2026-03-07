@@ -3,6 +3,9 @@ using ShoelessJoeAPI.DataAccess.DataModels;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the Manufacturer data table. Includes methods for checking if a manufacturer exists by name or id, and for retrieving the name and date created of a manufacturer by id.
+    /// </summary>
     public static class DataManufacturerExtension
     {
         #region Public Methods

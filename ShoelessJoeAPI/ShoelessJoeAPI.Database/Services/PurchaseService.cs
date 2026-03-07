@@ -12,8 +12,12 @@ using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// The PurchaseService class provides methods for managing purchases in the Shoeless Joe application. It implements the IPurchaseService interface and extends the ServiceHelper class to utilize common functionality and properties. This service includes methods for creating, retrieving, and updating purchases, as well as handling related business logic such as validating user permissions and ensuring data integrity. The service interacts with the database context to perform CRUD operations on purchase entities and their related data.
+    /// </summary>
     public class PurchaseService : ServiceHelper, IPurchaseService
     {
+        #region Constructors
         public PurchaseService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
         {
             _noEntitiesFoundMessage = _configuration.GetNoPurchasesFoundMessage();
@@ -22,7 +26,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             _entityUpdatedMessage = _configuration.GetPurchaseUpdatedMessage();
             _entityAlreadyExistsMessage = _configuration.GetPurchaseAlreadyExistsMessage();
         }
+        #endregion
 
+        #region Public Methods
         public async Task<CorePurchase> CreateAsync(CorePurchase entity)
         {
             int userId = _httpContextAccessor.GetUserId();
@@ -356,5 +362,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             return entity;
         }
+        #endregion
     }
 }

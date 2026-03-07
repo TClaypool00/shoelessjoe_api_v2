@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.Extensions
 {
+    /// <summary>
+    /// Provides extension methods for password hashing and verification using BCrypt.
+    /// </summary>
     public static class PasswordExtension
     {
         #region Public Methods

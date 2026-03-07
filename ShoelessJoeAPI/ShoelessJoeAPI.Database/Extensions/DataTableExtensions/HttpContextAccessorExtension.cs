@@ -3,6 +3,9 @@ using System.Security.Claims;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for IHttpContextAccessor to retrieve user information and check user roles.
+    /// </summary>
     public static class HttpContextAccessorExtension
     {
         #region Public Methods

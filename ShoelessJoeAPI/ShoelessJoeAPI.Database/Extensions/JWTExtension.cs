@@ -5,6 +5,9 @@ using System.Text;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions
 {
+    /// <summary>
+    /// Extension methods for retrieving JWT configuration values from the IConfiguration instance and validating JWT tokens.
+    /// </summary>
     public static class JWTExtension
     {
         #region Public Methods

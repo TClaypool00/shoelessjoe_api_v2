@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents a message associated with a purchase, containing the message content, sender information, and relationships to activities and files related to the purchase message.
+    /// </summary>
     public class PurchaseMessage
     {
         #region Public Properties

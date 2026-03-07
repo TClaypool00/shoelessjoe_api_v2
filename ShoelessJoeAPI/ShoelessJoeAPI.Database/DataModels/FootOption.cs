@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents a foot option, which can be associated with shoes and activities. It contains properties such as name, active status, creation date, and relationships to activities and shoes that utilize this foot option.
+    /// </summary>
     public class FootOption
     {
         #region Public Properties

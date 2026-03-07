@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents a shoe owned by a user, containing details such as nickname, size, associated foot option, and relationships to activities and purchases involving the shoe.
+    /// </summary>
     public class Shoe
     {
         #region Public Properties

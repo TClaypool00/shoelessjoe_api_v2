@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents an access token that has been blacklisted, preventing its further use for authentication.
+    /// </summary>
     public class BlacklistedAccessToken
     {
         [Key]

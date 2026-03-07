@@ -11,10 +11,11 @@ using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// A service class that provides CRUD operations for Role entities. This class interacts with the database context to perform operations such as creating, retrieving, and updating roles. It also includes authorization checks to ensure that only admin users can perform these operations, and it uses configuration settings to manage standard messages for various outcomes (e.g., entity not found, entity created, etc.).
+    /// </summary>
     public class RoleService : ServiceHelper, IRoleService
     {
-        //TODO: Add more #region directives if needed
-        //TODO: Add more documentation comments if needed
         #region Constructors
         public RoleService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
         {

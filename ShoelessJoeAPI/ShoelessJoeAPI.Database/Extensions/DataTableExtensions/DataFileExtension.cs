@@ -8,6 +8,9 @@ using System.Linq.Expressions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the File data table. Includes methods for checking if a file exists by id, and for retrieving the date created of a file by id.
+    /// </summary>
     public static class DataFileExtension
     {
         #region Public Methods

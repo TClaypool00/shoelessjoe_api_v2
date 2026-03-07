@@ -11,6 +11,9 @@ using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// The FileService class provides methods for managing file entities in the Shoeless Joe application. It implements the IFileService interface and extends the ServiceHelper class to utilize common functionality and properties. This service includes methods for creating, retrieving, and updating file records, with appropriate checks for user permissions and related entities such as shoe collections and purchase messages.
+    /// </summary>
     public class FileService : ServiceHelper, IFileService
     {
         #region Constructors

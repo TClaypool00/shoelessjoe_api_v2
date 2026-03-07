@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents the many-to-many relationship between Users and Roles. A User can have multiple Roles, and a Role can be assigned to multiple Users.
+    /// </summary>
     public class UserRole
     {
         #region Public Properties

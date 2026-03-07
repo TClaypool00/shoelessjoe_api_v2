@@ -12,6 +12,9 @@ using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
+    /// <summary>
+    /// The PurchaseMessageService class provides methods for managing purchase messages in the Shoeless Joe application. It implements the IPurchaseMesssageService interface and extends the ServiceHelper class to utilize common functionality and properties. This service includes methods for creating, retrieving, and updating purchase messages, as well as handling related files and ensuring proper authorization and error handling based on user roles and ownership of the purchase messages.
+    /// </summary>
     public class PurchaseMessageService : ServiceHelper, IPurchaseMesssageService
     {
         #region Constructors

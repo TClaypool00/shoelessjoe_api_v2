@@ -2,6 +2,9 @@
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents a refresh token used for authentication, containing details such as the token string, creation date, and relationship to the associated user.
+    /// </summary>
     public class RefreshToken
     {
         #region Public Properties

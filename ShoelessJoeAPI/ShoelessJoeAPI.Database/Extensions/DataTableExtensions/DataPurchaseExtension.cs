@@ -4,6 +4,9 @@ using System.Linq.Expressions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the Purchase table in the database. These methods are used to perform common operations on the Purchase table, such as checking if a purchase exists, getting the date created for a purchase, and getting expressions for multi and single purchase queries.
+    /// </summary>
     public static class DataPurchaseExtension
     {
         #region Public Methods

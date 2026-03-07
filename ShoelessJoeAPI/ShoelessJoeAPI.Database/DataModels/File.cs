@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
+    /// <summary>
+    /// Represents a file associated with a shoe collection or purchase message, containing details such as file name, description, binary data, and relationships to activities, shoe collections, and purchase messages.
+    /// </summary>
     public class File
     {
         #region Public Properties

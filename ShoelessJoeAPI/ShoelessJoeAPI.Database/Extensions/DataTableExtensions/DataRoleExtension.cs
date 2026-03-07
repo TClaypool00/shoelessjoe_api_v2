@@ -3,6 +3,9 @@ using ShoelessJoeAPI.DataAccess.DataModels;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
+    /// <summary>
+    /// Extension methods for the Role table including expressions and any commonly used queries.
+    /// </summary>
     public static class DataRoleExtension
     {
         #region Public Methods
