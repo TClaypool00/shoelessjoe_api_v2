@@ -287,16 +287,19 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 {
                     if (entity.ShoeCollection is null)
                     {
+                        //TODO: Put hard coded string in configuration
                         throw new ApplicationException("A file cannot be set as the primary photo if it is not associated with a shoe collection.");
                     }
 
                     if (await _context.Files.PrimaryPictureExists(entity.ShoeCollection.ShoeCollectionId))
                     {
+                        //TODO: Put hard coded string in configuration
                         throw new ApplicationException("A shoe collection cannot have more than one primary photo.");
                     }
 
                     if (shoeCollectionChanged && dataFile.ShoeCollectionId.HasValue && !await _context.Files.PrimaryPictureExists(dataFile.ShoeCollectionId.Value, entity.FileId))
                     {
+                        //TODO: Put hard coded string in configuration
                         throw new ApplicationException("A shoe collection cannot have more than one primary photo.");
                     }
                 }
