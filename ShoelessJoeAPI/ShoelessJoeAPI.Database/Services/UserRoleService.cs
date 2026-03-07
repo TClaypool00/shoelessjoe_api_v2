@@ -168,8 +168,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ApplicationException(_configuration.GetUnauthorizedMessage());
             }
 
-            //TODO: May need to restrict user from changing UserRole from Admin to non-Admin with their own UserId
-
             if (!await _context.UserRoles.UserRoleExistsAsync(entity.UserRoleId))
             {
                 throw new ShoelessJoeNotFound(_entityNotFoundMessage);
@@ -181,6 +179,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             var dataUserRole = await _context.UserRoles.FindAsync(entity.UserRoleId);
+
+            if (!entity.IsActive && dataUserRole.IsActive && _httpContextAccessor.IdMatchesUserId(entity.User.UserId))
+            {
+                throw new ApplicationException(_configuration.GetUnauthorizedMessage());
+            }
 
             var changes = new List<string>();
 
