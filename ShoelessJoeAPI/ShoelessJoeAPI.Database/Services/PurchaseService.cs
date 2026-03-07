@@ -29,7 +29,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
 
-            //TODO: Check to see if Purchase already exists
+
+            if (await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId))
+            {
+                throw new ApplicationException(_configuration.GetPurchaseAlreadyExistsMessage());
+            }
 
             var purchase = Mapper.MapPurchase(entity);
 
@@ -281,6 +285,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
             if (!purchaseExists)
             {
                 throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            if (await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId, entity.PurchaseId))
+            {
+                throw new ApplicationException(_configuration.GetPurchaseAlreadyExistsMessage());
             }
 
             var dataPurchase = await _context.Purchases
