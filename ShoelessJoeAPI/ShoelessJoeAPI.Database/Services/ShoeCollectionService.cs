@@ -260,6 +260,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 shoeCollection.NickName = entity.NickName;
             }
 
+
+            //Shoe updates
             var dataShoes = await _context.Shoes.Where(s => s.ShoeCollectionId == shoeCollection.ShoeCollectionId).ToListAsync();
             var formDataShoes = new List<Shoe>();
 
@@ -310,7 +312,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                     if (!dataShoeIds.SequenceEqual(shoeIds))
                     {
-                        throw new ShoelessJoeNotFound(_configuration.GetShoeIdsNotFound(shoeIds));
+                        throw new ShoelessJoeNotFound(_configuration.GetIdsNotFoundMessage(shoeIds));
                     }
                 }
 
@@ -342,7 +344,74 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
             }
 
-            //TODO: Add file updates
+
+            //File updates
+            var dataFiles = await _context.Files.Where(f => f.ShoeCollectionId == shoeCollection.ShoeCollectionId).ToListAsync();
+            var formDataFiles = new List<DataModels.File>();
+
+            if (entity.Files != null)
+            {
+                for (int i = 0; i < entity.Files.Count; i++)
+                {
+                    formDataFiles.Add(Mapper.MapFile(entity.Files[i]));
+                }
+            }
+
+            var filesToAdded = dataFiles.Except(formDataFiles).ToList();
+            var filesToRemoved = formDataFiles.Except(dataFiles).ToList();
+
+            if (filesToAdded.Count > 0)
+            {
+                await _context.Files.AddRangeAsync(filesToAdded);
+
+                for (int i = 0; i < filesToAdded.Count; i++)
+                {
+                    var file = filesToAdded[i];
+
+                    changes.Add($"{Tables.File} {file.FileName} {_configuration["GlobalApplicationOKMessages:EntityCreatedMessage"]}");
+                }
+
+            }
+
+            if (filesToRemoved.Count > 0)
+            {
+                var fileIds = filesToRemoved.OrderBy(b => b.FileId).Select(s => s.FileId).ToList();
+
+                if (fileIds.Count > 0)
+                {
+                    var dataFileIds = await _context.Files.OrderBy(b => b.FileId).Where(s => fileIds.Contains(s.FileId)).Select(s => s.FileId).ToListAsync();
+
+                    if (!dataFileIds.SequenceEqual(fileIds))
+                    {
+                        throw new ShoelessJoeNotFound(_configuration.GetIdsNotFoundMessage(fileIds));
+                    }
+                }
+
+                for (int i = 0; i < filesToRemoved.Count; i++)
+                {
+                    var file = filesToRemoved[i];
+
+                    file.IsActive = false;
+
+                    changes.Add($"{Tables.File} {_configuration["GlobalApplicationOKMessages:EntityDeletedMessage"]}");
+                }
+            }
+
+            var filesToUpdated = dataFiles.Intersect(formDataFiles).ToList();
+
+            for (int i = 0; i < filesToUpdated.Count; i++)
+            {
+                var entityFile = entity.Files.FirstOrDefault(f => f.FileId == filesToUpdated[i].FileId);
+                var dataFile = dataFiles.FirstOrDefault(f => f.FileId == filesToUpdated[i].FileId);
+                var fileUpdates = await DataFileExtension.UpdateFileAsync(isAdmin, userId, _context, entityFile, dataFile, _entityNotFoundMessage, _configuration);
+                totalChanges.AddRange(fileUpdates);
+
+                if (fileUpdates.Count > 0)
+                {
+                    var fileActivity = Mapper.MapActivity(fileUpdates, null, null, null, null, null, null, null, dataFile.FileId);
+                    await _context.Activities.AddAsync(fileActivity);
+                }
+            }
 
             if (totalChanges.Count > 0)
             {

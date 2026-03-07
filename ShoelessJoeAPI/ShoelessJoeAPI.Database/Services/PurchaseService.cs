@@ -70,7 +70,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (idsDoNotExists.Count > 0)
             {
-                throw new ShoelessJoeNotFound(_configuration.GetShoeIdsNotFound(idsDoNotExists));
+                throw new ShoelessJoeNotFound(_configuration.GetIdsNotFoundMessage(idsDoNotExists));
             }
 
             int buyerId = await _context.Shoes
