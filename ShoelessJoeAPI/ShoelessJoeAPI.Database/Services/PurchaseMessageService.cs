@@ -351,12 +351,12 @@ namespace ShoelessJoeAPI.DataAccess.Services
                     {
                         if (formFile.IsPrimaryPhoto && dataFormFiles.Any(a => a.IsPrimaryPhoto && a.FileId != formFile.FileId))
                         {
-                            throw new ApplicationException(_configuration["TableErrorMessages:File:OnlyOnePrimaryPictureMessage"]);
+                            throw new ApplicationException(_configuration.GetOnlyOnePrimaryPictureMessage());
                         }
 
                         if (!formFile.IsPrimaryPhoto && !dataFormFiles.Any(a => a.IsPrimaryPhoto == false && a.FileId != formFile.FileId))
                         {
-                            throw new ApplicationException(_configuration["TableErrorMessages:File:PrimaryPictureNeededMessage"]);
+                            throw new ApplicationException(_configuration.GetPrimaryPictureNeededMessage());
                         }
 
                         fileChanges.Add(_configuration.CreateActvityMessage(nameof(file.IsPrimaryPhoto), file.IsPrimaryPhoto, formFile.IsPrimaryPhoto));

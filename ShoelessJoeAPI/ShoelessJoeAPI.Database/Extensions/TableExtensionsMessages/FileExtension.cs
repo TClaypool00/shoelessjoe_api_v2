@@ -29,6 +29,16 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
         {
             return configuration.GetEntityAlreadyExistsMessage(IConfigurationExtension.Tables.File);
         }
+
+        public static string GetOnlyOnePrimaryPictureMessage(this IConfiguration configuration)
+        {
+            return configuration["TableErrorMessages:File:OnlyOnePrimaryPictureMessage"];
+        }
+
+        public static string GetPrimaryPictureNeededMessage(this IConfiguration configuration)
+        {
+            return configuration["TableErrorMessages:File:PrimaryPictureNeededMessage"];
+        }
         #endregion
     }
 }
