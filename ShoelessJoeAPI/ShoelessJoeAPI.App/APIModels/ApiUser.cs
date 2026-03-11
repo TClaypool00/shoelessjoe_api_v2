@@ -1,11 +1,12 @@
 ﻿using ShoelessJoeAPI.App.APIModels.Interfaces;
 using ShoelessJoeAPI.App.APIModels.PostModels;
 using ShoelessJoeAPI.App.App_Code.DataValidations;
+using ShoelessJoeAPI.Core.CoreModels.Interfaces;
 using System.ComponentModel.DataAnnotations;
 
 namespace ShoelessJoeAPI.App.APIModels
 {
-    public class ApiUser : LoginViewModel, IRefreshToken
+    public class ApiUser : LoginViewModel, IRefreshToken, ICoreModel, ICoreMessage
     {
         #region Public Properties
         [Display(Name = "User Id")]
@@ -67,6 +68,10 @@ namespace ShoelessJoeAPI.App.APIModels
                 return [.. Roles.Where(r => r.Selected).Select(r => r.RoleName)];
             }
         }
+
+        public bool IsActive {  get; set; }
+        public DateTime DateCreated {  get; set; }
+        public string Message {  get; set; }
         #endregion
     }
 }

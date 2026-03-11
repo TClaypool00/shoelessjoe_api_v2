@@ -29,7 +29,9 @@ namespace ShoelessJoeAPI.App.App_Code
                 RoleId = model.RoleId,
                 RoleName = model.RoleName,
                 Selected = model.Selected,
-                IsActive = model.IsActive
+                IsActive = model.IsActive,
+                DateCreated = model.DateCreated,
+                Message = model.Message,
             };
         }
 
@@ -40,7 +42,9 @@ namespace ShoelessJoeAPI.App.App_Code
                 RoleId = coreRole.RoleId,
                 RoleName = coreRole.RoleName,
                 Selected = coreRole.Selected,
-                IsActive = coreRole.IsActive
+                IsActive = coreRole.IsActive,
+                Message = coreRole.Message,
+                DateCreated= coreRole.DateCreated,
             };
         }
         #endregion
@@ -54,7 +58,10 @@ namespace ShoelessJoeAPI.App.App_Code
                 FirstName = model.FirstName,
                 LastName = model.LastName,
                 Password = model.Password,
-                PhoneNumber = model.PhoneNumber
+                PhoneNumber = model.PhoneNumber,
+                DateCreated = model.DateCreated,
+                Message = model.Message,
+                IsActive = model.IsActive
             };
         }
 
@@ -76,7 +83,10 @@ namespace ShoelessJoeAPI.App.App_Code
                 FirstName = apiUser.FirstName,
                 LastName = apiUser.LastName,
                 Password = apiUser.Password,
-                PhoneNumber = apiUser.PhoneNumber
+                PhoneNumber = apiUser.PhoneNumber,
+                DateCreated = apiUser.DateCreated,
+                IsActive = apiUser.IsActive,
+                Message = apiUser.Message,
             };
 
             if (apiUser.Roles is not null)
@@ -103,7 +113,10 @@ namespace ShoelessJoeAPI.App.App_Code
                 Password = coreUser.Password,
                 PhoneNumber = coreUser.PhoneNumber,
                 Token = coreUser.Token,
-                RefreshToken = coreUser.RefreshToken
+                RefreshToken = coreUser.RefreshToken,
+                DateCreated = coreUser.DateCreated,
+                IsActive = coreUser.IsActive,
+                Message = coreUser.Message,
             };
         }
         #endregion

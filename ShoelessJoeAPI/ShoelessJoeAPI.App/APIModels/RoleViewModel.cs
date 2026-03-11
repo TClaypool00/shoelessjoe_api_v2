@@ -1,9 +1,10 @@
 ﻿using ShoelessJoeAPI.App.App_Code.DataValidations;
+using ShoelessJoeAPI.Core.CoreModels.Interfaces;
 using System.ComponentModel.DataAnnotations;
 
 namespace ShoelessJoeAPI.App.APIModels
 {
-    public class RoleViewModel
+    public class RoleViewModel : ICoreModel, ICoreMessage
     {
         [Display(Name = "Role Id")]
         [NumberMustBeZero]
@@ -18,5 +19,7 @@ namespace ShoelessJoeAPI.App.APIModels
         public bool IsActive { get; set; }
 
         public bool Selected { get; set; }
+        public DateTime DateCreated { get; set; }
+        public string Message { get; set; }
     }
 }
