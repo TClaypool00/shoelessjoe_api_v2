@@ -27,9 +27,9 @@ namespace ShoelessJoeAPI.App.Controllers
         #region GET Methods
         [HttpGet]
         [ProducesResponseType(typeof(List<RoleViewModel>), 200)]
-        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null)
+        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
         {
-            var coreRoles = await _roleService.GetAllAsync(index, search);
+            var coreRoles = await _roleService.GetAllAsync(index, search, isActive, dateCreated);
             var roleViewModels = new List<RoleViewModel>();
 
             for (int i = 0; i < coreRoles.Count; i++)

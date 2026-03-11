@@ -27,9 +27,9 @@ namespace ShoelessJoeAPI.App.Controllers
         #region GET Methods
         [HttpGet]
         [AdminAtrribute]
-        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null)
+        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
         {
-            var coreUsers = await _userService.GetAllAsync(index, search);
+            var coreUsers = await _userService.GetAllAsync(index, search, isActive, dateCreated);
             var apiUsers = new List<ApiUser>();
 
             for (int i = 0; i < coreUsers.Count; i++)
