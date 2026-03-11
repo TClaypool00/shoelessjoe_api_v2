@@ -10,7 +10,7 @@ namespace ShoelessJoeAPI.App.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    [CheckIfTokenHasBeenBlacklisted]
+    [UserIsValid]
     public class ActivitiesController(IActivityService activityService) : Controller
     {
         #region Private Fields

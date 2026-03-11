@@ -13,7 +13,7 @@ namespace ShoelessJoeAPI.App.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    [CheckIfTokenHasBeenBlacklisted]
+    [UserIsValid]
     [ProducesResponseType(typeof(string), 400)]
     [ProducesResponseType(typeof(string), 401)]
     [ProducesResponseType(typeof(string), 404)]

@@ -12,7 +12,7 @@ namespace ShoelessJoeAPI.App.Controllers
     [Route("api/[controller]")]
     [Authorize]
     [AdminAtrribute]
-    [CheckIfTokenHasBeenBlacklisted]
+    [UserIsValid]
     public class RolesController(IRoleService roleService) : ControllerHelper
     {
         #region Private Fields

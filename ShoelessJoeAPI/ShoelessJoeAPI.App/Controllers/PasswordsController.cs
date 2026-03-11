@@ -11,7 +11,7 @@ namespace ShoelessJoeAPI.App.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    [CheckIfTokenHasBeenBlacklisted]
+    [UserIsValid]
     public class PasswordsController(IUserService userService) : ControllerHelper
     {
         #region Private Fields
