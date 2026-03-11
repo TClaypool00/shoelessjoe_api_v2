@@ -11,6 +11,10 @@ namespace ShoelessJoeAPI.App.Controllers
     [Route("api/[controller]")]
     [Authorize]
     [UserIsValid]
+    [ProducesResponseType(typeof(string), 400)]
+    [ProducesResponseType(typeof(string), 401)]
+    [ProducesResponseType(typeof(string), 404)]
+    [ProducesResponseType(typeof(string), 500)]
     public class ActivitiesController(IActivityService activityService) : Controller
     {
         #region Private Fields

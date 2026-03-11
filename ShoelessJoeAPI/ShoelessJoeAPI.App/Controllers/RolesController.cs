@@ -13,6 +13,10 @@ namespace ShoelessJoeAPI.App.Controllers
     [Authorize]
     [AdminAtrribute]
     [UserIsValid]
+    [ProducesResponseType(typeof(string), 400)]
+    [ProducesResponseType(typeof(string), 401)]
+    [ProducesResponseType(typeof(string), 404)]
+    [ProducesResponseType(typeof(string), 500)]
     public class RolesController(IRoleService roleService) : ControllerHelper
     {
         #region Private Fields
