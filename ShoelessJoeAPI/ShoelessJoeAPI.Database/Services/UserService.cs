@@ -112,14 +112,16 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 query = query.Where(a => a.DateCreated.Date == dateCreated.Value.Date);
             }
 
-            //TODO: Add IsActive to Users
+            if (isActive.HasValue)
+            {
+                query = query.Where(a => a.IsActive ==  isActive.Value);
+            }
 
             var users = await query
+                .Select(DataUserExtension.GetMultiExpression())
                 .Take(_configuration.GetStandardTakeValue())
                 .Skip(_index)
                 .ToListAsync();
-
-
 
             if (users.Count == 0)
             {
