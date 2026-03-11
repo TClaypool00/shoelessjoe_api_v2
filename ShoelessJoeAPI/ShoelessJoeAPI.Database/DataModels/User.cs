@@ -37,6 +37,9 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public DateTime DateCreated { get; set; }
 
+        [Required]
+        public bool IsActive { get; set; }
+
         #region Lists
         public List<Activity> Activities { get; set; }
         public List<PasswordChangeRequest> PasswordChangeRequests { get; set; }

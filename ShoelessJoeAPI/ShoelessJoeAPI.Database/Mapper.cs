@@ -893,7 +893,7 @@ namespace ShoelessJoeAPI.DataAccess
                 Password = user.Password,
                 PhoneNumber = user.PhoneNumber,
                 DateCreated = user.DateCreated,
-
+                IsActive = user.IsActive,
             };
 
             if (user.Activities is not null)
@@ -969,7 +969,9 @@ namespace ShoelessJoeAPI.DataAccess
                 LastName = user.LastName,
                 Email = user.Email,
                 Password = user.Password,
-                PhoneNumber = user.PhoneNumber
+                PhoneNumber = user.PhoneNumber,
+                DateCreated = user.DateCreated,
+                IsActive = user.IsActive,
             };
 
             if (user.Activities is not null)

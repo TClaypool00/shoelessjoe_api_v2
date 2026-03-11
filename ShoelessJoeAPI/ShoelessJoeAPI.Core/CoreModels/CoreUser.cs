@@ -105,7 +105,9 @@ namespace ShoelessJoeAPI.Core.CoreModels
         public string Token { get; set; }
         public string RefreshToken { get; set; }
         public DateTime DateCreated { get; set; }
+        public bool IsActive { get; set; }
 
+        #region Lists
         public List<CoreActivity> Activities { get; set; }
         //public List<PasswordChangeRequest> PasswordChangeRequests { get; set; }
         public List<CorePurchase> Purchases { get; set; }
@@ -114,6 +116,7 @@ namespace ShoelessJoeAPI.Core.CoreModels
         public List<CoreShoeCollection> ShoeCollections { get; set; }
         public List<CoreUserRole> UserRoles { get; set; }
         public List<CorePurchaseMessage> PurchaseMessages { get; set; }
+        #endregion
         #endregion
     }
 }
