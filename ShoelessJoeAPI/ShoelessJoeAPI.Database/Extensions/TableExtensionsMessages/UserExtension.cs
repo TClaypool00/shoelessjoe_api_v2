@@ -58,6 +58,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
             return configuration.GetTableErrorMessage(IConfigurationExtension.Tables.User, "InvalidCredentialsMessage");
         }
 
+        public static string GetUserIsNotActiveMessage(this IConfiguration configuration)
+        {
+            return configuration.GetTableErrorMessage(IConfigurationExtension.Tables.User, "UserIsNotActiveMessage");
+        }
+
         public static string GetUserOKMessage(this IConfiguration configuration, string key)
         {
             return configuration.GetTableOKMessage(IConfigurationExtension.Tables.User, key);
