@@ -77,7 +77,6 @@ namespace ShoelessJoeAPI.App
 
             //Services
             builder.Services.AddScoped<IActivityService, ActivityService>();
-            builder.Services.AddScoped<IBlacklistedTokenService, BlacklistedTokenService>();
             builder.Services.AddScoped<IFileService, FileService>();
             builder.Services.AddScoped<IFootOptionService, FootOptionService>();
             builder.Services.AddScoped<IManufacturerService, ManufacturerService>();

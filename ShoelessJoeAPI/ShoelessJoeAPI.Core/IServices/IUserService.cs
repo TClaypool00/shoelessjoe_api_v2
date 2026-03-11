@@ -15,6 +15,7 @@ namespace ShoelessJoeAPI.Core.IServices
         public Task<string> ChangePasswordAsync(int id, string oldPassword, string newPassword);
         public Task<string> ChangePasswordAsync(string token, string oldPassword, string newPassword);
         public Task<string> SubmitChangePasswordRequestAsync(string email);
+        public Task<CoreUserIsValid> UserIsValid(string token);
         #endregion
 
         public string UnAuthorizeMessage { get; }

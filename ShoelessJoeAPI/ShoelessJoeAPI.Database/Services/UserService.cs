@@ -64,6 +64,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             dataUser.Password = PasswordExtension.HashPassword(entity.Password);
 
+            if (!dataUser.IsActive)
+            {
+                dataUser.IsActive = true;
+            }
+
             await _context.Users.AddAsync(dataUser);
             await SaveAsync();
 
@@ -378,6 +383,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             var dataUser = await _context.Users.FindAsync(entity.UserId);
 
+            if (!dataUser.IsActive && _httpContextAccessor.IdMatchesUserId(dataUser.UserId))
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
             if (await _context.Users.ExistsByPhoneNumber(entity.PhoneNumber, entity.UserId))
             {
                 throw new ApplicationException(_userExistsByPhoneNumber);
@@ -522,6 +532,22 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             throw new ApplicationException(_configuration.GetPasswordChangeRequestErrorMessage("StillValid"));
+        }
+
+        public async Task<CoreUserIsValid> UserIsValid(string token)
+        {
+            bool tokenIsBlackListed = await _context.BlacklistedAccessTokens.AnyAsync(a => a.AccessToken == token);
+
+            bool userIsActive = await _context.Users
+                .Where(a => a.UserId == _httpContextAccessor.GetUserId())
+                .Select(a => a.IsActive)
+                .FirstOrDefaultAsync();
+
+            return new CoreUserIsValid
+            {
+                UserIsActive = userIsActive,
+                TokenIsBlacklisted = tokenIsBlackListed
+            };
         }
         #endregion
 

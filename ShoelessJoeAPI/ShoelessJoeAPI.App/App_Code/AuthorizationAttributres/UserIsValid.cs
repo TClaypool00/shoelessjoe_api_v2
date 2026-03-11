@@ -5,11 +5,12 @@ using ShoelessJoeAPI.App.APIModels;
 using ShoelessJoeAPI.Core.IServices;
 using ShoelessJoeAPI.DataAccess.Extensions;
 using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
+using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
 
 namespace ShoelessJoeAPI.App.App_Code.AuthorizationAttributres
 {
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, Inherited = true)]
-    public class CheckIfTokenHasBeenBlacklisted : Attribute, IAsyncAuthorizationFilter
+    public class UserIsValid : Attribute, IAsyncAuthorizationFilter
     {
         public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
         {
@@ -18,13 +19,24 @@ namespace ShoelessJoeAPI.App.App_Code.AuthorizationAttributres
             if (!allowAnonymous)
             {
                 var configuration = context.HttpContext.RequestServices.GetService<IConfiguration>() ?? throw new Exception();
-                var blacklistedTokenService = context.HttpContext.RequestServices.GetService<IBlacklistedTokenService>() ?? throw new Exception();
-                string token = context.HttpContext.GetToken();
+                var userService = context.HttpContext.RequestServices.GetService<IUserService>() ?? throw new Exception();
+                var model = await userService.UserIsValid(context.HttpContext.GetToken());
+                string message = null;
 
-
-                if (await blacklistedTokenService.IsTokenBlacklistedAsync(token))
+                if (!model.UserIsActive)
                 {
-                    context.Result = new ObjectResult(new ResponseViewModel(configuration.GetInvalidTokenMessage(), StatusCodes.Status400BadRequest)
+                    message = configuration.GetUserIsNotActiveMessage();
+                }
+
+                if (string.IsNullOrEmpty(message) && model.TokenIsBlacklisted)
+                {
+                    message = configuration.GetInvalidTokenMessage();
+                }
+
+
+                if (!string.IsNullOrEmpty(message))
+                {
+                    context.Result = new ObjectResult(new ResponseViewModel(message, StatusCodes.Status400BadRequest)
                     {
                         StatusCode = StatusCodes.Status400BadRequest
                     });
