@@ -21,6 +21,32 @@ namespace ShoelessJoeAPI.App.App_Code
         }
         #endregion
 
+        #region Foot Options
+        public static CoreFootOption MapFootOption(ApiFootOption model)
+        {
+            return new CoreFootOption
+            {
+                FootOptionId = model.FootOptionId,
+                Name = model.Name,
+                DateCreated = model.DateCreated,
+                IsActive = model.IsActive,
+                Message = model.Message,
+            };
+        }
+
+        public static ApiFootOption MapFootOption(CoreFootOption model)
+        {
+            return new ApiFootOption
+            {
+                FootOptionId = model.FootOptionId,
+                Name = model.Name,
+                DateCreated = model.DateCreated,
+                IsActive = model.IsActive,
+                Message = model.Message,
+            };
+        }
+        #endregion
+
         #region Roles
         public static CoreRole MapRole(RoleViewModel model)
         {
