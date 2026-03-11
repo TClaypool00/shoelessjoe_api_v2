@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ShoelessJoeAPI.App.APIModels
 {
-    public class ApiUser : LoginViewModel, IRefreshToken, ICoreModel, ICoreMessage
+    public class UserViewModel : LoginViewModel, IRefreshToken, ICoreModel, ICoreMessage
     {
         #region Public Properties
         [Display(Name = "User Id")]

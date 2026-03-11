@@ -30,7 +30,7 @@ namespace ShoelessJoeAPI.App.Controllers
         public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
         {
             var coreUsers = await _userService.GetAllAsync(index, search, isActive, dateCreated);
-            var apiUsers = new List<ApiUser>();
+            var apiUsers = new List<UserViewModel>();
 
             for (int i = 0; i < coreUsers.Count; i++)
             {
@@ -41,7 +41,7 @@ namespace ShoelessJoeAPI.App.Controllers
         }
 
         [HttpGet("{id}")]
-        [ProducesResponseType(typeof(ApiUser), 200)]
+        [ProducesResponseType(typeof(UserViewModel), 200)]
         public async Task<ActionResult> GetByIdAsync(int id)
         {
             var coreUser = await _userService.GetByIdAsync(id);
@@ -133,7 +133,7 @@ namespace ShoelessJoeAPI.App.Controllers
 
         #region PUT Methods
         [HttpPut("{id}")]
-        public async Task<ActionResult> UpdateAsync(int id, [FromBody] ApiUser apiUser)
+        public async Task<ActionResult> UpdateAsync(int id, [FromBody] UserViewModel apiUser)
         {
             if (!ModelState.IsValid)
             {

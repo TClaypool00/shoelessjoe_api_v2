@@ -100,7 +100,7 @@ namespace ShoelessJoeAPI.App.App_Code
             };
         }
 
-        public static CoreUser MapUser(ApiUser apiUser)
+        public static CoreUser MapUser(UserViewModel apiUser)
         {
             var coreUser = new CoreUser
             {
@@ -128,9 +128,9 @@ namespace ShoelessJoeAPI.App.App_Code
             return coreUser;
         }
 
-        public static ApiUser MapUser(CoreUser coreUser)
+        public static UserViewModel MapUser(CoreUser coreUser)
         {
-            return new ApiUser
+            return new UserViewModel
             {
                 UserId = coreUser.UserId,
                 Email = coreUser.Email,

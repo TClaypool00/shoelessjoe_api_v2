@@ -2,7 +2,7 @@
 
 namespace ShoelessJoeAPI.App.APIModels.PostModels
 {
-    public class RegisterViewModel : ApiUser
+    public class RegisterViewModel : UserViewModel
     {
         #region Public Properties
         [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
