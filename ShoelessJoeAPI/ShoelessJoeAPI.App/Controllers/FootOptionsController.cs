@@ -27,12 +27,12 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         #region GET Methods
         [HttpGet]
-        [ProducesResponseType(typeof(List<ApiFootOption>), 200)]
+        [ProducesResponseType(typeof(List<FootOptionViewModel>), 200)]
         public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
         {
             var coreFootOptions = await _footOptionService.GetAllAsync(index, search, isActive, dateCreated);
 
-            var apiFootOptions = new List<ApiFootOption>();
+            var apiFootOptions = new List<FootOptionViewModel>();
 
             for (int i = 0; i < coreFootOptions.Count; i++)
             {
@@ -43,7 +43,7 @@ namespace ShoelessJoeAPI.App.Controllers
         }
 
         [HttpGet("{id}")]
-        [ProducesResponseType(typeof(ApiFootOption), 200)]
+        [ProducesResponseType(typeof(FootOptionViewModel), 200)]
         public async Task<ActionResult> GetByIdAsync(int id)
         {
             var coreFootOption = await _footOptionService.GetByIdAsync(id);
@@ -56,8 +56,8 @@ namespace ShoelessJoeAPI.App.Controllers
 
         #region POST Methods
         [HttpPost]
-        [ProducesResponseType(typeof(ApiFootOption), 200)]
-        public async Task<ActionResult> CreateAsync([FromBody] ApiFootOption model)
+        [ProducesResponseType(typeof(FootOptionViewModel), 200)]
+        public async Task<ActionResult> CreateAsync([FromBody] FootOptionViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -76,8 +76,8 @@ namespace ShoelessJoeAPI.App.Controllers
 
         #region PUT Methods
         [HttpPut("{id}")]
-        [ProducesResponseType(typeof(ApiFootOption), 200)]
-        public async Task<ActionResult> UpdateAsync(int id, [FromBody] ApiFootOption model)
+        [ProducesResponseType(typeof(FootOptionViewModel), 200)]
+        public async Task<ActionResult> UpdateAsync(int id, [FromBody] FootOptionViewModel model)
         {
             if (!ModelState.IsValid)
             {

@@ -22,7 +22,7 @@ namespace ShoelessJoeAPI.App.App_Code
         #endregion
 
         #region Foot Options
-        public static CoreFootOption MapFootOption(ApiFootOption model)
+        public static CoreFootOption MapFootOption(FootOptionViewModel model)
         {
             return new CoreFootOption
             {
@@ -34,9 +34,9 @@ namespace ShoelessJoeAPI.App.App_Code
             };
         }
 
-        public static ApiFootOption MapFootOption(CoreFootOption model)
+        public static FootOptionViewModel MapFootOption(CoreFootOption model)
         {
-            return new ApiFootOption
+            return new FootOptionViewModel
             {
                 FootOptionId = model.FootOptionId,
                 Name = model.Name,
