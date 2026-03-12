@@ -31,6 +31,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public User User { get; set; }
 
         #region Not Mapped
+        [NotMapped]
         public int ShoeCount { get; set; }
         #endregion
 
