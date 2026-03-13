@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using ShoelessJoeAPI.Core.CoreModels;
@@ -120,8 +121,18 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return GetAllAsync(index, search, isActive, null, null);
         }
 
-        public async Task<CoreModel> GetByIdAsync(int id)
+        public Task<CoreModel> GetByIdAsync(int id)
         {
+            return GetByIdAsync(id, null);
+        }
+
+        public async Task<CoreModel> GetByIdAsync(int id, bool? includeDropDowns = null)
+        {
+            if (!includeDropDowns.HasValue)
+            {
+                includeDropDowns = false;
+            }
+
             if (!await _context.Models.ModelExistsAsync(id))
             {
                 throw new ShoelessJoeNotFound(_entityNotFoundMessage);
@@ -137,6 +148,13 @@ namespace ShoelessJoeAPI.DataAccess.Services
             var dataModel = await _context.Models
                 .Select(DataModelExtension.GetExpression())
                 .FirstOrDefaultAsync(a => a.ModelId == id);
+
+            if (includeDropDowns.Value == true)
+            {
+                dataModel.ManufacturerDropDownItems = await _context.Manufacturers
+                    .GetManufacturerDropDown();
+            }
+
 
             return Mapper.MapModel(dataModel);
         }
