@@ -100,7 +100,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (!string.IsNullOrEmpty(search))
             {
-                search = search.ToLower();
+                search = search.ToLower().Trim();
 
 #pragma warning disable
                 query = query.Where(a => a.FirstName.ToLower().Contains(search) || a.LastName.ToLower().Contains(search) || a.Email.ToLower().Contains(search) || a.PhoneNumber.ToLower().Contains(search));
