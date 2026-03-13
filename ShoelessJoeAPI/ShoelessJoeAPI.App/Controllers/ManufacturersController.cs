@@ -5,14 +5,12 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
-using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    [AdminAtrribute]
     [UserIsValid]
     [ProducesResponseType(typeof(string), 400)]
     [ProducesResponseType(typeof(string), 401)]
@@ -42,6 +40,7 @@ namespace ShoelessJoeAPI.App.Controllers
         }
 
         [HttpGet("{id}")]
+        [AdminAtrribute]
         [ProducesResponseType(typeof(ManufacturerViewModel), 200)]
         public async Task<ActionResult> GetByIdAsync(int id)
         {
