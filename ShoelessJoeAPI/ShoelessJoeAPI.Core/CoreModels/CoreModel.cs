@@ -1,4 +1,5 @@
-﻿using ShoelessJoeAPI.Core.CoreModels.Interfaces;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using ShoelessJoeAPI.Core.CoreModels.Interfaces;
 
 namespace ShoelessJoeAPI.Core.CoreModels
 {
@@ -43,6 +44,7 @@ namespace ShoelessJoeAPI.Core.CoreModels
         #region Lists
         public List<CoreActivity> Activities { get; set; }
         public List<CoreShoeCollection> ShoeCollections { get; set; }
+        public List<SelectListItem> ManufacturerDropdownItems { get; set; }
         #endregion
         #endregion
     }

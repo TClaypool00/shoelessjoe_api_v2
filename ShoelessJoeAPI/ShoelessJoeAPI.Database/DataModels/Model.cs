@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ShoelessJoeAPI.DataAccess.DataModels
 {
@@ -30,6 +31,10 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         #region Lists
         public List<Activity> Activities { get; set; }
         public List<ShoeCollection> ShoeCollections { get; set; }
+        #region Not Mapped
+        [NotMapped]
+        public List<SelectListItem> ManufacturerDropDownItems { get; set; }
+        #endregion
         #endregion
         #endregion
     }

@@ -73,6 +73,40 @@ namespace ShoelessJoeAPI.App.App_Code
         }
         #endregion
 
+        #region Models
+        public static CoreModel MapModel(ModelViewModel model)
+        {
+            return new CoreModel
+            {
+                ModelId = model.ModelId,
+                Name = model.Name,
+                IsActive = model.IsActive,
+                DateCreated = model.DateCreated,
+                Message = model.Message,
+                Manufacturer = new CoreManufacturer
+                {
+                    ManufacturerId = model.ManufacturerId,
+                },
+                ManufacturerDropdownItems = model.ManufacturerDropdownItems
+            };
+        }
+
+        public static ModelViewModel MapModel(CoreModel model)
+        {
+            return new ModelViewModel
+            {
+                ModelId = model.ModelId,
+                Name = model.Name,
+                IsActive = model.IsActive,
+                DateCreated = model.DateCreated,
+                Message = model.Message,
+                ManufacturerId = model.Manufacturer.ManufacturerId,
+                ManufacturerName = model.Manufacturer.ManufacturerName,
+                ManufacturerDropdownItems = model.ManufacturerDropdownItems
+            };
+        }
+        #endregion
+
         #region Roles
         public static CoreRole MapRole(RoleViewModel model)
         {
