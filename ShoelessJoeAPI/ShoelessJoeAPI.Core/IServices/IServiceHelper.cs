@@ -4,7 +4,7 @@
     /// Interface for Service Helper. Contains common methods for all services.
     /// </summary>
     /// <typeparam name="T"></typeparam>
-    public interface IServiceHelper<T>
+    public interface IServiceHelper<T> where T : class
     {
         #region Public Methods
         public Task<List<T>> GetAllAsync(int? index = null);
