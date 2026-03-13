@@ -1,5 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using ShoelessJoeAPI.DataAccess.DataModels;
+using System.Linq.Expressions;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
@@ -41,6 +43,25 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .Select(m => m.DateCreated)
                 .FirstOrDefaultAsync();
         }
+
+        public static Task<List<SelectListItem>> GetManufacturerDropDown(this DbSet<Manufacturer> manufacturers)
+        {
+            return manufacturers
+                .Where(a => a.IsActive == true)
+                .Select(GetMultiExpression())
+                .ToListAsync();
+        }
+
+        #region Expressions
+        public static Expression<Func<Manufacturer, SelectListItem>> GetMultiExpression()
+        {
+            return m => new SelectListItem
+            {
+                Value = m.ManufacturerId.ToString(),
+                Text = m.ManufacturerName,
+            };
+        }
+        #endregion
         #endregion
     }
 }
