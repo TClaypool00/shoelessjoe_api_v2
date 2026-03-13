@@ -1,6 +1,6 @@
-﻿using ShoelessJoeAPI.Core.CoreModels;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.DataAccess.DataModels;
-using System.Data;
 
 namespace ShoelessJoeAPI.DataAccess
 {
@@ -351,6 +351,18 @@ namespace ShoelessJoeAPI.DataAccess
                     coreModel.Activities.Add(MapActivity(model.Activities[i]));
                 }
             }
+
+            if (model.ShoeCollections is not null)
+            {
+                coreModel.ShoeCollections = [];
+
+                for (int i = 0; i < model.ShoeCollections.Count; i++)
+                {
+                    coreModel.ShoeCollections.Add(MapShoeCollection(model.ShoeCollections[i]));
+                }
+            }
+
+            model.ManufacturerDropDownItems = coreModel.ManufacturerDropdownItems;
 
             return coreModel;
         }
