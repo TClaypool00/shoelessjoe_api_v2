@@ -148,8 +148,18 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return GetAllAsync(index, search, isActive, null);
         }
 
-        public async Task<CoreShoeCollection> GetByIdAsync(int id)
+        public Task<CoreShoeCollection> GetByIdAsync(int id)
         {
+            return GetByIdAsync(id, null);
+        }
+
+        public async Task<CoreShoeCollection> GetByIdAsync(int id, bool? includeDropDowns = null)
+        {
+            if (!includeDropDowns.HasValue)
+            {
+                includeDropDowns = false;
+            }
+
             int userId = _httpContextAccessor.GetUserId();
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
@@ -182,6 +192,17 @@ namespace ShoelessJoeAPI.DataAccess.Services
             shoeCollection.Files = await _context.Files
                 .Select(DataFileExtension.GetMultiExpression())
                 .Where(f => f.ShoeCollectionId == shoeCollection.ShoeCollectionId).ToListAsync();
+
+            if (includeDropDowns.Value)
+            {
+                int manufacturerId = await _context.ShoeCollections
+                    .Where(a => a.ShoeCollectionId == shoeCollection.ShoeCollectionId)
+                    .Select(a => a.Model.ManufacturerId)
+                    .FirstOrDefaultAsync();
+
+                shoeCollection.ManufacturerDropDownList = await _context.Manufacturers.GetManufacturerDropDown(_configuration.GetStandardTakeValue());
+                shoeCollection.ModelDropDownList = await _context.Models.GetModelDropDown(_configuration.GetStandardTakeValue(), manufacturerId);
+            }
 
             return Mapper.MapShoeCollection(shoeCollection);
         }

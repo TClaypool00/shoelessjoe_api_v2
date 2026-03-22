@@ -817,7 +817,9 @@ namespace ShoelessJoeAPI.DataAccess
                 NickName = shoeCollection.NickName,
                 IsActive = shoeCollection.IsActive,
                 Model = MapModel(shoeCollection.Model),
-                User = MapUser(shoeCollection.User)
+                User = MapUser(shoeCollection.User),
+                ManufacturerDropDownList = shoeCollection.ManufacturerDropDownList,
+                ModelDropDownList = shoeCollection.ModelDropDownList,
             };
 
             if (shoeCollection.Activities is not null)
