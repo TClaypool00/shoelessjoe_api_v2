@@ -44,24 +44,18 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .FirstOrDefaultAsync();
         }
 
-        public static Task<List<SelectListItem>> GetManufacturerDropDown(this DbSet<Manufacturer> manufacturers)
+        public static Task<List<SelectListItem>> GetManufacturerDropDown(this DbSet<Manufacturer> manufacturers, int takeValue)
         {
             return manufacturers
                 .Where(a => a.IsActive == true)
-                .Select(GetMultiExpression())
+                .Select(b => new SelectListItem
+                {
+                    Value = b.ManufacturerId.ToString(),
+                    Text = b.ManufacturerName,
+                })
+                .Take(takeValue)
                 .ToListAsync();
         }
-
-        #region Expressions
-        public static Expression<Func<Manufacturer, SelectListItem>> GetMultiExpression()
-        {
-            return m => new SelectListItem
-            {
-                Value = m.ManufacturerId.ToString(),
-                Text = m.ManufacturerName,
-            };
-        }
-        #endregion
         #endregion
     }
 }
