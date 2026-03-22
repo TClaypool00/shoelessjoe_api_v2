@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using System.Linq.Expressions;
 
@@ -44,6 +45,19 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .Where(sc => sc.ShoeCollectionId == shoeCollectionId)
                 .Select(sc => sc.DateCreated)
                 .FirstOrDefaultAsync();
+        }
+
+        public static Task<List<SelectListItem>> GetShoeCollectionDropDown(this DbSet<ShoeCollection> shoeCollections, int takeValue, int userId)
+        {
+            return shoeCollections
+                .Where(a => a.UserId == userId)
+                .Select(b => new SelectListItem
+                {
+                    Value = b.ShoeCollectionId.ToString(),
+                    Text = b.NickName,
+                })
+                .Take(takeValue)
+                .ToListAsync();
         }
 
         #region Expression Methods
