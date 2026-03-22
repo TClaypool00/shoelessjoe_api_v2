@@ -1,6 +1,8 @@
 ﻿using ShoelessJoeAPI.App.APIModels;
 using ShoelessJoeAPI.App.APIModels.PostModels;
+using ShoelessJoeAPI.App.App_Code.Extensions;
 using ShoelessJoeAPI.Core.CoreModels;
+using System.Threading.Tasks;
 
 namespace ShoelessJoeAPI.App.App_Code
 {
@@ -17,6 +19,35 @@ namespace ShoelessJoeAPI.App.App_Code
                 UserId = coreActivity.UserId,
                 RoleId = coreActivity.RoleId,
                 Description = coreActivity.Description
+            };
+        }
+        #endregion
+
+        #region Files
+        public static async Task<CoreFile> MapFile(FileViewModel file)
+        {
+            return new CoreFile
+            {
+                FileId = file.FileId,
+                DateCreated = file.DateCreated,
+                Description = file.Description,
+                FileName = file.File.Name,
+                FileData = await file.File.GetByteArray(),
+                IsActive = file.IsActive,
+                IsPrimaryPhoto = file.IsPrimaryPhoto
+            };
+        }
+
+        public static FileViewModel MapFile(CoreFile file)
+        {
+            return new FileViewModel
+            {
+                FileId = file.FileId,
+                DateCreated = file.DateCreated,
+                Description = file.Description,
+                IsActive = file.IsActive,
+                IsPrimaryPhoto = file.IsPrimaryPhoto,
+                //TODO: Figure out logic for file
             };
         }
         #endregion
