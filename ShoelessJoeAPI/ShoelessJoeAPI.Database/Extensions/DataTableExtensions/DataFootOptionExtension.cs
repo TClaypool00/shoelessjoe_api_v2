@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using ShoelessJoeAPI.DataAccess.DataModels;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
@@ -34,6 +35,19 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         public static Task<DateTime> GetDateCreatedAsync(this DbSet<FootOption> footOptions, int id)
         {
             return footOptions.Where(f => f.FootOptionId == id).Select(f => f.DateCreated).FirstOrDefaultAsync();
+        }
+
+        public static Task<List<SelectListItem>> GetFootOptionDropDown(this DbSet<FootOption> footOptions, int takeValue)
+        {
+            return footOptions
+                .Where(a => a.IsActive)
+                .Select(b => new SelectListItem
+                {
+                    Value = b.FootOptionId.ToString(),
+                    Text = b.Name,
+                })
+                .Take(takeValue)
+                .ToListAsync();
         }
         #endregion
     }
