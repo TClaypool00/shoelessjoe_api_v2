@@ -148,6 +148,12 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                             ManufacturerName = s.ShoeCollection.Model.Manufacturer.ManufacturerName
                         }
                     },
+                    User = new User
+                    {
+                        UserId = s.ShoeCollection.User.UserId,
+                        FirstName = s.ShoeCollection.User.FirstName,
+                        LastName = s.ShoeCollection.User.LastName,
+                    }
                     //BSA Rule: Do not pull shoes or files
                 }
             };
