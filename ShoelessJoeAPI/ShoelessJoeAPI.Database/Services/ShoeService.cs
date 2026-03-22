@@ -155,6 +155,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             var shoes = await query
+                .Select(DataShoeExtension.GetMultiExpression())
                 .Take(_configuration.GetStandardTakeValue())
                 .Skip(_index)
                 .ToListAsync();
@@ -174,8 +175,18 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return coreShoes;
         }
 
-        public async Task<CoreShoe> GetByIdAsync(int id)
+        public Task<CoreShoe> GetByIdAsync(int id)
         {
+            return GetByIdAsync(id, null);
+        }
+
+        public async Task<CoreShoe> GetByIdAsync(int id, bool? includeDropDowns = null)
+        {
+            if (!includeDropDowns.HasValue)
+            {
+                includeDropDowns = false;
+            }
+
             int userId = _httpContextAccessor.GetUserId();
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
@@ -200,6 +211,12 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 .Where(s => s.ShoeId == id)
                 .Select(DataShoeExtension.GetFullShoe())
                 .FirstOrDefaultAsync();
+
+            if (includeDropDowns.Value)
+            {
+                shoe.FootOptionDropDown = await _context.FootOptions.GetFootOptionDropDown(_configuration.GetStandardTakeValue());
+                shoe.ShoeCollectionDropDown = await _context.ShoeCollections.GetShoeCollectionDropDown(_configuration.GetStandardTakeValue(), shoe.ShoeCollection.User.UserId);
+            }
 
             return Mapper.MapShoe(shoe);
         }

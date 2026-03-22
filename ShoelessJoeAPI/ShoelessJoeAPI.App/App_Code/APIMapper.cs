@@ -135,6 +135,136 @@ namespace ShoelessJoeAPI.App.App_Code
         }
         #endregion
 
+        #region Shoes
+        public static CoreShoe MapShoe(ShoeViewModel shoe)
+        {
+            return new CoreShoe
+            {
+                ShoeId = shoe.ShoeId,
+                NickName = shoe.NickName,
+                DateCreated = shoe.DateCreated,
+                Message = shoe.Message,
+                IsActive = shoe.IsActive,
+                Size = shoe.Size,
+                FootOption = new CoreFootOption
+                {
+                    FootOptionId = shoe.FootOptionId,
+                    Name = shoe.FootOptionName
+                },
+                ShoeCollection = new CoreShoeCollection
+                {
+                    ShoeCollectionId = shoe.ShoeCollectionId,
+                    NickName = shoe.NickName,
+                }
+            };
+        }
+
+        public static ShoeViewModel MapShoe(CoreShoe shoe)
+        {
+            return new ShoeViewModel
+            {
+                ShoeId = shoe.ShoeId,
+                NickName = shoe.NickName,
+                DateCreated = shoe.DateCreated,
+                Message = shoe.Message,
+                IsActive = shoe.IsActive,
+                Size = shoe.Size,
+                FootOptionId = shoe.FootOption.FootOptionId,
+                FootOptionName = shoe.FootOption.Name,
+                ShoeCollectionId = shoe.ShoeCollection.ShoeCollectionId,
+                ShoeCollectionNickName = shoe.ShoeCollection.NickName,
+                ShoeCollectionDropDown = shoe.ShoeCollectionDropDown,
+                FootOptionDropDown = shoe.ShoeCollectionDropDown,
+            };
+        }
+        #endregion
+
+        #region ShoeCollections
+        public static async Task<CoreShoeCollection> MapShoeCollection(ShoeCollectionViewModel shoeCollection)
+        {
+            var coreShoeCollection = new CoreShoeCollection
+            {
+                ShoeCollectionId = shoeCollection.ShoeCollectionId,
+                DateCreated = shoeCollection.DateCreated,
+                IsActive = shoeCollection.IsActive,
+                NickName = shoeCollection.NickName,
+                Message = shoeCollection.Message,
+                Model = new CoreModel
+                {
+                    ModelId = shoeCollection.ModelId,
+                    Name = shoeCollection.ModelName,
+                },
+                User = new CoreUser
+                {
+                    UserId = shoeCollection.UserId,
+                }
+            };
+
+            if (shoeCollection.ShoeViewModels is not null)
+            {
+                coreShoeCollection.Shoes = [];
+
+                for (int i = 0; shoeCollection.ShoeViewModels.Count > 0; i++)
+                {
+                    coreShoeCollection.Shoes.Add(MapShoe(shoeCollection.ShoeViewModels[i]));
+                }
+            }
+
+            if (shoeCollection.Files is not null)
+            {
+                coreShoeCollection.Files = [];
+
+                for(int i = 0; i < shoeCollection.Files.Count; i++)
+                {
+                    coreShoeCollection.Files.Add(await MapFile(shoeCollection.Files[i]));
+                }
+            }
+
+            return coreShoeCollection;
+        }
+
+        public static ShoeCollectionViewModel MapShoeCollection(CoreShoeCollection shoeCollection)
+        {
+            var shoeCollectionViewModel = new ShoeCollectionViewModel
+            {
+                ShoeCollectionId = shoeCollection.ShoeCollectionId,
+                DateCreated = shoeCollection.DateCreated,
+                IsActive = shoeCollection.IsActive,
+                NickName = shoeCollection.NickName,
+                ModelId = shoeCollection.Model.ModelId,
+                ModelName = shoeCollection.Model.Name,
+                Message = shoeCollection.Message,
+                UserId = shoeCollection.User.UserId,
+                UserDisplayName = shoeCollection.User.FirstName,
+                ManufacturerDropDownList = shoeCollection.ManufacturerDropDownList,
+                ModelDropDownList = shoeCollection.ModelDropDownList,
+            };
+
+            if (shoeCollection.Files is not null)
+            {
+                shoeCollectionViewModel.Files = [];
+
+                for (int i = 0; i < shoeCollection.Files.Count; i++)
+                {
+                    shoeCollectionViewModel.Files.Add(MapFile(shoeCollection.Files[i]));
+                }
+            }
+
+            if (shoeCollection.Shoes is not null)
+            {
+                shoeCollectionViewModel.ShoeViewModels = [];
+
+                for(int i = 0; i < shoeCollection.Shoes.Count; i++)
+                {
+                    shoeCollectionViewModel.ShoeViewModels.Add(MapShoe(shoeCollection.Shoes[i]));
+                }
+            }
+
+
+            return shoeCollectionViewModel;
+        }
+        #endregion
+
         #region Users
         public static CoreUser MapUser(RegisterViewModel model)
         {

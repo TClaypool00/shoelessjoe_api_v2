@@ -725,7 +725,9 @@ namespace ShoelessJoeAPI.DataAccess
                 FootOptionId = shoe.FootOptionId,
                 FootOption = MapFootOption(shoe.FootOption),
                 ShoeCollectionId = shoe.ShoeCollectionId,
-                ShoeCollection = MapShoeCollection(shoe.ShoeCollection)
+                ShoeCollection = MapShoeCollection(shoe.ShoeCollection),
+                ShoeCollectionDropDown = shoe.ShoeCollectionDropDown,
+                FootOptionDropDown = shoe.ShoeCollectionDropDown,
             };
 
             if (shoe.Activities is not null)
