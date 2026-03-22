@@ -152,7 +152,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             if (includeDropDowns.Value == true)
             {
                 dataModel.ManufacturerDropDownItems = await _context.Manufacturers
-                    .GetManufacturerDropDown();
+                    .GetManufacturerDropDown(_configuration.GetStandardTakeValue());
             }
 
 
