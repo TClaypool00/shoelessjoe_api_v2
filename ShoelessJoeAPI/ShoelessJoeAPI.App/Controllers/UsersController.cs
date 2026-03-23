@@ -151,5 +151,15 @@ namespace ShoelessJoeAPI.App.Controllers
             return Ok(updatedApiUser);
         }
         #endregion
+
+        #region DELETE Methods
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> DeleteAsync(int id)
+        {
+            string message = await _userService.DeleteAsync(id);
+
+            return Ok(message);
+        }
+        #endregion
     }
 }

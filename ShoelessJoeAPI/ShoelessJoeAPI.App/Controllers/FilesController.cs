@@ -5,6 +5,7 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -42,7 +43,7 @@ namespace ShoelessJoeAPI.App.Controllers
         [HttpGet("{id}")]
         [AdminAtrribute]
         [ProducesResponseType(typeof(FileViewModel), 200)]
-        public async Task<ActionResult> GetByIdAsync(int id, [FromQuery] bool? includeDropDowns = null)
+        public async Task<ActionResult> GetByIdAsync(int id)
         {
             var coreFile = await _fileService.GetByIdAsync(id);
 
@@ -90,6 +91,16 @@ namespace ShoelessJoeAPI.App.Controllers
             var fileViewModel = APIMapper.MapFile(coreFile);
 
             return Ok(fileViewModel);
+        }
+        #endregion
+
+        #region DELETE Methods
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> DeleteAsync(int id)
+        {
+            string message = await _fileService.DeleteAsync(id);
+
+            return Ok(message);
         }
         #endregion
         #endregion

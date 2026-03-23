@@ -5,6 +5,7 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -92,6 +93,16 @@ namespace ShoelessJoeAPI.App.Controllers
             var footOptionViewModel = APIMapper.MapFootOption(coreFootOption);
 
             return Ok(footOptionViewModel);
+        }
+        #endregion
+
+        #region DELETE Methods
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> DeleteAsync(int id)
+        {
+            string message = await _footOptionService.DeleteAsync(id);
+
+            return Ok(message);
         }
         #endregion
         #endregion
