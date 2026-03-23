@@ -240,6 +240,42 @@ namespace ShoelessJoeAPI.App.App_Code
         }
         #endregion
 
+        #region Purchase Shoes
+        public static CorePurchaseShoe MapPurchaseShoe(PurchaseShoeViewModel purchaseShoe)
+        {
+            return new CorePurchaseShoe
+            {
+                PurchaseShoeId = purchaseShoe.PurchaseShoeId,
+                NickName = purchaseShoe.NickName,
+                DateCreated = purchaseShoe.DateCreated,
+                IsActive = purchaseShoe.IsActive,
+                Message = purchaseShoe.Message,
+                Purchase = new CorePurchase
+                {
+                    PurchaseId = purchaseShoe.PurchaseId
+                },
+                Shoe = new CoreShoe
+                {
+                    ShoeId = purchaseShoe.ShoeId,
+                }
+            };
+        }
+
+        public static PurchaseShoeViewModel MapPurchaseShoe(CorePurchaseShoe purchaseShoe)
+        {
+            return new PurchaseShoeViewModel
+            {
+                PurchaseShoeId = purchaseShoe.PurchaseShoeId,
+                NickName = purchaseShoe.NickName,
+                DateCreated = purchaseShoe.DateCreated,
+                IsActive = purchaseShoe.IsActive,
+                Message = purchaseShoe.Message,
+                PurchaseId = purchaseShoe.Purchase.PurchaseId,
+                ShoeId = purchaseShoe.Shoe.ShoeId
+            };
+        }
+        #endregion
+
         #region Roles
         public static CoreRole MapRole(RoleViewModel model)
         {
