@@ -32,6 +32,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
         {
             return configuration.GetEntityAlreadyExistsMessage(IConfigurationExtension.Tables.Purchase);
         }
+
+        public static string GetSoldOKMessage(this IConfiguration configuration)
+        {
+            return configuration.GetTableOKMessage(IConfigurationExtension.Tables.Purchase, "SoldMessage");
+        }
         #endregion
     }
 }

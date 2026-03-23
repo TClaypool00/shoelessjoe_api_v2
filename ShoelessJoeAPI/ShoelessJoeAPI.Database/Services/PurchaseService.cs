@@ -362,6 +362,37 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             return entity;
         }
+
+        public async Task<string> SoldAsync(int purchaseId)
+        {
+            int userId = _httpContextAccessor.GetUserId();
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            bool purchaseExists;
+
+            if (isAdmin)
+            {
+                purchaseExists = await _context.Purchases.PurchaseExistsAsync(purchaseId);
+            }
+            else
+            {
+                purchaseExists = await _context.Purchases.PurchaseExistsAsync(purchaseId, userId);
+            }
+
+            if (!purchaseExists)
+            {
+                throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            var dataPurchase = await _context.Purchases.FindAsync(purchaseId);
+
+            dataPurchase.DatePurchased = DateTime.UtcNow;
+
+            await SaveAsync();
+
+            return _configuration.GetSoldOKMessage();
+        }
         #endregion
     }
 }
