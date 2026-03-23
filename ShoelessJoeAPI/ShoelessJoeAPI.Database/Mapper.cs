@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
-using ShoelessJoeAPI.Core.CoreModels;
+﻿using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.DataAccess.DataModels;
 
 namespace ShoelessJoeAPI.DataAccess
@@ -45,21 +44,31 @@ namespace ShoelessJoeAPI.DataAccess
             return dataActivity;
         }
 
-        public static Activity MapActivity (CoreActivity activity)
+        public static Activity MapActivity(CoreActivity activity)
         {
             if (activity is null)
             {
                 return null;
             }
-            var dataActivity = new Activity
+
+            return new Activity
             {
                 ActivityId = activity.ActivityId,
                 CreatedAt = activity.CreatedAt,
                 UserId = activity.UserId,
+                ShoeId = activity.ShoeId,
+                PurchaseId = activity.PurchaseId,
                 RoleId = activity.RoleId,
+                PurchaseShoeId = activity.PurchaseShoeId,
+                FileId = activity.FileId,
+                FootOptionId = activity.FootOptionId,
+                ManufacturerId = activity.ManufacturerId,
+                ModelId = activity.ModelId,
+                PurchaseMessageId = activity.PurchaseMessageId,
+                ShoeCollectionId = activity.ShoeCollectionId,
+                UserRoleId = activity.UserRoleId,
                 Description = activity.Description
             };
-            return dataActivity;
         }
 
         public static CoreActivity MapActivity(Activity activity)
@@ -72,9 +81,55 @@ namespace ShoelessJoeAPI.DataAccess
             {
                 ActivityId = activity.ActivityId,
                 CreatedAt = activity.CreatedAt,
-                UserId = activity.UserId,
-                RoleId = activity.RoleId,
                 Description = activity.Description,
+                User = activity.UserId.HasValue ? new CoreUser
+                {
+                    UserId = activity.UserId.Value,
+                } : null,
+                Role = activity.RoleId.HasValue ? new CoreRole
+                {
+                    RoleId = activity.RoleId.Value,
+                } : null,
+                Shoe = activity.ShoeId.HasValue ? new CoreShoe
+                {
+                    ShoeId = activity.ShoeId.Value,
+                } : null,
+                ShoeCollection = activity.ShoeCollectionId.HasValue ? new CoreShoeCollection
+                {
+                    ShoeCollectionId = activity.ShoeCollectionId.Value,
+                } : null,
+                Purchase = activity.PurchaseId.HasValue ? new CorePurchase
+                {
+                    PurchaseId = activity.PurchaseId.Value,
+                } : null,
+                File = activity.FileId.HasValue ? new CoreFile
+                {
+                    FileId = activity.FileId.Value,
+                } : null,
+                FootOption = activity.FootOptionId.HasValue ? new CoreFootOption
+                {
+                    FootOptionId = activity.FootOptionId.Value,
+                } : null,
+                Manufacturer = activity.ManufacturerId.HasValue ? new CoreManufacturer
+                {
+                    ManufacturerId = activity.ManufacturerId.Value,
+                } : null,
+                Model = activity.ModelId.HasValue ? new CoreModel
+                {
+                    ModelId = activity.ModelId.Value,
+                } : null,
+                PurchaseMessage = activity.PurchaseMessageId.HasValue ? new CorePurchaseMessage
+                {
+                    PurchaseMessageId = activity.PurchaseMessageId.Value,
+                } : null,
+                PurchaseShoe = activity.PurchaseShoeId.HasValue ? new CorePurchaseShoe
+                {
+                    PurchaseShoeId = activity.PurchaseShoeId.Value,
+                } : null,
+                UserRole = activity.UserRoleId.HasValue ? new CoreUserRole
+                {
+                    UserRoleId = activity.UserRoleId.Value,
+                } : null
             };
         }
 

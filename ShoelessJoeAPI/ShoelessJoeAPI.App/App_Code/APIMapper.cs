@@ -16,8 +16,18 @@ namespace ShoelessJoeAPI.App.App_Code
             {
                 ActivityId = coreActivity.ActivityId,
                 CreatedAt = coreActivity.CreatedAt,
-                UserId = coreActivity.UserId,
-                RoleId = coreActivity.RoleId,
+                UserId = coreActivity?.User.UserId,
+                RoleId = coreActivity?.Role.RoleId,
+                ManufacturerId = coreActivity?.Manufacturer.ManufacturerId,
+                FileId = coreActivity?.File.FileId,
+                FootOptionId = coreActivity?.FootOption.FootOptionId,
+                ModelId = coreActivity?.Model.ModelId,
+                PurchaseId = coreActivity?.Purchase.PurchaseId,
+                PurchaseMessageId = coreActivity?.PurchaseMessage.PurchaseMessageId,
+                PurchaseShoeId = coreActivity?.PurchaseShoe.PurchaseShoeId,
+                ShoeCollectionId = coreActivity?.ShoeCollection.ShoeCollectionId,
+                ShoeId = coreActivity?.Shoe.ShoeId,
+                UserRoleId = coreActivity.UserRole.UserRoleId,
                 Description = coreActivity.Description
             };
         }

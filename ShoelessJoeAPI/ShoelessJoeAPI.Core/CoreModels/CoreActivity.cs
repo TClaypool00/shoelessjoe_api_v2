@@ -38,6 +38,12 @@
         public int? PurchaseMessageId { get; set; }
         public CorePurchaseMessage PurchaseMessage { get; set; }
 
+        public int? FileId { get; set; }
+        public CoreFile File { get; set; }
+
+        public int? UserRoleId { get; set; }
+        public CoreUserRole UserRole { get; set; }
+
         public string Description { get; set; }
 
         #region Lists
