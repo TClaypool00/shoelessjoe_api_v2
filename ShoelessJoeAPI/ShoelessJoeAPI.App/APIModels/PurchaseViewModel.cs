@@ -4,6 +4,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ShoelessJoeAPI.App.APIModels
 {
+    /// <summary>
+    /// PurchaseViewModel represents a Purchase. It contains properties for the purchase's nickname, whether it is active, the date it was created. It also implements the ICoreModel and ICoreMessage interfaces for consistency across API models in the application.
+    /// </summary>
     public class PurchaseViewModel : ICoreModel, ICoreMessage
     {
         #region Public Properties

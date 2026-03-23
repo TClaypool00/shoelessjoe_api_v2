@@ -4,8 +4,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ShoelessJoeAPI.App.APIModels
 {
+    /// <summary>
+    /// PurchaseShoeViewModel represents a shoe for purchase. It contains properties for the PurchaseShoe's nickname, whether it is active, the date it was created. It also implements the ICoreModel and ICoreMessage interfaces for consistency across API models in the application to reduce code redundency.
+    /// </summary>
     public class PurchaseShoeViewModel : ICoreModel, ICoreMessage
     {
+        #region Public Properties
         [NumberMustBeZero]
         public int PurchaseShoeId { get; set; }
 
@@ -21,5 +25,6 @@ namespace ShoelessJoeAPI.App.APIModels
         public int ShoeId { get; set; }
 
         public string Message { get; set; }
+        #endregion
     }
 }

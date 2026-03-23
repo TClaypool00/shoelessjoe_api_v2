@@ -1,10 +1,15 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
 using ShoelessJoeAPI.App.App_Code.DataValidations;
+using ShoelessJoeAPI.Core.CoreModels.Interfaces;
 
 namespace ShoelessJoeAPI.App.APIModels
 {
-    public class ShoeViewModel
+    /// <summary>
+    /// ShoeViewModel represents a Shoe. It contains properties for the Shoe's nickname, whether it is active, the date it was created. It also implements the ICoreModel and ICoreMessage interfaces for consistency across API models in the application to reduce code redundency.
+    /// </summary>
+    public class ShoeViewModel : ICoreModel, ICoreMessage
     {
+        #region Public Properties
         [NumberMustBeZero]
         public int ShoeId { get; set; }
 
@@ -22,7 +27,10 @@ namespace ShoelessJoeAPI.App.APIModels
         public int ShoeCollectionId { get; set; }
         public string ShoeCollectionNickName { get; set; }
 
-        public List<SelectListItem> FootOptionDropDown {  get; set; }
+        #region Lists
+        public List<SelectListItem> FootOptionDropDown { get; set; }
         public List<SelectListItem> ShoeCollectionDropDown { get; set; }
+        #endregion
+        #endregion
     }
 }

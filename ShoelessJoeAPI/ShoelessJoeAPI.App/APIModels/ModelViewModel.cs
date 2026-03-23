@@ -6,6 +6,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ShoelessJoeAPI.App.APIModels
 {
+    /// <summary>
+    /// ModelViewModel represents a model for a shoe. It contains properties for the model's name, whether it is active, the date it was created.. It also implements the ICoreModel and ICoreMessage interfaces for consistency across API models in the application to reduce code redundency.
+    /// </summary>
     public class ModelViewModel : ICoreModel, ICoreMessage, IManufacturerData
     {
         #region Public Properties

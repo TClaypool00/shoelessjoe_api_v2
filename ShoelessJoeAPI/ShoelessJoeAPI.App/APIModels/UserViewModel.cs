@@ -6,6 +6,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ShoelessJoeAPI.App.APIModels
 {
+    /// <summary>
+    /// UserViewModel represents a User. It contains properties for the User's first name, last name, email, phone number, whether it is active, the date it was created. It also implements the ICoreModel and ICoreMessage interfaces for consistency across API models in the application to reduce code redundency.
+    /// </summary>
     public class UserViewModel : LoginViewModel, IRefreshToken, ICoreModel, ICoreMessage
     {
         #region Public Properties
