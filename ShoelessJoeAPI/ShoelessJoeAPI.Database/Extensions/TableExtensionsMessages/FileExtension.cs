@@ -42,6 +42,16 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
         {
             return configuration["TableErrorMessages:File:PrimaryPictureNeededMessage"];
         }
+
+        public static string GetFileAlreadyInactiveMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityMarkedIsActiveMessage(IConfigurationExtension.Tables.File);
+        }
+
+        public static string GetFileDeletedOKMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityDeletedMessage(IConfigurationExtension.Tables.File);
+        }
         #endregion
     }
 }

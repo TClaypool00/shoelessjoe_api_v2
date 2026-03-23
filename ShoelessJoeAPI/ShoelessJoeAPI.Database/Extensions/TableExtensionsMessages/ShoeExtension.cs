@@ -28,6 +28,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
         {
             return configuration.GetEntityAlreadyExistsMessage(IConfigurationExtension.Tables.Shoe);
         }
+        public static string GetShoeMarkedInactiveMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityMarkedIsActiveMessage(IConfigurationExtension.Tables.Shoe);
+        }
+        public static string GetShoeDeletedOKMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityDeletedMessage(IConfigurationExtension.Tables.Shoe);
+        }
         #endregion
     }
 }

@@ -32,6 +32,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
         {
             return configuration.GetEntityAlreadyExistsMessage(IConfigurationExtension.Tables.UserRole);
         }
+        public static string GetUserRoleMarkedIactiveMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityMarkedIsActiveMessage(IConfigurationExtension.Tables.UserRole);
+        }
+        public static string GetUserRoleDeleteOKMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityDeletedMessage(IConfigurationExtension.Tables.UserRole);
+        }
         #endregion
     }
 }

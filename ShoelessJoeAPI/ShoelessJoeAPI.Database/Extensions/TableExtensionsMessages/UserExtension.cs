@@ -67,6 +67,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages
         {
             return configuration.GetTableOKMessage(IConfigurationExtension.Tables.User, key);
         }
+        public static string GetUserMarkedInactiveMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityMarkedIsActiveMessage(IConfigurationExtension.Tables.User);
+        }
+        public static string GetUserDeletedOKMessage(this IConfiguration configuration)
+        {
+            return configuration.GetEntityDeletedMessage(IConfigurationExtension.Tables.User);
+        }
         #endregion
     }
 }
