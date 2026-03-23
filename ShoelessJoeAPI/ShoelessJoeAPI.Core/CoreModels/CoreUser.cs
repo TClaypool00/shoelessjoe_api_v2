@@ -13,6 +13,7 @@ namespace ShoelessJoeAPI.Core.CoreModels
         private string _email;
         private string _password;
         private string _phoneNumber;
+        private string _displayName;
         #endregion
 
         #region Public Properties
@@ -98,6 +99,21 @@ namespace ShoelessJoeAPI.Core.CoreModels
             set
             {
                 _phoneNumber = value;
+            }
+        }
+
+        public string DisplayName
+        {
+            get
+            {
+                _displayName = FirstName;
+
+                if (_displayName is not null && !string.IsNullOrEmpty(LastName))
+                {
+                    _displayName += LastName[0];
+                }
+
+                return _displayName;
             }
         }
 
