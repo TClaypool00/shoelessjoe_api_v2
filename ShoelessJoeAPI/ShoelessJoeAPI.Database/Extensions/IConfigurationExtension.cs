@@ -51,6 +51,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         {
             return $"{tables.ToString().SplitCamelCase()} {GetValue(configuration, "GlobalApplicationOKMessages:EntityUpdatedMessage")}";
         }
+
+        public static string GetEntityDeletedMessage(this IConfiguration configuration, Tables tables)
+        {
+            return $"{tables.ToString().SplitCamelCase()} {GetValue(configuration, "GlobalApplicationOKMessages:EntityDeletedMessage")}";
+        }
         #endregion
 
         #region Table Error Messages
@@ -62,6 +67,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
         public static string GetEntityAlreadyExistsMessage(this IConfiguration configuration, Tables tables)
         {
             return $"{tables.ToString().SplitCamelCase()} {GetTableErrorMessage(configuration, tables, "EntityExistsMessage")}";
+        }
+
+        public static string GetEntityMarkedIsActiveMessage(this IConfiguration configuration, Tables tables)
+        {
+            return $"{tables.ToString().SplitCamelCase()} {GetTableErrorMessage(configuration, tables, "AlreadyNotActiveMessage")}";
         }
         #endregion
 
