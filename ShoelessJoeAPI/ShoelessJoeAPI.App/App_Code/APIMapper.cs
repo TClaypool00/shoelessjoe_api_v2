@@ -179,6 +179,67 @@ namespace ShoelessJoeAPI.App.App_Code
         }
         #endregion
 
+        #region Purchase Messages
+        public static async Task<CorePurchaseMessage> MapPurchaseMessage(PurchaseMessageViewModel purchaseMessage)
+        {
+            var corePurchaseMessage = new CorePurchaseMessage
+            {
+                PurchaseMessageId = purchaseMessage.PurchaseMessageId,
+                Text = purchaseMessage.Text,
+                IsActive = purchaseMessage.IsActive,
+                Message = purchaseMessage.Message,
+                DateCreated = purchaseMessage.DateCreated,
+                Purchase = new CorePurchase
+                {
+                    PurchaseId = purchaseMessage.PurchaseId,
+                },
+                Sender = new CoreUser
+                {
+                    UserId = purchaseMessage.SenderId,
+                }
+            };
+
+            if (purchaseMessage.Files is not null)
+            {
+                corePurchaseMessage.Files = [];
+
+                for (int i = 0; purchaseMessage.Files.Count > 0; i++)
+                {
+                    corePurchaseMessage.Files.Add(await MapFile(purchaseMessage.Files[i]));
+                }
+            }
+
+            return corePurchaseMessage;
+        }
+
+        public static PurchaseMessageViewModel MapPurchaseMessage(CorePurchaseMessage purchaseMessage)
+        {
+            var purchaseMessageViewModel = new PurchaseMessageViewModel
+            {
+                PurchaseMessageId = purchaseMessage.PurchaseMessageId,
+                Text = purchaseMessage.Text,
+                IsActive = purchaseMessage.IsActive,
+                Message = purchaseMessage.Message,
+                DateCreated = purchaseMessage.DateCreated,
+                SenderId = purchaseMessage.Sender.UserId,
+                SenderDisplayName = purchaseMessage.Sender.DisplayName,
+                PurchaseId = purchaseMessage.Purchase.PurchaseId,
+            };
+
+            if (purchaseMessage.Files is not null)
+            {
+                purchaseMessageViewModel.Files = [];
+
+                for(int i = 0; purchaseMessage.Files.Count > 0; i++)
+                {
+                    purchaseMessageViewModel.Files.Add(MapFile(purchaseMessage.Files[i]));
+                }
+            }
+
+            return purchaseMessageViewModel;
+        }
+        #endregion
+
         #region Roles
         public static CoreRole MapRole(RoleViewModel model)
         {

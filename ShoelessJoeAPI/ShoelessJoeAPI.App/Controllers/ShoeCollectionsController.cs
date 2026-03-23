@@ -55,7 +55,7 @@ namespace ShoelessJoeAPI.App.Controllers
         #region POST Methods
         [HttpPost]
         [ProducesResponseType(typeof(ShoeViewModel), 200)]
-        public async Task<ActionResult> CreateAsync([FromBody] ShoeCollectionViewModel model)
+        public async Task<ActionResult> CreateAsync([FromForm] ShoeCollectionViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -75,7 +75,7 @@ namespace ShoelessJoeAPI.App.Controllers
         #region PUT Methods
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(ShoeViewModel), 200)]
-        public async Task<ActionResult> UpdateAsync(int id, [FromBody] ShoeCollectionViewModel model)
+        public async Task<ActionResult> UpdateAsync(int id, [FromForm] ShoeCollectionViewModel model)
         {
             if (!ModelState.IsValid)
             {
