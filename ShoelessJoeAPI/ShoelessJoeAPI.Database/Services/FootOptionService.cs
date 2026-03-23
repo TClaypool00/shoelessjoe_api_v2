@@ -174,6 +174,43 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             return entity;
         }
+
+        public async Task<string> DeleteAsync(int id)
+        {
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
+
+            if (!isAdmin)
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
+            if (!await _context.FootOptions.FootOptionExistsAsync(id))
+            {
+                throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            var footOption = await _context.FootOptions.FindAsync(id);
+
+            if (!footOption.IsActive)
+            {
+                throw new ApplicationException(_configuration.GetFootOptionMarkedInactiveMessage());
+            }
+
+            footOption.IsActive = false;
+
+            var changes = new List<string>
+            {
+                _configuration.CreateActvityMessage(nameof(footOption.IsActive), true, false)
+            };
+
+            var activity = Mapper.MapActivity(changes, null, null, id);
+
+            await _context.Activities.AddAsync(activity);
+
+            await SaveAsync();
+
+            return _configuration.GetFootOptionDeleletedOKMessage();
+        }
         #endregion
     }
 }

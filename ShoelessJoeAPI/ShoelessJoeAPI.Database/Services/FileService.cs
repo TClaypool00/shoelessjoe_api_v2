@@ -236,6 +236,51 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             return entity;
         }
+
+        public async Task<string> DeleteAsync(int id)
+        {
+            int userId = _httpContextAccessor.GetUserId();
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            bool fileExists;
+
+            if (isAdmin)
+            {
+                fileExists = await _context.Files.FileExistsAsync(id);
+            }
+            else
+            {
+                fileExists = await _context.Files.FileExistsAsync(id, userId);
+            }
+
+            if (!fileExists)
+            {
+                throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            var dataFile = await _context.Files.FindAsync(id);
+
+            if (!dataFile.IsActive)
+            {
+                throw new ApplicationException(_configuration.GetFileAlreadyInactiveMessage());
+            }
+
+            dataFile.IsActive = false;
+
+            var changes = new List<string>
+            {
+                _configuration.CreateActvityMessage(nameof(dataFile.IsActive), true, false)
+            };
+
+            var activity = Mapper.MapActivity(changes, null, null, null, null, null, null, null, id);
+
+            await _context.Activities.AddAsync(activity);
+
+            await SaveAsync();
+
+            return _configuration.GetFileDeletedOKMessage();
+        }
         #endregion
     }
 }

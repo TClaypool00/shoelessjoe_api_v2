@@ -389,9 +389,56 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             dataPurchase.DatePurchased = DateTime.UtcNow;
 
+            //TODO: Put changes in an activity
+
             await SaveAsync();
 
             return _configuration.GetSoldOKMessage();
+        }
+
+        public async Task<string> DeleteAsync(int id)
+        {
+            int userId = _httpContextAccessor.GetUserId();
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            bool purchaseExists;
+
+            if (isAdmin)
+            {
+                purchaseExists = await _context.Purchases.PurchaseExistsAsync(id);
+            }
+            else
+            {
+                purchaseExists = await _context.Purchases.PurchaseExistsAsync(id, userId);
+            }
+
+            if (!purchaseExists)
+            {
+                throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            var dataPurchase = await _context.Purchases.FindAsync(id);
+
+            if (!dataPurchase.IsActive)
+            {
+                throw new ApplicationException(_configuration.GetPurchaseAlreadyMarkedInactiveMessage());
+            }
+
+            dataPurchase.IsActive = false;
+
+            var changes = new List<string>
+            {
+                _configuration.CreateActvityMessage(nameof(dataPurchase.IsActive), true, false)
+            };
+
+            var activity = Mapper.MapActivity(changes, null, null, null, null, null, null, null, null, null, id);
+
+            await _context.Activities.AddAsync(activity);
+
+            await SaveAsync();
+
+            return _configuration.GetPurchaseDeleteOKMessage();
         }
         #endregion
     }

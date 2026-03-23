@@ -364,6 +364,43 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return _configuration.GetLogoffSuccessfulMessage();
         }
 
+        public async Task<string> DeleteAsync(int id)
+        {
+            if (!await _context.Users.ExistsByIdAsync(id))
+            {
+                throw new ApplicationException(_entityNotFoundMessage);
+            }
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
+
+            if (!_httpContextAccessor.IdMatchesUserId(id, isAdmin))
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
+            var dataUser = await _context.Users.FindAsync(id);
+
+            if (!dataUser.IsActive)
+            {
+                throw new ApplicationException(_configuration.GetUserMarkedInactiveMessage());
+            }
+
+            dataUser.IsActive = false;
+
+            var changes = new List<string>
+            {
+                _configuration.CreateActvityMessage(nameof(dataUser.IsActive), true, false)
+            };
+
+            var activity = Mapper.MapActivity(changes, id);
+
+            await _context.Activities.AddAsync(activity);
+
+            await SaveAsync();
+
+            return _configuration.GetUserDeletedOKMessage();
+        }
+
         public async Task<CoreUser> UpdateAsync(CoreUser entity)
         {
             if (!await _context.Users.ExistsByIdAsync(entity.UserId))
