@@ -5,7 +5,7 @@ namespace ShoelessJoeAPI.App.APIModels.PostModels
     public class LoginViewModel : EmailViewModel
     {
 
-        [ValueMustBeEmptyBasedOnAction([0])]
+        [ValueMustBeEmptyBasedOnAction([1])]
         [ShoelessJoeMaxLength]
         public string Password { get; set; }
     }
