@@ -27,6 +27,16 @@ namespace ShoelessJoeAPI.App
                 options.SuppressModelStateInvalidFilter = true;
             });
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowSpecificOrigin", policy =>
+                {
+                    policy.WithOrigins(SecretConfig.DevFrontEndBaseUrl)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+                });
+            });
+
             //Swagger Gen
             builder.Services.AddSwaggerGen(options =>
             {
@@ -108,6 +118,8 @@ namespace ShoelessJoeAPI.App
             }
 
             app.UseHttpsRedirection();
+
+            app.UseCors("AllowSpecificOrigin");
 
             app.UseAuthentication();
             app.UseAuthorization();
