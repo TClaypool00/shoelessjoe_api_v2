@@ -32,6 +32,8 @@ namespace ShoelessJoeAPI.DataAccess
         public static Version Version { get; } = new Version(8, 0, 31);
 
         public static string SecretKey { get; } = "{Your secret key}";
+
+        public static string DevFrontEndBaseUrl { get; } = "{Your development front end base url}";
     }
 }
 
