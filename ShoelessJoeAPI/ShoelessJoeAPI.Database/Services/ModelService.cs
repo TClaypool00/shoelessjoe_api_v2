@@ -36,7 +36,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ShoelessJoeNotFound(_configuration.GetManufacturerNotFoundMessage());
             }
 
-            if (!await _context.Models.ModelExistsAsync(entity.Name, entity.Manufacturer.ManufacturerId))
+            if (await _context.Models.ModelExistsAsync(entity.Name, entity.Manufacturer.ManufacturerId))
             {
                 throw new ApplicationException(_entityAlreadyExistsMessage);
             }
