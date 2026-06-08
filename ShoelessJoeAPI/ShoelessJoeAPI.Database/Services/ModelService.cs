@@ -63,7 +63,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
             }
 
-            if (string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(search))
             {
                 search = search.ToLower().Trim();
 
@@ -72,6 +72,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (isActive.HasValue)
             {
+                if (isActive == false)
+                {
+                    throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                }
+
                 query = query.Where(m => m.IsActive == isActive.Value);
             }
 
