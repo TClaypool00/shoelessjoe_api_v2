@@ -36,7 +36,6 @@ namespace ShoelessJoeAPI.App.APIModels
         public int ManufacturerId {  get; set; }
 
         [Display(Name = "Manufacturer Name")]
-        [ShoelessJoeRequired]
         [ShoelessJoeMaxLength]
         public string ManufacturerName { get; set; }
 
