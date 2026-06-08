@@ -7,6 +7,7 @@ using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
 using ShoelessJoeAPI.DataAccess.CustomExceptions;
+using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -101,7 +102,7 @@ namespace ShoelessJoeAPI.App.Controllers
                 return BadRequest(GetErrors());
             }
 
-            if (model.Token != model.Token)
+            if (model.Token != HttpContext.GetToken())
             {
                 throw new ShoelessJoeUnauthroized(_userService.UnAuthorizeMessage);
             }
