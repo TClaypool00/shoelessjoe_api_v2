@@ -42,9 +42,9 @@ namespace ShoelessJoeAPI.App.Controllers
 
         [HttpGet("Active")]
         [ProducesResponseType(typeof(List<ModelViewModel>), 200)]
-        public Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null)
+        public Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, int? manufacturerId = null, DateTime? dateCreated = null)
         {
-            return GetAllAsync(index, search, true);
+            return GetAllAsync(index, search, true, manufacturerId, dateCreated);
         }
 
         [HttpGet("{id}")]
