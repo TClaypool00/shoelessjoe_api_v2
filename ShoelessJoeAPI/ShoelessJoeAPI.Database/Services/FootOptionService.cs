@@ -68,6 +68,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             ConfigureIndex(index);
 
             IQueryable<FootOption> query = _context.FootOptions;
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
             if (!string.IsNullOrEmpty(search))
             {
@@ -78,6 +79,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (isActive.HasValue)
             {
+                if (!isAdmin && isActive == false)
+                {
+                    throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                }
+
                 query = query.Where(f => f.IsActive == isActive.Value);
             }
 
