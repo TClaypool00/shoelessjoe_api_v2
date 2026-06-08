@@ -5,7 +5,6 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
-using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -38,6 +37,13 @@ namespace ShoelessJoeAPI.App.Controllers
             }
 
             return Ok(manufacturerViewModels);
+        }
+
+        [HttpGet("Active")]
+        [ProducesResponseType(typeof(List<ManufacturerViewModel>), 200)]
+        public Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null)
+        {
+            return GetAllAsync(index, search, true);
         }
 
         [HttpGet("{id}")]

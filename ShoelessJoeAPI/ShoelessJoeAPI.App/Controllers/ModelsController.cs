@@ -40,6 +40,13 @@ namespace ShoelessJoeAPI.App.Controllers
             return Ok(modelViewModel);
         }
 
+        [HttpGet("Active")]
+        [ProducesResponseType(typeof(List<ModelViewModel>), 200)]
+        public Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null)
+        {
+            return GetAllAsync(index, search, true);
+        }
+
         [HttpGet("{id}")]
         [AdminAtrribute]
         [ProducesResponseType(typeof(ModelViewModel), 200)]
