@@ -363,8 +363,7 @@ namespace ShoelessJoeAPI.DataAccess
                 Name = model.Name,
                 DateCreated = model.DateCreated,
                 IsActive = model.IsActive,
-                ManufacturerId = model.ManufacturerId,
-                Manufacturer = MapManufacturer(model.Manufacturer)
+                ManufacturerId = model.Manufacturer.ManufacturerId,
             };
 
             if (model.Activities is not null)
