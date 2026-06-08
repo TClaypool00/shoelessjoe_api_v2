@@ -12,23 +12,23 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Activities_PurchaseShoe_PurchaseShoeId",
-                table: "Activities");
+            //migrationBuilder.DropForeignKey(
+            //    name: "FK_Activities_PurchaseShoe_PurchaseShoeId",
+            //    table: "Activities");
 
-            migrationBuilder.DropForeignKey(
-                name: "FK_Activities_Purchase_PurchaseId",
-                table: "Activities");
+            //migrationBuilder.DropForeignKey(
+            //    name: "FK_Activities_Purchase_PurchaseId",
+            //    table: "Activities");
 
-            migrationBuilder.DropForeignKey(
-                name: "FK_PurchaseMessages_Purchase_PurchaseId",
-                table: "PurchaseMessages");
+            //migrationBuilder.DropForeignKey(
+            //    name: "FK_PurchaseMessages_Purchase_PurchaseId",
+            //    table: "PurchaseMessages");
+
+            //migrationBuilder.DropTable(
+            //    name: "PurchaseShoe");
 
             migrationBuilder.DropTable(
-                name: "PurchaseShoe");
-
-            migrationBuilder.DropTable(
-                name: "Purchases");
+                name: "Purchase");
 
             migrationBuilder.DropIndex(
                 name: "IX_PurchaseMessages_PurchaseId",
