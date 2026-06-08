@@ -5,14 +5,12 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
-using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    [AdminAtrribute]
     [UserIsValid]
     [ProducesResponseType(typeof(string), 400)]
     [ProducesResponseType(typeof(string), 401)]
@@ -42,6 +40,14 @@ namespace ShoelessJoeAPI.App.Controllers
             return Ok(apiFootOptions);
         }
 
+        [HttpGet("Active")]
+        [ProducesResponseType(typeof(List<FootOptionViewModel>), 200)]
+        public Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, DateTime? dateCreated = null)
+        {
+            return GetAllAsync(index, search, true, dateCreated);
+        }
+
+        [AdminAtrribute]
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(FootOptionViewModel), 200)]
         public async Task<ActionResult> GetByIdAsync(int id)
@@ -55,6 +61,7 @@ namespace ShoelessJoeAPI.App.Controllers
         #endregion
 
         #region POST Methods
+        [AdminAtrribute]
         [HttpPost]
         [ProducesResponseType(typeof(FootOptionViewModel), 200)]
         public async Task<ActionResult> CreateAsync([FromBody] FootOptionViewModel model)
@@ -75,6 +82,7 @@ namespace ShoelessJoeAPI.App.Controllers
         #endregion
 
         #region PUT Methods
+        [AdminAtrribute]
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(FootOptionViewModel), 200)]
         public async Task<ActionResult> UpdateAsync(int id, [FromBody] FootOptionViewModel model)
@@ -97,6 +105,7 @@ namespace ShoelessJoeAPI.App.Controllers
         #endregion
 
         #region DELETE Methods
+        [AdminAtrribute]
         [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteAsync(int id)
         {
