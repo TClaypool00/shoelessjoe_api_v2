@@ -68,7 +68,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             {
                 bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
-                if (!isAdmin && isActive.Value != false)
+                if (!isAdmin && isActive.Value == false)
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
