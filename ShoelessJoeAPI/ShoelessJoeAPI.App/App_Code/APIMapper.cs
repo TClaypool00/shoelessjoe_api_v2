@@ -117,7 +117,7 @@ namespace ShoelessJoeAPI.App.App_Code
         #region Models
         public static CoreModel MapModel(ModelViewModel model)
         {
-            return new CoreModel
+            var coreModel = new CoreModel
             {
                 ModelId = model.ModelId,
                 Name = model.Name,
@@ -128,13 +128,24 @@ namespace ShoelessJoeAPI.App.App_Code
                 {
                     ManufacturerId = model.ManufacturerId,
                 },
-                ManufacturerDropdownItems = model.ManufacturerDropdownItems
             };
+
+            if (model.ManufacturerDropdownItems != null)
+            {
+                coreModel.ManufacturerDropdownItems = [];
+
+                for (int i = 0; i < model.ManufacturerDropdownItems.Count; i++)
+                {
+                    coreModel.ManufacturerDropdownItems.Add(MapManufacturer(model.ManufacturerDropdownItems[i]));
+                }
+            }
+
+            return coreModel;
         }
 
         public static ModelViewModel MapModel(CoreModel model)
         {
-            return new ModelViewModel
+            var modelViewModel = new ModelViewModel
             {
                 ModelId = model.ModelId,
                 Name = model.Name,
@@ -142,9 +153,20 @@ namespace ShoelessJoeAPI.App.App_Code
                 DateCreated = model.DateCreated,
                 Message = model.Message,
                 ManufacturerId = model.Manufacturer.ManufacturerId,
-                ManufacturerName = model.Manufacturer.ManufacturerName,
-                ManufacturerDropdownItems = model.ManufacturerDropdownItems
+                ManufacturerName = model.Manufacturer.ManufacturerName
             };
+
+            if (model.ManufacturerDropdownItems != null)
+            {
+                modelViewModel.ManufacturerDropdownItems = [];
+
+                for (int i = 0; i < model.ManufacturerDropdownItems.Count; i++)
+                {
+                    modelViewModel.ManufacturerDropdownItems.Add(MapManufacturer(model.ManufacturerDropdownItems[i]));
+                }
+            }
+
+            return modelViewModel;
         }
         #endregion
 
@@ -415,7 +437,6 @@ namespace ShoelessJoeAPI.App.App_Code
                 Message = shoeCollection.Message,
                 UserId = shoeCollection.User.UserId,
                 UserDisplayName = shoeCollection.User.FirstName,
-                ManufacturerDropDownList = shoeCollection.ManufacturerDropDownList,
                 ModelDropDownList = shoeCollection.ModelDropDownList,
             };
 
@@ -439,6 +460,15 @@ namespace ShoelessJoeAPI.App.App_Code
                 }
             }
 
+            if (shoeCollection.ManufacturerDropDownList is not null)
+            {
+                shoeCollection.ManufacturerDropDownList = [];
+
+                for (int i = 0; i < shoeCollection.ManufacturerDropDownList.Count; i++)
+                {
+                    shoeCollectionViewModel.ManufacturerDropDownList.Add(MapManufacturer(shoeCollection.ManufacturerDropDownList[i]));
+                }
+            }
 
             return shoeCollectionViewModel;
         }

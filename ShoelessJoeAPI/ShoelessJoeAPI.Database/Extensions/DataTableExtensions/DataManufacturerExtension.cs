@@ -44,14 +44,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 .FirstOrDefaultAsync();
         }
 
-        public static Task<List<SelectListItem>> GetManufacturerDropDown(this DbSet<Manufacturer> manufacturers, int takeValue)
+        public static Task<List<Manufacturer>> GetManufacturerDropDown(this DbSet<Manufacturer> manufacturers, int takeValue)
         {
             return manufacturers
                 .Where(a => a.IsActive == true)
-                .Select(b => new SelectListItem
+                .Select(b => new Manufacturer
                 {
-                    Value = b.ManufacturerId.ToString(),
-                    Text = b.ManufacturerName,
+                   ManufacturerId = b.ManufacturerId,
+                   ManufacturerName = b.ManufacturerName,
                 })
                 .Take(takeValue)
                 .ToListAsync();

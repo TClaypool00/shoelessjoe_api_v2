@@ -39,7 +39,7 @@ namespace ShoelessJoeAPI.App.APIModels
         [ShoelessJoeMaxLength]
         public string ManufacturerName { get; set; }
 
-        public List<SelectListItem> ManufacturerDropdownItems {  get; set; }
+        public List<ManufacturerViewModel> ManufacturerDropdownItems {  get; set; }
         #endregion
     }
 }

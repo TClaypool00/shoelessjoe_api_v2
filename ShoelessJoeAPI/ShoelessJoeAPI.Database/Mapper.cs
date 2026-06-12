@@ -416,7 +416,15 @@ namespace ShoelessJoeAPI.DataAccess
                 }
             }
 
-            model.ManufacturerDropDownItems = coreModel.ManufacturerDropdownItems;
+            if (model.ManufacturerDropDownItems is not null)
+            {
+                coreModel.ManufacturerDropdownItems = [];
+
+                for (int i = 0; i < model.ManufacturerDropDownItems.Count; i++)
+                {
+                    coreModel.ManufacturerDropdownItems.Add(MapManufacturer(model.ManufacturerDropDownItems[i]));
+                }
+            }
 
             return coreModel;
         }
@@ -872,7 +880,6 @@ namespace ShoelessJoeAPI.DataAccess
                 IsActive = shoeCollection.IsActive,
                 Model = MapModel(shoeCollection.Model),
                 User = MapUser(shoeCollection.User),
-                ManufacturerDropDownList = shoeCollection.ManufacturerDropDownList,
                 ModelDropDownList = shoeCollection.ModelDropDownList,
             };
 
@@ -902,6 +909,15 @@ namespace ShoelessJoeAPI.DataAccess
                 for (int i = 0; i < shoeCollection.Files.Count; i++)
                 {
                     coreShoeCollection.Files.Add(MapFile(shoeCollection.Files[i]));
+                }
+            }
+
+            if (shoeCollection.ManufacturerDropDownList is not null)
+            {
+                coreShoeCollection.ManufacturerDropDownList = [];
+                for (int i = 0; i < shoeCollection.ManufacturerDropDownList.Count; i++)
+                {
+                    coreShoeCollection.ManufacturerDropDownList.Add(MapManufacturer(shoeCollection.ManufacturerDropDownList[i]));
                 }
             }
 

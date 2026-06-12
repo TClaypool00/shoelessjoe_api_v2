@@ -29,7 +29,7 @@ namespace ShoelessJoeAPI.App.APIModels
         #region Lists
         public List<ShoeViewModel> ShoeViewModels { get; set; }
         public List<FileViewModel> Files { get; set; }
-        public List<SelectListItem> ManufacturerDropDownList { get; set; }
+        public List<ManufacturerViewModel> ManufacturerDropDownList { get; set; }
         public List<SelectListItem> ModelDropDownList { get; set; }
         #endregion
         #endregion

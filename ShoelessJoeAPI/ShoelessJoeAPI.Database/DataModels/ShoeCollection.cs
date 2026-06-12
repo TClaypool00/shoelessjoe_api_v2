@@ -43,7 +43,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 
         #region Not Mapped
         [NotMapped]
-        public List<SelectListItem> ManufacturerDropDownList { get; set; }
+        public List<Manufacturer> ManufacturerDropDownList { get; set; }
         [NotMapped]
         public List<SelectListItem> ModelDropDownList { get; set; }
         #endregion

@@ -44,7 +44,7 @@ namespace ShoelessJoeAPI.Core.CoreModels
         #region Lists
         public List<CoreActivity> Activities { get; set; }
         public List<CoreShoeCollection> ShoeCollections { get; set; }
-        public List<SelectListItem> ManufacturerDropdownItems { get; set; }
+        public List<CoreManufacturer> ManufacturerDropdownItems { get; set; }
         #endregion
         #endregion
     }
