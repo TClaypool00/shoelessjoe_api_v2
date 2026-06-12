@@ -66,7 +66,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
 
         public static string GetEntityAlreadyExistsMessage(this IConfiguration configuration, Tables tables)
         {
-            return $"{tables.ToString().SplitCamelCase()} {GetTableErrorMessage(configuration, tables, "EntityExistsMessage")}";
+            string tableError = GetTableErrorMessage(configuration, tables, "EntityExistsMessage");
+
+            if (string.IsNullOrEmpty(tableError))
+            {
+                tableError = configuration["GlobalApplicationErrors:EntityExistsMessage"];
+            }
+
+            return $"{tables.ToString().SplitCamelCase()} {tableError}";
         }
 
         public static string GetEntityMarkedIsActiveMessage(this IConfiguration configuration, Tables tables)
