@@ -6,6 +6,7 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
 
@@ -28,9 +29,9 @@ namespace ShoelessJoeAPI.App.Controllers
         #region GET Methods
         [HttpGet]
         [AdminAtrribute]
-        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
+        public async Task<ActionResult> GetAllAsync([FromQuery] BaseParameters parameters)
         {
-            var coreUsers = await _userService.GetAllAsync(index, search, isActive, dateCreated);
+            var coreUsers = await _userService.GetAllAsync(parameters);
             var apiUsers = new List<UserViewModel>();
 
             for (int i = 0; i < coreUsers.Count; i++)

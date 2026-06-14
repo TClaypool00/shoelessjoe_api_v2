@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
@@ -74,53 +75,53 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CorePurchaseMessage>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, int? purchaseId = null, int? senderId = null, DateTime? dateCreated = null)
+        public async Task<List<CorePurchaseMessage>> GetAllAsync(PurchaseMessageParameters parameters)
         {
             int currentUserId = _httpContextAccessor.GetUserId();
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(currentUserId);
 
-            if (senderId.HasValue && !_httpContextAccessor.IdMatchesUserId(senderId.Value, isAdmin))
+            if (parameters.SenderId.HasValue && !_httpContextAccessor.IdMatchesUserId(parameters.SenderId.Value, isAdmin))
             {
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
             }
 
-            ConfigureIndex(index);
+            ConfigureIndex(parameters.Index);
 
             IQueryable<PurchaseMessage> query = _context.PurchaseMessages;
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(parameters.Search))
             {
-                search = search.ToLower().Trim();
+                parameters.Search = parameters.Search.ToLower().Trim();
 
 #pragma warning disable
-                query = query.Where(m => m.Message.ToLower().Trim().Contains(search) || m.DateCreated.ToShortDateString().Contains(search) || m.Sender.FirstName.ToLower().Contains(search));
+                query = query.Where(m => m.Message.ToLower().Trim().Contains(parameters.Search) || m.DateCreated.ToShortDateString().Contains(parameters.Search) || m.Sender.FirstName.ToLower().Contains(parameters.Search));
 #pragma warning restore
             }
 
-            if (isActive.HasValue)
+            if (parameters.IsActive.HasValue)
             {
-                query = query.Where(m => m.IsActive == isActive.Value);
+                query = query.Where(m => m.IsActive == parameters.IsActive.Value);
             }
 
-            if (purchaseId.HasValue)
+            if (parameters.PurchaseId.HasValue)
             {
-                if (!isAdmin && !await _context.Purchases.PurchaseExistsAsync(purchaseId.Value, currentUserId))
+                if (!isAdmin && !await _context.Purchases.PurchaseExistsAsync(parameters.PurchaseId.Value, currentUserId))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
-                query = query.Where(m => m.PurchaseId == purchaseId.Value);
+                query = query.Where(m => m.PurchaseId == parameters.PurchaseId.Value);
             }
 
-            if (senderId.HasValue)
+            if (parameters.SenderId.HasValue)
             {
-                query = query.Where(m => m.SenderId == senderId.Value);
+                query = query.Where(m => m.SenderId == parameters.SenderId.Value);
             }
 
-            if (dateCreated.HasValue)
+            if (parameters.DateCreated.HasValue)
             {
-                query = query.Where(m => m.DateCreated.Date == dateCreated.Value.Date);
+                query = query.Where(m => m.DateCreated.Date == parameters.DateCreated.Value.Date);
             }
 
             var dataPurchaseMessages = await query
@@ -144,19 +145,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return corePurchaseMessages;
         }
 
-        public Task<List<CorePurchaseMessage>> GetAllAsync(int? index = null)
+        public Task<List<CorePurchaseMessage>> GetAllAsync(BaseParameters parameters)
         {
-            return GetAllAsync(index, null);
-        }
-
-        public Task<List<CorePurchaseMessage>> GetAllAsync(int? index = null, string search = null)
-        {
-            return GetAllAsync(index, search, null, null);
-        }
-
-        public Task<List<CorePurchaseMessage>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
-        {
-            return GetAllAsync(index, search, isActive, null);
+            return GetAllAsync(parameters as PurchaseMessageParameters);
         }
 
         public async Task<CorePurchaseMessage> GetByIdAsync(int id)

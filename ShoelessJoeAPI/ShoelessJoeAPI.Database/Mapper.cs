@@ -1,4 +1,5 @@
 ﻿using ShoelessJoeAPI.Core.CoreModels;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.DataModels;
 
 namespace ShoelessJoeAPI.DataAccess
@@ -427,6 +428,41 @@ namespace ShoelessJoeAPI.DataAccess
             }
 
             return coreModel;
+        }
+        #endregion
+
+        #region Parameters
+        public static PurchaseShoeParameters MapPurchaseShoeParameter(BaseParameters parameters)
+        {
+            return new PurchaseShoeParameters
+            {
+                Index = parameters.Index,
+                IsActive = parameters.IsActive,
+                DateCreated = parameters.DateCreated,
+                Search = parameters.Search
+            };
+        }
+
+        public static ShoeCollectionParameters MapShoeParameter(BaseParameters parameters)
+        {
+            return new ShoeCollectionParameters
+            {
+                Index = parameters.Index,
+                IsActive = parameters.IsActive,
+                DateCreated = parameters.DateCreated,
+                Search = parameters.Search
+            };
+        }
+
+        public static ShoeParameters MapShoeCollectionParameter(BaseParameters parameters)
+        {
+            return new ShoeParameters
+            {
+                Index = parameters.Index,
+                IsActive = parameters.IsActive,
+                DateCreated = parameters.DateCreated,
+                Search = parameters.Search,
+            };
         }
         #endregion
 

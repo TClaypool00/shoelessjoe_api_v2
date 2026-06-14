@@ -4,6 +4,7 @@ using ShoelessJoeAPI.App.APIModels;
 using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -24,9 +25,9 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         [HttpGet]
         [ProducesResponseType(typeof(List<ActivityViewModel>), 200)]
-        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, int? roleId = null, int? shoeCollectionId = null, int? shoeId = null, int? footOptionId = null, int? modelId = null, int? manufacturerId = null, int? purchaseId = null, int? purchaseShoeId = null, int? purchaseMessageId = null, int? fileId = null, DateTime? createdAt = null, int? userId = null)
+        public async Task<ActionResult> GetAllAsync([FromQuery] ActivityPameters pameters)
         {
-            var coreActivities = await _activityService.GetAllActivitiesAsync(index, search, roleId, shoeCollectionId, shoeId, footOptionId, modelId, manufacturerId, purchaseId, purchaseShoeId, purchaseMessageId, fileId, createdAt, userId);
+            var coreActivities = await _activityService.GetAllActivitiesAsync(pameters);
 
             var activityViewModels = new List<ActivityViewModel>();
 

@@ -5,6 +5,7 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
@@ -27,9 +28,9 @@ namespace ShoelessJoeAPI.App.Controllers
         #region GET Methods
         [HttpGet]
         [ProducesResponseType(typeof(List<ModelViewModel>), 200)]
-        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, bool? isActive = null, int? manufacturerId = null, DateTime? dateCreated = null)
+        public async Task<ActionResult> GetAllAsync([FromQuery] ModelParameters parameters)
         {
-            var coreModels = await _modelService.GetAllAsync(index, search, isActive, manufacturerId, dateCreated);
+            var coreModels = await _modelService.GetAllAsync(parameters);
             var modelViewModel = new List<ModelViewModel>();
 
             for (int i = 0; i < coreModels.Count; i++)
@@ -42,9 +43,11 @@ namespace ShoelessJoeAPI.App.Controllers
 
         [HttpGet("Active")]
         [ProducesResponseType(typeof(List<ModelViewModel>), 200)]
-        public Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, int? manufacturerId = null, DateTime? dateCreated = null)
+        public Task<ActionResult> GetAllActiveAsync([FromQuery] ModelParameters parameters)
         {
-            return GetAllAsync(index, search, true, manufacturerId, dateCreated);
+            parameters.IsActive = true;
+
+            return GetAllAsync(parameters);
         }
 
         [HttpGet("{id}")]

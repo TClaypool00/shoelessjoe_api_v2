@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
@@ -79,12 +80,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public Task<List<CoreUser>> GetAllAsync(int? index = null)
-        {
-            return GetAllAsync(index, null);
-        }
-
-        public async Task<List<CoreUser>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
+        public async Task<List<CoreUser>> GetAllAsync(BaseParameters parameters)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
@@ -93,28 +89,28 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
             }
 
-            search ??= string.Empty;
+            parameters.Search ??= string.Empty;
             IQueryable<User> query = _context.Users;
 
-            ConfigureIndex(index);
+            ConfigureIndex(parameters.Index);
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(parameters.Search))
             {
-                search = search.ToLower().Trim();
+                parameters.Search = parameters.Search.ToLower().Trim();
 
 #pragma warning disable
-                query = query.Where(a => a.FirstName.ToLower().Contains(search) || a.LastName.ToLower().Contains(search) || a.Email.ToLower().Contains(search) || a.PhoneNumber.ToLower().Contains(search));
+                query = query.Where(a => a.FirstName.ToLower().Contains(parameters.Search) || a.LastName.ToLower().Contains(parameters.Search) || a.Email.ToLower().Contains(parameters.Search) || a.PhoneNumber.ToLower().Contains(parameters.Search));
 #pragma warning enable
             }
 
-            if (dateCreated.HasValue)
+            if (parameters.DateCreated.HasValue)
             {
-                query = query.Where(a => a.DateCreated.Date == dateCreated.Value.Date);
+                query = query.Where(a => a.DateCreated.Date == parameters.DateCreated.Value.Date);
             }
 
-            if (isActive.HasValue)
+            if (parameters.IsActive.HasValue)
             {
-                query = query.Where(a => a.IsActive ==  isActive.Value);
+                query = query.Where(a => a.IsActive == parameters.IsActive.Value);
             }
 
             var users = await query
@@ -136,11 +132,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             return coreUsers;
-        }
-
-        public Task<List<CoreUser>> GetAllAsync(int? index = null, string search = null)
-        {
-            return GetAllAsync(index, search, null, null);
         }
 
         public async Task<CoreUser> GetByIdAsync(int id)

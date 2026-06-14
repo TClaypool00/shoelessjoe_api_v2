@@ -8,6 +8,7 @@ using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
 using ShoelessJoeAPI.DataAccess.Extensions;
 using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
 using Microsoft.EntityFrameworkCore;
+using ShoelessJoeAPI.Core.Parameters;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
@@ -53,43 +54,33 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public Task<List<CoreFootOption>> GetAllAsync(int? index = null)
+        public async Task<List<CoreFootOption>> GetAllAsync(BaseParameters parameters)
         {
-            return GetAllAsync(index, null);
-        }
-
-        public Task<List<CoreFootOption>> GetAllAsync(int? index = null, string search = null)
-        {
-            return GetAllAsync(index, search, null);
-        }
-
-        public async Task<List<CoreFootOption>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
-        {
-            ConfigureIndex(index);
+            ConfigureIndex(parameters.Index);
 
             IQueryable<FootOption> query = _context.FootOptions;
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(parameters.Search))
             {
-                search = search.ToLower().Trim();
+                parameters.Search = parameters.Search.ToLower().Trim();
 
-                query = query.Where(f => f.Name.ToLower().Trim() == search);
+                query = query.Where(f => f.Name.ToLower().Trim() == parameters.Search);
             }
 
-            if (isActive.HasValue)
+            if (parameters.IsActive.HasValue)
             {
-                if (!isAdmin && isActive == false)
+                if (!isAdmin && parameters.IsActive == false)
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
-                query = query.Where(f => f.IsActive == isActive.Value);
+                query = query.Where(f => f.IsActive == parameters.IsActive.Value);
             }
 
-            if (dateCreated.HasValue)
+            if (parameters.DateCreated.HasValue)
             {
-                query = query.Where(f => f.DateCreated.Date == dateCreated.Value.Date);
+                query = query.Where(f => f.DateCreated.Date == parameters.DateCreated.Value.Date);
             }
 
             var footOptions = await query

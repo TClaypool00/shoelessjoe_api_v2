@@ -1,4 +1,5 @@
 ﻿using ShoelessJoeAPI.Core.CoreModels;
+using ShoelessJoeAPI.Core.Parameters;
 
 namespace ShoelessJoeAPI.Core.IServices
 {
@@ -8,7 +9,7 @@ namespace ShoelessJoeAPI.Core.IServices
     public interface IFileService : IServiceHelper<CoreFile>
     {
         #region Public Methods
-        public Task<List<CoreFile>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null, bool? isPrimaryPicture = null, int? shoeCollectionId = null, int? purchaseMessageId = null);
+        public Task<List<CoreFile>> GetAllAsync(FileParameters parameters);
         #endregion
     }
 }

@@ -5,6 +5,7 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -26,9 +27,9 @@ namespace ShoelessJoeAPI.App.Controllers
         #region GET Methods
         [HttpGet]
         [ProducesResponseType(typeof(List<FootOptionViewModel>), 200)]
-        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
+        public async Task<ActionResult> GetAllAsync([FromQuery] BaseParameters parameters)
         {
-            var coreFootOptions = await _footOptionService.GetAllAsync(index, search, isActive, dateCreated);
+            var coreFootOptions = await _footOptionService.GetAllAsync(parameters);
 
             var apiFootOptions = new List<FootOptionViewModel>();
 
@@ -42,9 +43,11 @@ namespace ShoelessJoeAPI.App.Controllers
 
         [HttpGet("Active")]
         [ProducesResponseType(typeof(List<FootOptionViewModel>), 200)]
-        public Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, DateTime? dateCreated = null)
+        public Task<ActionResult> GetAllActiveAsync([FromQuery] BaseParameters parameters)
         {
-            return GetAllAsync(index, search, true, dateCreated);
+            parameters.IsActive = true;
+
+            return GetAllAsync(parameters);
         }
 
         [AdminAtrribute]

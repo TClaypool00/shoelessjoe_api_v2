@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
@@ -52,42 +53,42 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CoreModel>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, int? manufacturerId = null, DateTime? dateCreated = null)
+        public async Task<List<CoreModel>> GetAllAsync(ModelParameters parameters)
         {
-            ConfigureIndex(index);
+            ConfigureIndex(parameters.Index);
             IQueryable<Model> query = _context.Models;
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
-            if (!isAdmin && isActive.HasValue && isActive.Value != true)
+            if (!isAdmin && parameters.IsActive.HasValue && parameters.IsActive.Value != true)
             {
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
             }
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(parameters.Search))
             {
-                search = search.ToLower().Trim();
+                parameters.Search = parameters.Search.ToLower().Trim();
 
-                query = query.Where(m => m.Name.ToLower().Trim().Contains(search) || m.Manufacturer.ManufacturerName.ToLower().Trim().Contains(search));
+                query = query.Where(m => m.Name.ToLower().Trim().Contains(parameters.Search) || m.Manufacturer.ManufacturerName.ToLower().Trim().Contains(parameters.Search));
             }
 
-            if (isActive.HasValue)
+            if (parameters.IsActive.HasValue)
             {
-                if (isActive == false)
+                if (parameters.IsActive == false)
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
-                query = query.Where(m => m.IsActive == isActive.Value);
+                query = query.Where(m => m.IsActive == parameters.IsActive.Value);
             }
 
-            if (manufacturerId.HasValue)
+            if (parameters.ManufacturerId.HasValue)
             {
-                query = query.Where(a => a.Manufacturer.ManufacturerId == manufacturerId.Value);
+                query = query.Where(a => a.Manufacturer.ManufacturerId == parameters.ManufacturerId.Value);
             }
 
-            if (dateCreated.HasValue)
+            if (parameters.DateCreated.HasValue)
             {
-                query = query.Where(m => m.DateCreated.Date == dateCreated.Value.Date);
+                query = query.Where(m => m.DateCreated.Date == parameters.DateCreated.Value.Date);
             }
 
             var models = await query
@@ -111,19 +112,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return coreModels;
         }
 
-        public Task<List<CoreModel>> GetAllAsync(int? index = null)
+        public Task<List<CoreModel>> GetAllAsync(BaseParameters parameters)
         {
-            return GetAllAsync(index, null);
-        }
-
-        public Task<List<CoreModel>> GetAllAsync(int? index = null, string search = null)
-        {
-            return GetAllAsync(index, search, null, null);
-        }
-
-        public Task<List<CoreModel>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
-        {
-            return GetAllAsync(index, search, isActive, null, null);
+            return GetAllAsync(parameters as ModelParameters);
         }
 
         public Task<CoreModel> GetByIdAsync(int id)

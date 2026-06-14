@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
@@ -69,7 +70,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CoreUserRole>> GetAllAsync(int? index = null, string search = null, int? userId = null, int? roleId = null, bool? isActive = null, DateTime? dateCreated = null)
+        public async Task<List<CoreUserRole>> GetAllAsync(UserRoleParameters parameters)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
@@ -78,35 +79,35 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ApplicationException(_configuration.GetUnauthorizedMessage());
             }
 
-            ConfigureIndex(index);
+            ConfigureIndex(parameters.Index);
 
             IQueryable<UserRole> query = _context.UserRoles;
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(parameters.Search))
             {
-                search = search.ToLower().Trim();
+                parameters.Search = parameters.Search.ToLower().Trim();
 
-                query = query.Where(x => x.User.FirstName.Contains(search) || x.User.LastName.Contains(search) || x.Role.RoleName.Contains(search));
+                query = query.Where(x => x.User.FirstName.Contains(parameters.Search) || x.User.LastName.Contains(parameters.Search) || x.Role.RoleName.Contains(parameters.Search));
             }
 
-            if (userId.HasValue)
+            if (parameters.UserId.HasValue)
             {
-                query = query.Where(x => x.UserId == userId.Value);
+                query = query.Where(x => x.UserId == parameters.UserId.Value);
             }
 
-            if (roleId.HasValue)
+            if (parameters.RoleId.HasValue)
             {
-                query = query.Where(x => x.RoleId == roleId.Value);
+                query = query.Where(x => x.RoleId == parameters.RoleId.Value);
             }
 
-            if (isActive.HasValue)
+            if (parameters.IsActive.HasValue)
             {
-                query = query.Where(x => x.IsActive == isActive.Value);
+                query = query.Where(x => x.IsActive == parameters.IsActive.Value);
             }
 
-            if (dateCreated.HasValue)
+            if (parameters.DateCreated.HasValue)
             {
-                query = query.Where(x => x.DateCreated.Date == dateCreated.Value.Date);
+                query = query.Where(x => x.DateCreated.Date == parameters.DateCreated.Value.Date);
             }
 
             var dataUserRoles = await query
@@ -129,19 +130,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return coreUserRoles;
         }
 
-        public Task<List<CoreUserRole>> GetAllAsync(int? index = null)
+        public Task<List<CoreUserRole>> GetAllAsync(BaseParameters parameters)
         {
-            return GetAllAsync(index, null);
-        }
-
-        public Task<List<CoreUserRole>> GetAllAsync(int? index = null, string search = null)
-        {
-            return GetAllAsync(index, search, null, null);
-        }
-
-        public Task<List<CoreUserRole>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
-        {
-            return GetAllAsync(index, search, null, null);
+            return GetAllAsync(parameters as UserRoleParameters);
         }
 
         public async Task<CoreUserRole> GetByIdAsync(int id)

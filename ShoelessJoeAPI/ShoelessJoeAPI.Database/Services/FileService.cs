@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
@@ -83,70 +84,70 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CoreFile>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null, bool? isPrimaryPicture = null, int? shoeCollectionId = null, int? purchaseMessageId = null)
+        public async Task<List<CoreFile>> GetAllAsync(FileParameters parameters)
         {
             int userId = _httpContextAccessor.GetUserId();
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
 
-            ConfigureIndex(index);
+            ConfigureIndex(parameters.Index);
 
             IQueryable<DataModels.File> query = _context.Files;
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(parameters.Search))
             {
-                search = search.ToLower().Trim();
+                parameters.Search = parameters.Search.ToLower().Trim();
 
-                query = query.Where(f => f.FileName.ToLower().Trim().Contains(search) || f.Description.ToLower().Trim().Contains(search) || f.DateCreated.ToShortDateString().Contains(search));
+                query = query.Where(f => f.FileName.ToLower().Trim().Contains(parameters.Search) || f.Description.ToLower().Trim().Contains(parameters.Search) || f.DateCreated.ToShortDateString().Contains(parameters.Search));
             }
 
-            if (isActive.HasValue)
+            if (parameters.IsActive.HasValue)
             {
-                if (isActive.Value == false && !isAdmin && (!shoeCollectionId.HasValue || !purchaseMessageId.HasValue))
+                if ((parameters.IsActive.Value == false && !isAdmin && (!parameters.ShoeCollectionId.HasValue || !parameters.PurchaseMessageId.HasValue)))
                 {
                     throw new UnauthorizedAccessException(_configuration.GetUnauthorizedMessage());
                 }
 
-                query = query.Where(f => f.IsActive == isActive.Value);
+                query = query.Where(f => f.IsActive == parameters.IsActive.Value);
             }
 
-            if (dateCreated.HasValue)
+            if (parameters.DateCreated.HasValue)
             {
-                query = query.Where(f => f.DateCreated.Date == dateCreated.Value.Date);
+                query = query.Where(f => f.DateCreated.Date == parameters.DateCreated.Value.Date);
             }
 
-            if (isPrimaryPicture.HasValue)
+            if (parameters.IsPrimaryPhoto.HasValue)
             {
-                query = query.Where(f => f.IsPrimaryPhoto == isPrimaryPicture.Value);
+                query = query.Where(f => f.IsPrimaryPhoto == parameters.IsPrimaryPhoto.Value);
             }
 
-            if (shoeCollectionId.HasValue)
+            if (parameters.ShoeCollectionId.HasValue)
             {
-                if (!isAdmin && !await _context.ShoeCollections.ShoeCollectionExistsAsync(shoeCollectionId.Value, userId))
+                if (!isAdmin && !await _context.ShoeCollections.ShoeCollectionExistsAsync(parameters.ShoeCollectionId.Value, userId))
                 {
                     throw new UnauthorizedAccessException(_configuration.GetUnauthorizedMessage());
                 }
 
-                query = query.Where(f => f.ShoeCollectionId == shoeCollectionId.Value);
+                query = query.Where(f => f.ShoeCollectionId == parameters.ShoeCollectionId.Value);
 
-                if (!string.IsNullOrEmpty(search))
+                if (!string.IsNullOrEmpty(parameters.Search))
                 {
-                    query = query.Where(f => f.ShoeCollection.NickName.ToLower().Trim().Contains(search) && f.ShoeCollectionId == shoeCollectionId.Value);
+                    query = query.Where(f => f.ShoeCollection.NickName.ToLower().Trim().Contains(parameters.Search) && f.ShoeCollectionId == parameters.ShoeCollectionId.Value);
                 }
             }
 
-            if (purchaseMessageId.HasValue)
+            if (parameters.PurchaseMessageId.HasValue)
             {
-                if (!isAdmin && !await _context.PurchaseMessages.PurchaseMessageExistsAsync(purchaseMessageId.Value, userId))
+                if (!isAdmin && !await _context.PurchaseMessages.PurchaseMessageExistsAsync(parameters.PurchaseMessageId.Value, userId))
                 {
                     throw new UnauthorizedAccessException(_configuration.GetUnauthorizedMessage());
                 }
 
-                query = query.Where(f => f.PurchaseMessageId == purchaseMessageId.Value);
+                query = query.Where(f => f.PurchaseMessageId == parameters.PurchaseMessageId.Value);
 
-                if (!string.IsNullOrEmpty(search))
+                if (!string.IsNullOrEmpty(parameters.Search))
                 {
-                    query = query.Where(f => f.PurchaseMessage.Message.ToLower().Trim().Contains(search) && f.PurchaseMessageId == purchaseMessageId.Value);
+                    query = query.Where(f => f.PurchaseMessage.Message.ToLower().Trim().Contains(parameters.Search) && f.PurchaseMessageId == parameters.PurchaseMessageId.Value);
                 }
             }
 
@@ -171,19 +172,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return coreFiles;
         }
 
-        public Task<List<CoreFile>> GetAllAsync(int? index = null)
+        public Task<List<CoreFile>> GetAllAsync(BaseParameters parameters)
         {
-            return GetAllAsync(index, null);
-        }
-
-        public Task<List<CoreFile>> GetAllAsync(int? index = null, string search = null)
-        {
-            return GetAllAsync(index, search, null, null);
-        }
-
-        public Task<List<CoreFile>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
-        {
-            return GetAllAsync(index, search, isActive, dateCreated, null);
+            return GetAllAsync(parameters as FileParameters);
         }
 
         public async Task<CoreFile> GetByIdAsync(int id)

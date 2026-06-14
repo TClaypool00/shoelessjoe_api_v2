@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
@@ -46,37 +47,32 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public Task<List<CoreManufacturer>> GetAllAsync(int? index = null)
+        public async Task<List<CoreManufacturer>> GetAllAsync(BaseParameters parameters)
         {
-            return GetAllAsync(index, null);
-        }
-
-        public async Task<List<CoreManufacturer>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
-        {
-            ConfigureIndex(index);
+            ConfigureIndex(parameters.Index);
 
             IQueryable<Manufacturer> query = _context.Manufacturers;
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(parameters.Search))
             {
-                search = search.ToLower().Trim();
+                parameters.Search = parameters.Search.ToLower().Trim();
 
-                query = query.Where(a => a.ManufacturerName.ToLower().Trim() == search);
+                query = query.Where(a => a.ManufacturerName.ToLower().Trim() == parameters.Search);
             }
 
-            if (isActive.HasValue)
+            if (parameters.IsActive.HasValue)
             {
                 bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
-                if (!isAdmin && isActive.Value == false)
+                if (!isAdmin && parameters.IsActive.Value == false)
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
             }
 
-            if (dateCreated.HasValue)
+            if (parameters.DateCreated.HasValue)
             {
-                query = query.Where(a => a.DateCreated.Date == dateCreated.Value.Date);
+                query = query.Where(a => a.DateCreated.Date == parameters.DateCreated.Value.Date);
             }
 
             var dataManufacturers = await query
@@ -97,11 +93,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             return coreManufacturers;
-        }
-
-        public Task<List<CoreManufacturer>> GetAllAsync(int? index = null, string search = null)
-        {
-            return GetAllAsync(index, search, null);
         }
 
         public async Task<CoreManufacturer> GetByIdAsync(int id)

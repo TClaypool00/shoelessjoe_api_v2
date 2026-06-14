@@ -5,6 +5,7 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
@@ -27,9 +28,9 @@ namespace ShoelessJoeAPI.App.Controllers
         #region GET Methods
         [HttpGet]
         [ProducesResponseType(typeof(List<FileViewModel>), 200)]
-        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, bool? isActive = null, int? shoeCollectionId = null, DateTime? dateCreated = null, bool? isPrimaryPicture = null, int? purchaseMessageId = null)
+        public async Task<ActionResult> GetAllAsync([FromQuery] FileParameters parameters)
         {
-            var coreFiles = await _fileService.GetAllAsync(index, search, isActive, dateCreated, isPrimaryPicture, shoeCollectionId, purchaseMessageId);
+            var coreFiles = await _fileService.GetAllAsync(parameters);
             var fileViewModel = new List<FileViewModel>();
 
             for (int i = 0; i < coreFiles.Count; i++)

@@ -5,6 +5,7 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
@@ -27,9 +28,9 @@ namespace ShoelessJoeAPI.App.Controllers
         #region GET Methods
         [HttpGet]
         [ProducesResponseType(typeof(List<ShoeViewModel>), 200)]
-        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, bool? isActive = null, int? shoeCollectionId = null, int? footOptionId = null, int? userId = null, DateTime? dateCreated = null)
+        public async Task<ActionResult> GetAllAsync([FromQuery] ShoeParameters parameters)
         {
-            var coreShoes = await _shoeService.GetAllAsync(index, search, isActive, shoeCollectionId, footOptionId, userId, dateCreated);
+            var coreShoes = await _shoeService.GetAllAsync(parameters);
             var shoeViewModels = new List<ShoeViewModel>();
 
             for (int i = 0; i < coreShoes.Count; i++)

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
@@ -65,51 +66,51 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CoreShoeCollection>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null, int? modelId = null, int? userId = null)
+        public async Task<List<CoreShoeCollection>> GetAllAsync(ShoeCollectionParameters parameters)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
-            if (!isAdmin && !userId.HasValue)
+            if (!isAdmin && !parameters.UserId.HasValue)
             {
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
             }
 
-             ConfigureIndex(index);
+             ConfigureIndex(parameters.Index);
 
             IQueryable<ShoeCollection> query = _context.ShoeCollections;
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(parameters.Search))
             {
-                search = search.ToLower().Trim();
+                parameters.Search = parameters.Search.ToLower().Trim();
 
 #pragma warning disable
-                query = query.Where(a => a.User.FirstName.ToLower().Contains(search) || a.User.LastName.ToLower().Contains(search) || a.Model.Name.ToLower().Contains(search) || a.Model.Manufacturer.ManufacturerName.ToLower().Contains(search));
+                query = query.Where(a => a.User.FirstName.ToLower().Contains(parameters.Search) || a.User.LastName.ToLower().Contains(parameters.Search) || a.Model.Name.ToLower().Contains(parameters.Search) || a.Model.Manufacturer.ManufacturerName.ToLower().Contains(parameters.Search));
 #pragma warning enable
             }
 
-            if (isActive.HasValue)
+            if (parameters.IsActive.HasValue)
             {
-                query = query.Where(a => a.IsActive == isActive);
+                query = query.Where(a => a.IsActive == parameters.IsActive);
             }
 
-            if (dateCreated.HasValue)
+            if (parameters.DateCreated.HasValue)
             {
-                query = query.Where(a => a.DateCreated.Date == dateCreated.Value.Date);
+                query = query.Where(a => a.DateCreated.Date == parameters.DateCreated.Value.Date);
             }
 
-            if (modelId.HasValue)
+            if (parameters.ModelId.HasValue)
             {
-                query = query.Where(a => a.ModelId == modelId);
+                query = query.Where(a => a.ModelId == parameters.ModelId);
             }
 
-            if (userId.HasValue)
+            if (parameters.UserId.HasValue)
             {
-                if (!_httpContextAccessor.IdMatchesUserId(userId.Value, isAdmin))
+                if (!_httpContextAccessor.IdMatchesUserId(parameters.UserId.Value, isAdmin))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
-                query = query.Where(a => a.UserId == userId);
+                query = query.Where(a => a.UserId == parameters.UserId.Value);
             }
 
             var shoeCollections = await query
@@ -133,19 +134,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return coreShoeCollections;
         }
 
-        public Task<List<CoreShoeCollection>> GetAllAsync(int? index = null)
+        public Task<List<CoreShoeCollection>> GetAllAsync(BaseParameters parameters)
         {
-            return GetAllAsync(index, null);
-        }
-
-        public Task<List<CoreShoeCollection>> GetAllAsync(int? index = null, string search = null)
-        {
-            return GetAllAsync(index, search, null, null);
-        }
-
-        public Task<List<CoreShoeCollection>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
-        {
-            return GetAllAsync(index, search, isActive, null);
+            return GetAllAsync(Mapper.MapShoeCollectionParameter(parameters));
         }
 
         public Task<CoreShoeCollection> GetByIdAsync(int id)

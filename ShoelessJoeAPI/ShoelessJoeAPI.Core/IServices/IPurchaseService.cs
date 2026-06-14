@@ -1,4 +1,5 @@
 ﻿using ShoelessJoeAPI.Core.CoreModels;
+using ShoelessJoeAPI.Core.Parameters;
 
 namespace ShoelessJoeAPI.Core.IServices
 {
@@ -8,7 +9,7 @@ namespace ShoelessJoeAPI.Core.IServices
     public interface IPurchaseService : IServiceHelper<CorePurchase>
     {
         #region Public Methods
-        public Task<List<CorePurchase>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null, DateTime? datePurchased = null, bool? purchased = null, int? buyerId = null, int? sellerId = null);
+        public Task<List<CorePurchase>> GetAllAsync(PurchaseParameters parameters);
 
         public Task<string> SoldAsync(int purchaseId);
         #endregion

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
@@ -121,43 +122,43 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CorePurchase>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null, DateTime? datePurchased = null, bool? purchased = null, int? buyerId = null, int? sellerId = null)
+        public async Task<List<CorePurchase>> GetAllAsync(PurchaseParameters parameters)
         {
             int userId = _httpContextAccessor.GetUserId();
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
 
-            ConfigureIndex(index);
+            ConfigureIndex(parameters.Index);
 
             IQueryable<Purchase> query = _context.Purchases;
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(parameters.Search))
             {
-                search = search.ToLower().Trim();
+                parameters.Search = parameters.Search.ToLower().Trim();
 
 #pragma warning disable
-                query = query.Where(p => p.DateCreated.ToShortDateString().Contains(search) || p.DatePurchased.Value.ToShortDateString().Contains(search));
+                query = query.Where(p => p.DateCreated.ToShortDateString().Contains(parameters.Search) || p.DatePurchased.Value.ToShortDateString().Contains(parameters.Search));
 #pragma warning restore
             }
 
-            if (isActive.HasValue)
+            if (parameters.IsActive.HasValue)
             {
-                query = query.Where(p => p.IsActive == isActive.Value);
+                query = query.Where(p => p.IsActive == parameters.IsActive.Value);
             }
 
-            if (dateCreated.HasValue)
+            if (parameters.DateCreated.HasValue)
             {
-                query = query.Where(p => p.DateCreated.Date == dateCreated.Value.Date);
+                query = query.Where(p => p.DateCreated.Date == parameters.DateCreated.Value.Date);
             }
 
-            if (datePurchased.HasValue)
+            if (parameters.DatePurchased.HasValue)
             {
-                query = query.Where(p => p.DatePurchased.Value.Date == datePurchased.Value.Date);
+                query = query.Where(p => p.DatePurchased.Value.Date == parameters.DatePurchased.Value.Date);
             }
 
-            if (purchased.HasValue)
+            if (parameters.Purchased.HasValue)
             {
-                if (purchased.Value)
+                if (parameters.Purchased.Value)
                 {
                     query = query.Where(p => p.DatePurchased.HasValue);
                 }
@@ -167,36 +168,36 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
             }
 
-            if (buyerId.HasValue)
+            if (parameters.BuyerId.HasValue)
             {
-                if (!_httpContextAccessor.IdMatchesUserId(buyerId.Value, isAdmin))
+                if (!_httpContextAccessor.IdMatchesUserId(parameters.BuyerId.Value, isAdmin))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
-                query = query.Where(p => p.BuyerId == buyerId.Value);
+                query = query.Where(p => p.BuyerId == parameters.BuyerId.Value);
 
-                if (!string.IsNullOrEmpty(search))
+                if (!string.IsNullOrEmpty(parameters.Search))
                 {
 #pragma warning disable
-                    query = query.Where(p => (p.Buyer.FirstName.ToLower().Contains(search) || p.Buyer.LastName.ToLower().Contains(search)) && p.BuyerId == buyerId.Value);
+                    query = query.Where(p => (p.Buyer.FirstName.ToLower().Contains(parameters.Search) || p.Buyer.LastName.ToLower().Contains(parameters.Search)) && p.BuyerId == parameters.BuyerId.Value);
 #pragma warning enable
                 }
             }
 
-            if (sellerId.HasValue)
+            if (parameters.SellerId.HasValue)
             {
-                if (!_httpContextAccessor.IdMatchesUserId(sellerId.Value, isAdmin))
+                if (!_httpContextAccessor.IdMatchesUserId(parameters.SellerId.Value, isAdmin))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
-                query = query.Where(p => p.PurchaseShoes.Any(s => s.Shoe.ShoeCollection.UserId == sellerId.Value));
+                query = query.Where(p => p.PurchaseShoes.Any(s => s.Shoe.ShoeCollection.UserId == parameters.SellerId.Value));
 
-                if (!string.IsNullOrEmpty(search))
+                if (!string.IsNullOrEmpty(parameters.Search))
                 {
 #pragma warning disable
-                    query = query.Where(p => p.PurchaseShoes.Any(s => s.Shoe.ShoeCollection.UserId == sellerId.Value && (s.Shoe.ShoeCollection.User.FirstName.ToLower().Trim().Contains(search) || s.Shoe.ShoeCollection.User.LastName.ToLower().Trim().Contains(search))));
+                    query = query.Where(p => p.PurchaseShoes.Any(s => s.Shoe.ShoeCollection.UserId == parameters.SellerId.Value && (s.Shoe.ShoeCollection.User.FirstName.ToLower().Trim().Contains(parameters.Search) || s.Shoe.ShoeCollection.User.LastName.ToLower().Trim().Contains(parameters.Search))));
 #pragma warning enable
                 }
             }
@@ -222,19 +223,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return corePurchases;
         }
 
-        public Task<List<CorePurchase>> GetAllAsync(int? index = null)
+        public Task<List<CorePurchase>> GetAllAsync(BaseParameters parameters)
         {
-            return GetAllAsync(index, null);
-        }
-
-        public Task<List<CorePurchase>> GetAllAsync(int? index = null, string search = null)
-        {
-            return GetAllAsync(index, search, null, null);
-        }
-
-        public Task<List<CorePurchase>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
-        {
-            return GetAllAsync(index, search, isActive, null);
+            return GetAllAsync(parameters as PurchaseParameters);
         }
 
         public async Task<CorePurchase> GetByIdAsync(int id)

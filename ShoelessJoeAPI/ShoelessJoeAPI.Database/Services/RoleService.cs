@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
@@ -54,12 +55,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public Task<List<CoreRole>> GetAllAsync(int? index = null)
-        {
-            return GetAllAsync(index, null);
-        }
-
-        public async Task<List<CoreRole>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
+        public async Task<List<CoreRole>> GetAllAsync(BaseParameters parameters)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
@@ -68,25 +64,25 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
             }
 
-            ConfigureIndex(index);
+            ConfigureIndex(parameters.Index);
 
             IQueryable<Role> query = _context.Roles;
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrEmpty(parameters.Search))
             {
-                search = search.ToLower().Trim();
+                parameters.Search = parameters.Search.ToLower().Trim();
 
-                query = query.Where(a => a.RoleName.ToLower().Trim().Contains(search));
+                query = query.Where(a => a.RoleName.ToLower().Trim().Contains(parameters.Search));
             }
 
-            if (isActive.HasValue)
+            if (parameters.IsActive.HasValue)
             {
-                query = query.Where(a => a.IsActive ==  isActive.Value);
+                query = query.Where(a => a.IsActive == parameters.IsActive.Value);
             }
 
-            if (dateCreated.HasValue)
+            if (parameters.DateCreated.HasValue)
             {
-                query = query.Where(a => a.DateCreated.Date == dateCreated.Value.Date);
+                query = query.Where(a => a.DateCreated.Date == parameters.DateCreated.Value.Date);
             }
 
             var roles = await query
@@ -107,11 +103,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             return coreRoles;
-        }
-
-        public Task<List<CoreRole>> GetAllAsync(int? index = null, string search = null)
-        {
-            return GetAllAsync(index, search, null);
         }
 
         public async Task<CoreRole> GetByIdAsync(int id)

@@ -1,4 +1,5 @@
 ﻿using ShoelessJoeAPI.Core.CoreModels;
+using ShoelessJoeAPI.Core.Parameters;
 
 namespace ShoelessJoeAPI.Core.IServices
 {
@@ -8,7 +9,7 @@ namespace ShoelessJoeAPI.Core.IServices
     public interface IShoeService : IServiceHelper<CoreShoe>, IIncludeDropDownsService<CoreShoe>
     {
         #region Public Methods
-        public Task<List<CoreShoe>> GetAllAsync(int? index = null, string search = null, bool? isActive = null, int? shoeCollectionId = null, int? footOptionId = null, int? userId = null, DateTime? dateCreated = null);
+        public Task<List<CoreShoe>> GetAllAsync(ShoeParameters shoeParameters);
         #endregion
     }
 }

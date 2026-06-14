@@ -5,6 +5,7 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
@@ -27,9 +28,9 @@ namespace ShoelessJoeAPI.App.Controllers
         #region GET Methods
         [HttpGet]
         [ProducesResponseType(typeof(List<PurchaseMessageViewModel>), 200)]
-        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, bool? isActive = null, int? senderId = null, DateTime? dateCreated = null, int? purchaseId = null)
+        public async Task<ActionResult> GetAllAsync([FromQuery] PurchaseMessageParameters parameters)
         {
-            var corePurchaseMessages = await _purchaseMesssageService.GetAllAsync(index, search, isActive, senderId, purchaseId, dateCreated);
+            var corePurchaseMessages = await _purchaseMesssageService.GetAllAsync(parameters);
             var purchaseMessagesViewModels = new List<PurchaseMessageViewModel>();
 
             for (int i = 0; i < corePurchaseMessages.Count; i++)

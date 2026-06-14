@@ -5,6 +5,7 @@ using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
+using ShoelessJoeAPI.Core.Parameters;
 using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
@@ -28,9 +29,9 @@ namespace ShoelessJoeAPI.App.Controllers
         #region GET Methods
         [HttpGet]
         [ProducesResponseType(typeof(List<RoleViewModel>), 200)]
-        public async Task<ActionResult> GetAllAsync([FromQuery] int? index = null, string search = null, bool? isActive = null, DateTime? dateCreated = null)
+        public async Task<ActionResult> GetAllAsync([FromQuery] BaseParameters parameters)
         {
-            var coreRoles = await _roleService.GetAllAsync(index, search, isActive, dateCreated);
+            var coreRoles = await _roleService.GetAllAsync(parameters);
             var roleViewModels = new List<RoleViewModel>();
 
             for (int i = 0; i < coreRoles.Count; i++)
