@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoelessJoeAPI.App.APIModels;
+using ShoelessJoeAPI.App.APIModels.PagesModels;
 using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
@@ -26,23 +27,23 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         #region GET Methods
         [HttpGet]
-        [ProducesResponseType(typeof(List<FootOptionViewModel>), 200)]
+        [ProducesResponseType(typeof(FootOptionViewModelAndPages), 200)]
         public async Task<ActionResult> GetAllAsync([FromQuery] BaseParameters parameters)
         {
-            var coreFootOptions = await _footOptionService.GetAllAsync(parameters);
+            var coreFootOptionsAndPages = await _footOptionService.GetAllAsync(parameters);
 
             var apiFootOptions = new List<FootOptionViewModel>();
 
-            for (int i = 0; i < coreFootOptions.Count; i++)
+            for (int i = 0; i < coreFootOptionsAndPages.Item1.Count; i++)
             {
-                apiFootOptions.Add(APIMapper.MapFootOption(coreFootOptions[i]));
+                apiFootOptions.Add(APIMapper.MapFootOption(coreFootOptionsAndPages.Item1[i]));
             }
 
-            return Ok(apiFootOptions);
+            return Ok(new FootOptionViewModelAndPages(apiFootOptions, coreFootOptionsAndPages.Item2));
         }
 
         [HttpGet("Active")]
-        [ProducesResponseType(typeof(List<FootOptionViewModel>), 200)]
+        [ProducesResponseType(typeof(FootOptionViewModelAndPages), 200)]
         public Task<ActionResult> GetAllActiveAsync([FromQuery] BaseParameters parameters)
         {
             parameters.IsActive = true;

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoelessJoeAPI.App.APIModels;
+using ShoelessJoeAPI.App.APIModels.PagesModels;
 using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
@@ -27,18 +28,18 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         #region GET Methods
         [HttpGet]
-        [ProducesResponseType(typeof(List<FileViewModel>), 200)]
+        [ProducesResponseType(typeof(FileViewModelAndPages), 200)]
         public async Task<ActionResult> GetAllAsync([FromQuery] FileParameters parameters)
         {
-            var coreFiles = await _fileService.GetAllAsync(parameters);
+            var coreFilesAndPages = await _fileService.GetAllAsync(parameters);
             var fileViewModel = new List<FileViewModel>();
 
-            for (int i = 0; i < coreFiles.Count; i++)
+            for (int i = 0; i < coreFilesAndPages.Item1.Count; i++)
             {
-                fileViewModel.Add(APIMapper.MapFile(coreFiles[i]));
+                fileViewModel.Add(APIMapper.MapFile(coreFilesAndPages.Item1[i]));
             }
 
-            return Ok(fileViewModel);
+            return Ok(new FileViewModelAndPages(fileViewModel, coreFilesAndPages.Item2));
         }
 
         [HttpGet("{id}")]

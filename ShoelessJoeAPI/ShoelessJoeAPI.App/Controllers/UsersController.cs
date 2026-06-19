@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoelessJoeAPI.App.APIModels;
+using ShoelessJoeAPI.App.APIModels.PagesModels;
 using ShoelessJoeAPI.App.APIModels.PostModels;
 using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
@@ -29,17 +30,18 @@ namespace ShoelessJoeAPI.App.Controllers
         #region GET Methods
         [HttpGet]
         [AdminAtrribute]
+        [ProducesResponseType(typeof(UserViewModelsAndPages), 200)]
         public async Task<ActionResult> GetAllAsync([FromQuery] BaseParameters parameters)
         {
-            var coreUsers = await _userService.GetAllAsync(parameters);
+            var coreUsersAndPages = await _userService.GetAllAsync(parameters);
             var apiUsers = new List<UserViewModel>();
 
-            for (int i = 0; i < coreUsers.Count; i++)
+            for (int i = 0; i < coreUsersAndPages.Item1.Count; i++)
             {
-                apiUsers.Add(APIMapper.MapUser(coreUsers[i]));
+                apiUsers.Add(APIMapper.MapUser(coreUsersAndPages.Item1[i]));
             }
 
-            return Ok(apiUsers);
+            return Ok(new UserViewModelsAndPages(apiUsers, coreUsersAndPages.Item2));
         }
 
         [HttpGet("{id}")]

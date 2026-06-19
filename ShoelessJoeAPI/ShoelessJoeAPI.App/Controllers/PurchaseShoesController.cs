@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoelessJoeAPI.App.APIModels;
+using ShoelessJoeAPI.App.APIModels.PagesModels;
 using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
 using ShoelessJoeAPI.Core.Parameters;
-using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -18,7 +18,7 @@ namespace ShoelessJoeAPI.App.Controllers
     [ProducesResponseType(typeof(string), 401)]
     [ProducesResponseType(typeof(string), 404)]
     [ProducesResponseType(typeof(string), 500)]
-    public class PurchaseShoesController(IPurchaseShoeService purchaseShoeService) : ControllerHelper
+    public sealed class PurchaseShoesController(IPurchaseShoeService purchaseShoeService) : ControllerHelper
     {
         #region Private Fields
         private readonly IPurchaseShoeService _purchaseShoeService = purchaseShoeService;
@@ -27,18 +27,18 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         #region GET Methods
         [HttpGet]
-        [ProducesResponseType(typeof(List<PurchaseShoeViewModel>), 200)]
+        [ProducesResponseType(typeof(PurchaseShoeViewModelsAndPages), 200)]
         public async Task<ActionResult> GetAllAsync([FromQuery] PurchaseShoeParameters parameters)
         {
-            var corePurchaseShoes = await _purchaseShoeService.GetAllAsync(parameters);
+            var corePurchaseShoesAndPages = await _purchaseShoeService.GetAllAsync(parameters);
             var pruchaseShoesViewModels = new List<PurchaseShoeViewModel>();
 
-            for (int i = 0; i < corePurchaseShoes.Count; i++)
+            for (int i = 0; i < corePurchaseShoesAndPages.Item1.Count; i++)
             {
-                pruchaseShoesViewModels.Add(APIMapper.MapPurchaseShoe(corePurchaseShoes[i]));
+                pruchaseShoesViewModels.Add(APIMapper.MapPurchaseShoe(corePurchaseShoesAndPages.Item1[i]));
             }
 
-            return Ok(pruchaseShoesViewModels);
+            return Ok(new PurchaseShoeViewModelsAndPages(pruchaseShoesViewModels, corePurchaseShoesAndPages.Item2));
         }
 
         [HttpGet("{id}")]

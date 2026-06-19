@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoelessJoeAPI.App.APIModels;
+using ShoelessJoeAPI.App.APIModels.PagesModels;
 using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
 using ShoelessJoeAPI.Core.Parameters;
-using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -28,18 +28,18 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         #region GET Methods
         [HttpGet]
-        [ProducesResponseType(typeof(List<RoleViewModel>), 200)]
+        [ProducesResponseType(typeof(RoleViewModelsAndPages), 200)]
         public async Task<ActionResult> GetAllAsync([FromQuery] BaseParameters parameters)
         {
-            var coreRoles = await _roleService.GetAllAsync(parameters);
+            var coreRolesAndPages = await _roleService.GetAllAsync(parameters);
             var roleViewModels = new List<RoleViewModel>();
 
-            for (int i = 0; i < coreRoles.Count; i++)
+            for (int i = 0; i < coreRolesAndPages.Item1.Count; i++)
             {
-                roleViewModels.Add(APIMapper.MapRole(coreRoles[i]));
+                roleViewModels.Add(APIMapper.MapRole(coreRolesAndPages.Item1[i]));
             }
 
-            return Ok(roleViewModels);
+            return Ok(new RoleViewModelsAndPages(roleViewModels, coreRolesAndPages.Item2));
         }
 
         [HttpGet("{id}")]

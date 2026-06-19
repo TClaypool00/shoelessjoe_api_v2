@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoelessJoeAPI.App.APIModels;
+using ShoelessJoeAPI.App.APIModels.PagesModels;
 using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
 using ShoelessJoeAPI.Core.Parameters;
-using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -27,18 +27,18 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         #region GET Methods
         [HttpGet]
-        [ProducesResponseType(typeof(List<PurchaseMessageViewModel>), 200)]
+        [ProducesResponseType(typeof(PurchaseMessageViewModelAndPages), 200)]
         public async Task<ActionResult> GetAllAsync([FromQuery] PurchaseMessageParameters parameters)
         {
-            var corePurchaseMessages = await _purchaseMesssageService.GetAllAsync(parameters);
+            var corePurchaseMessagesAndPages = await _purchaseMesssageService.GetAllAsync(parameters);
             var purchaseMessagesViewModels = new List<PurchaseMessageViewModel>();
 
-            for (int i = 0; i < corePurchaseMessages.Count; i++)
+            for (int i = 0; i < corePurchaseMessagesAndPages.Item1.Count; i++)
             {
-                purchaseMessagesViewModels.Add(APIMapper.MapPurchaseMessage(corePurchaseMessages[i]));
+                purchaseMessagesViewModels.Add(APIMapper.MapPurchaseMessage(corePurchaseMessagesAndPages.Item1[i]));
             }
 
-            return Ok(purchaseMessagesViewModels);
+            return Ok(new PurchaseMessageViewModelAndPages(purchaseMessagesViewModels, corePurchaseMessagesAndPages.Item2));
         }
 
         [HttpGet("{id}")]

@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoelessJoeAPI.App.APIModels;
+using ShoelessJoeAPI.App.APIModels.PagesModels;
 using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
 using ShoelessJoeAPI.Core.Parameters;
-using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -27,18 +27,18 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         #region GET Methods
         [HttpGet]
-        [ProducesResponseType(typeof(List<PurchaseViewModel>), 200)]
+        [ProducesResponseType(typeof(PurchaseViewModelsAndPages), 200)]
         public async Task<ActionResult> GetAllAsync([FromQuery] PurchaseParameters parameters)
         {
-            var corePurchases = await _purchaseService.GetAllAsync(parameters);
+            var corePurchasesAndPages = await _purchaseService.GetAllAsync(parameters);
             var pruchaseViewModels = new List<PurchaseViewModel>();
 
-            for (int i = 0; i < corePurchases.Count; i++)
+            for (int i = 0; i < corePurchasesAndPages.Item1.Count; i++)
             {
-                pruchaseViewModels.Add(APIMapper.MapPurchase(corePurchases[i]));
+                pruchaseViewModels.Add(APIMapper.MapPurchase(corePurchasesAndPages.Item1[i]));
             }
 
-            return Ok(pruchaseViewModels);
+            return Ok(new PurchaseViewModelsAndPages(pruchaseViewModels, corePurchasesAndPages.Item2));
         }
 
         [HttpGet("{id}")]

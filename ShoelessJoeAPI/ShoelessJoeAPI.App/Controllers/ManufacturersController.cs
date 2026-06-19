@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoelessJoeAPI.App.APIModels;
+using ShoelessJoeAPI.App.APIModels.PagesModels;
 using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
@@ -26,22 +27,22 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         #region GET Methods
         [HttpGet]
-        [ProducesResponseType(typeof(List<ManufacturerViewModel>), 200)]
+        [ProducesResponseType(typeof(ManufacturerViewModelsAndPages), 200)]
         public async Task<ActionResult> GetAllAsync([FromQuery] BaseParameters parameters)
         {
-            var coreManufacturers = await _manufacturerService.GetAllAsync(parameters);
+            var coreManufacturersAndPages = await _manufacturerService.GetAllAsync(parameters);
             var manufacturerViewModels = new List<ManufacturerViewModel>();
 
-            for (int i = 0; i < coreManufacturers.Count; i++)
+            for (int i = 0; i < coreManufacturersAndPages.Item1.Count; i++)
             {
-                manufacturerViewModels.Add(APIMapper.MapManufacturer(coreManufacturers[i]));
+                manufacturerViewModels.Add(APIMapper.MapManufacturer(coreManufacturersAndPages.Item1[i]));
             }
 
-            return Ok(manufacturerViewModels);
+            return Ok(new ManufacturerViewModelsAndPages(manufacturerViewModels, coreManufacturersAndPages.Item2));
         }
 
         [HttpGet("Active")]
-        [ProducesResponseType(typeof(List<ManufacturerViewModel>), 200)]
+        [ProducesResponseType(typeof(ManufacturerViewModelsAndPages), 200)]
         public Task<ActionResult> GetAllActiveAsync([FromQuery] BaseParameters parameters)
         {
             parameters.IsActive = true;

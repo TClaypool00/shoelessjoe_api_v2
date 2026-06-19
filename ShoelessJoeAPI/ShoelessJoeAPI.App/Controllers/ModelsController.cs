@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoelessJoeAPI.App.APIModels;
+using ShoelessJoeAPI.App.APIModels.PagesModels;
 using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
 using ShoelessJoeAPI.Core.Parameters;
-using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -27,22 +27,22 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         #region GET Methods
         [HttpGet]
-        [ProducesResponseType(typeof(List<ModelViewModel>), 200)]
+        [ProducesResponseType(typeof(ModelViewModelsAndPages), 200)]
         public async Task<ActionResult> GetAllAsync([FromQuery] ModelParameters parameters)
         {
-            var coreModels = await _modelService.GetAllAsync(parameters);
+            var coreModelsAndPages = await _modelService.GetAllAsync(parameters);
             var modelViewModel = new List<ModelViewModel>();
 
-            for (int i = 0; i < coreModels.Count; i++)
+            for (int i = 0; i < coreModelsAndPages.Item1.Count; i++)
             {
-                modelViewModel.Add(APIMapper.MapModel(coreModels[i]));
+                modelViewModel.Add(APIMapper.MapModel(coreModelsAndPages.Item1[i]));
             }
 
-            return Ok(modelViewModel);
+            return Ok(new ModelViewModelsAndPages(modelViewModel, coreModelsAndPages.Item2));
         }
 
         [HttpGet("Active")]
-        [ProducesResponseType(typeof(List<ModelViewModel>), 200)]
+        [ProducesResponseType(typeof(ModelViewModelsAndPages), 200)]
         public Task<ActionResult> GetAllActiveAsync([FromQuery] ModelParameters parameters)
         {
             parameters.IsActive = true;

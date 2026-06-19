@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShoelessJoeAPI.App.APIModels;
+using ShoelessJoeAPI.App.APIModels.PagesModels;
 using ShoelessJoeAPI.App.App_Code;
 using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
@@ -27,18 +28,18 @@ namespace ShoelessJoeAPI.App.Controllers
         #region Public Methods
         #region GET Methods
         [HttpGet]
-        [ProducesResponseType(typeof(List<ShoeViewModel>), 200)]
+        [ProducesResponseType(typeof(ShoeViewModelsAndPages), 200)]
         public async Task<ActionResult> GetAllAsync([FromQuery] ShoeParameters parameters)
         {
-            var coreShoes = await _shoeService.GetAllAsync(parameters);
+            var coreShoesAndPages = await _shoeService.GetAllAsync(parameters);
             var shoeViewModels = new List<ShoeViewModel>();
 
-            for (int i = 0; i < coreShoes.Count; i++)
+            for (int i = 0; i < coreShoesAndPages.Item1.Count; i++)
             {
-                shoeViewModels.Add(APIMapper.MapShoe(coreShoes[i]));
+                shoeViewModels.Add(APIMapper.MapShoe(coreShoesAndPages.Item1[i]));
             }
 
-            return Ok(shoeViewModels);
+            return Ok(new ShoeViewModelsAndPages(shoeViewModels, coreShoesAndPages.Item2));
         }
 
         [HttpGet("{id}")]
