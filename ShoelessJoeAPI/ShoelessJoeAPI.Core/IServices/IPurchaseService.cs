@@ -9,7 +9,7 @@ namespace ShoelessJoeAPI.Core.IServices
     public interface IPurchaseService : IServiceHelper<CorePurchase>
     {
         #region Public Methods
-        public Task<List<CorePurchase>> GetAllAsync(PurchaseParameters parameters);
+        public Task<Tuple<List<CorePurchase>, List<int>>> GetAllAsync(PurchaseParameters parameters);
 
         public Task<string> SoldAsync(int purchaseId);
         #endregion

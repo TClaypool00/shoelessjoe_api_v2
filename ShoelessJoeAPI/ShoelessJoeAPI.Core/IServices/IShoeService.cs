@@ -9,7 +9,7 @@ namespace ShoelessJoeAPI.Core.IServices
     public interface IShoeService : IServiceHelper<CoreShoe>, IIncludeDropDownsService<CoreShoe>
     {
         #region Public Methods
-        public Task<List<CoreShoe>> GetAllAsync(ShoeParameters shoeParameters);
+        public Task<Tuple<List<CoreShoe>, List<int>>> GetAllAsync(ShoeParameters shoeParameters);
         #endregion
     }
 }

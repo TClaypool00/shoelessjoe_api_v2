@@ -70,7 +70,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CoreUserRole>> GetAllAsync(UserRoleParameters parameters)
+        public async Task<Tuple<List<CoreUserRole>, List<int>>> GetAllAsync(UserRoleParameters parameters)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
@@ -127,10 +127,14 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 coreUserRoles.Add(Mapper.MapUserRole(dataUserRoles[i]));
             }
 
-            return coreUserRoles;
+            List<int> pages = null;
+
+            pages = await TablesExtension<UserRole>.GetIndexesAsync(pages, parameters, query, _configuration);
+
+            return new Tuple<List<CoreUserRole>, List<int>>(coreUserRoles, pages);
         }
 
-        public Task<List<CoreUserRole>> GetAllAsync(BaseParameters parameters)
+        public Task<Tuple<List<CoreUserRole>, List<int>>> GetAllAsync(BaseParameters parameters)
         {
             return GetAllAsync(parameters as UserRoleParameters);
         }

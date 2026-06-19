@@ -66,7 +66,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CoreShoeCollection>> GetAllAsync(ShoeCollectionParameters parameters)
+        public async Task<Tuple<List<CoreShoeCollection>, List<int>>> GetAllAsync(ShoeCollectionParameters parameters)
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
@@ -131,12 +131,16 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 coreShoeCollections.Add(Mapper.MapShoeCollection(shoeCollections[i]));
             }
 
-            return coreShoeCollections;
+            List<int> pages = null;
+
+            pages = await TablesExtension<ShoeCollection>.GetIndexesAsync(pages, parameters, query, _configuration);
+
+            return new Tuple<List<CoreShoeCollection>, List<int>>(coreShoeCollections, pages);
         }
 
-        public Task<List<CoreShoeCollection>> GetAllAsync(BaseParameters parameters)
+        public Task<Tuple<List<CoreShoeCollection>, List<int>>> GetAllAsync(BaseParameters parameters)
         {
-            return GetAllAsync(Mapper.MapShoeCollectionParameter(parameters));
+            return GetAllAsync(parameters as ShoeCollectionParameters);
         }
 
         public Task<CoreShoeCollection> GetByIdAsync(int id)

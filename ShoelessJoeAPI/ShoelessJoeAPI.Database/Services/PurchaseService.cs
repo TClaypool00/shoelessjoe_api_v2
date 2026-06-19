@@ -122,7 +122,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CorePurchase>> GetAllAsync(PurchaseParameters parameters)
+        public async Task<Tuple<List<CorePurchase>, List<int>>> GetAllAsync(PurchaseParameters parameters)
         {
             int userId = _httpContextAccessor.GetUserId();
 
@@ -220,10 +220,14 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 corePurchases.Add(Mapper.MapPurchase(purchases[i]));
             }
 
-            return corePurchases;
+            List<int> pages = null;
+
+            pages = await TablesExtension<Purchase>.GetIndexesAsync(pages, parameters, query, _configuration);
+
+            return new Tuple<List<CorePurchase>, List<int>>(corePurchases, pages);
         }
 
-        public Task<List<CorePurchase>> GetAllAsync(BaseParameters parameters)
+        public Task<Tuple<List<CorePurchase>, List<int>>> GetAllAsync(BaseParameters parameters)
         {
             return GetAllAsync(parameters as PurchaseParameters);
         }

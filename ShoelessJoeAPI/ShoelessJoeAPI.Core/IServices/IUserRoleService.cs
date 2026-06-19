@@ -9,7 +9,7 @@ namespace ShoelessJoeAPI.Core.IServices
     public interface IUserRoleService : IServiceHelper<CoreUserRole>
     {
         #region Public Methods
-        public Task<List<CoreUserRole>> GetAllAsync(UserRoleParameters parameters);
+        public Task<Tuple<List<CoreUserRole>, List<int>>> GetAllAsync(UserRoleParameters parameters);
         #endregion
     }
 }

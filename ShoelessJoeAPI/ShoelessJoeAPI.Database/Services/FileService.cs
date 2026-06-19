@@ -84,7 +84,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CoreFile>> GetAllAsync(FileParameters parameters)
+        public async Task<Tuple<List<CoreFile>, List<int>>> GetAllAsync(FileParameters parameters)
         {
             int userId = _httpContextAccessor.GetUserId();
 
@@ -169,10 +169,14 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 coreFiles.Add(Mapper.MapFile(dataFiles[i]));
             }
 
-            return coreFiles;
+            List<int> pages = null;
+
+            pages = await TablesExtension<DataModels.File>.GetIndexesAsync(pages, parameters, query, _configuration);
+
+            return new Tuple<List<CoreFile>, List<int>>(coreFiles, pages);
         }
 
-        public Task<List<CoreFile>> GetAllAsync(BaseParameters parameters)
+        public Task<Tuple<List<CoreFile>, List<int>>> GetAllAsync(BaseParameters parameters)
         {
             return GetAllAsync(parameters as FileParameters);
         }

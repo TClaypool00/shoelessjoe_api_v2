@@ -84,12 +84,12 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public Task<List<CoreShoe>> GetAllAsync(BaseParameters parameters)
+        public Task<Tuple<List<CoreShoe>, List<int>>> GetAllAsync(BaseParameters parameters)
         {
-            return GetAllAsync(Mapper.MapShoeParameter(parameters));
+            return GetAllAsync(parameters as ShoeParameters);
         }
 
-        public async Task<List<CoreShoe>> GetAllAsync(ShoeParameters parameters)
+        public async Task<Tuple<List<CoreShoe>, List<int>>> GetAllAsync(ShoeParameters parameters)
         {
             int currentUserId = _httpContextAccessor.GetUserId();
 
@@ -163,7 +163,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 coreShoes.Add(Mapper.MapShoe(shoes[i]));
             }
 
-            return coreShoes;
+            List<int> pages = null;
+
+            pages = await TablesExtension<Shoe>.GetIndexesAsync(pages, parameters, query, _configuration);
+
+            return new Tuple<List<CoreShoe>, List<int>>(coreShoes, pages);
         }
 
         public Task<CoreShoe> GetByIdAsync(int id)

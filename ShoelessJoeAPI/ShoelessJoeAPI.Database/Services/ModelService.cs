@@ -53,7 +53,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CoreModel>> GetAllAsync(ModelParameters parameters)
+        public async Task<Tuple<List<CoreModel>, List<int>>> GetAllAsync(ModelParameters parameters)
         {
             ConfigureIndex(parameters.Index);
             IQueryable<Model> query = _context.Models;
@@ -109,10 +109,14 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 coreModels.Add(Mapper.MapModel(models[i]));
             }
 
-            return coreModels;
+            List<int> pages = null;
+
+            pages = await TablesExtension<Model>.GetIndexesAsync(pages, parameters, query, _configuration);
+
+            return new Tuple<List<CoreModel>, List<int>>(coreModels, pages);
         }
 
-        public Task<List<CoreModel>> GetAllAsync(BaseParameters parameters)
+        public Task<Tuple<List<CoreModel>, List<int>>> GetAllAsync(BaseParameters parameters)
         {
             return GetAllAsync(parameters as ModelParameters);
         }

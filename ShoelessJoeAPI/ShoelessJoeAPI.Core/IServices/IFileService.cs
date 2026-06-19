@@ -9,7 +9,7 @@ namespace ShoelessJoeAPI.Core.IServices
     public interface IFileService : IServiceHelper<CoreFile>
     {
         #region Public Methods
-        public Task<List<CoreFile>> GetAllAsync(FileParameters parameters);
+        public Task<Tuple<List<CoreFile>, List<int>>> GetAllAsync(FileParameters parameters);
         #endregion
     }
 }

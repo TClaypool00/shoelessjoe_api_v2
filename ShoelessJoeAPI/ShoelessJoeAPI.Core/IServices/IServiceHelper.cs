@@ -9,7 +9,7 @@ namespace ShoelessJoeAPI.Core.IServices
     public interface IServiceHelper<T> where T : class
     {
         #region Public Methods
-        public Task<List<T>> GetAllAsync(BaseParameters parameters);
+        public Task<Tuple<List<T>, List<int>>> GetAllAsync(BaseParameters parameters);
         public Task<T> GetByIdAsync(int id);
         public Task<T> CreateAsync(T entity);
         public Task<T> UpdateAsync(T entity);

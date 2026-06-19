@@ -9,6 +9,7 @@ using ShoelessJoeAPI.DataAccess.Extensions;
 using ShoelessJoeAPI.DataAccess.Extensions.TableExtensionsMessages;
 using Microsoft.EntityFrameworkCore;
 using ShoelessJoeAPI.Core.Parameters;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 
 namespace ShoelessJoeAPI.DataAccess.Services
 {
@@ -54,7 +55,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CoreFootOption>> GetAllAsync(BaseParameters parameters)
+        public async Task<Tuple<List<CoreFootOption>, List<int>>> GetAllAsync(BaseParameters parameters)
         {
             ConfigureIndex(parameters.Index);
 
@@ -101,7 +102,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 coreFootOptions.Add(Mapper.MapFootOption(footOptions[i]));
             }
 
-            return coreFootOptions;
+            List<int> pages = null;
+
+            pages = await TablesExtension<FootOption>.GetIndexesAsync(pages, parameters, query, _configuration);
+
+            return new Tuple<List<CoreFootOption>, List<int>>(coreFootOptions, pages);
         }
 
         public async Task<CoreFootOption> GetByIdAsync(int id)

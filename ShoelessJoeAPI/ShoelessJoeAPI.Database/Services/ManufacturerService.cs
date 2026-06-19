@@ -47,7 +47,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<List<CoreManufacturer>> GetAllAsync(BaseParameters parameters)
+        public async Task<Tuple<List<CoreManufacturer>, List<int>>> GetAllAsync(BaseParameters parameters)
         {
             ConfigureIndex(parameters.Index);
 
@@ -92,7 +92,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 coreManufacturers.Add(Mapper.MapManufacturer(dataManufacturers[i]));
             }
 
-            return coreManufacturers;
+            List<int> pages = null;
+
+            pages = await TablesExtension<Manufacturer>.GetIndexesAsync(pages, parameters, query, _configuration);
+
+            return new Tuple<List<CoreManufacturer>, List<int>>(coreManufacturers, pages);
         }
 
         public async Task<CoreManufacturer> GetByIdAsync(int id)
