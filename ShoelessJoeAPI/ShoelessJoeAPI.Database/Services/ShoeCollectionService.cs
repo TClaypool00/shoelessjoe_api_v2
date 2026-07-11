@@ -63,12 +63,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
             entity.Message = _entityCreatedMessage;
             entity.DateCreated = dataShoeCollection.DateCreated;
 
-            if (entity.Model is null)
-            {
-                var dataModel = await _context.Models.FirstOrDefaultAsync(a => a.ModelId == dataShoeCollection.ModelId);
-                entity.Model = Mapper.MapModel(dataModel);
-            }
-
             return entity;
         }
 
