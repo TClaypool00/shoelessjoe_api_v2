@@ -41,7 +41,7 @@ namespace ShoelessJoeAPI.App.App_Code
                 FileId = file.FileId,
                 DateCreated = file.DateCreated,
                 Description = file.Description,
-                FileName = file.File.Name,
+                FileName = file.File.FileName,
                 FileData = await file.File.GetByteArray(),
                 IsActive = file.IsActive,
                 IsPrimaryPhoto = file.IsPrimaryPhoto
@@ -355,7 +355,6 @@ namespace ShoelessJoeAPI.App.App_Code
                 ShoeCollection = new CoreShoeCollection
                 {
                     ShoeCollectionId = shoe.ShoeCollectionId,
-                    NickName = shoe.NickName,
                 }
             };
         }
@@ -401,13 +400,13 @@ namespace ShoelessJoeAPI.App.App_Code
                 }
             };
 
-            if (shoeCollection.ShoeViewModels is not null)
+            if (shoeCollection.Shoes is not null)
             {
                 coreShoeCollection.Shoes = [];
 
-                for (int i = 0; shoeCollection.ShoeViewModels.Count > 0; i++)
+                for (int i = 0; i < shoeCollection.Shoes.Count; i++)
                 {
-                    coreShoeCollection.Shoes.Add(MapShoe(shoeCollection.ShoeViewModels[i]));
+                    coreShoeCollection.Shoes.Add(MapShoe(shoeCollection.Shoes[i]));
                 }
             }
 
@@ -452,11 +451,11 @@ namespace ShoelessJoeAPI.App.App_Code
 
             if (shoeCollection.Shoes is not null)
             {
-                shoeCollectionViewModel.ShoeViewModels = [];
+                shoeCollectionViewModel.Shoes = [];
 
                 for(int i = 0; i < shoeCollection.Shoes.Count; i++)
                 {
-                    shoeCollectionViewModel.ShoeViewModels.Add(MapShoe(shoeCollection.Shoes[i]));
+                    shoeCollectionViewModel.Shoes.Add(MapShoe(shoeCollection.Shoes[i]));
                 }
             }
 
