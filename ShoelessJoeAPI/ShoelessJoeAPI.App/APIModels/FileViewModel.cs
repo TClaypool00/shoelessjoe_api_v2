@@ -16,7 +16,6 @@ namespace ShoelessJoeAPI.App.APIModels
         [ShoelessJoeRequired]
         public IFormFile File { get; set; }
 
-        [ShoelessJoeRequired]
         [ShoelessJoeMaxLength]
         public string Description { get; set; }
         public bool IsActive { get; set; }
