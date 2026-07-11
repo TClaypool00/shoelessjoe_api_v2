@@ -27,7 +27,7 @@ namespace ShoelessJoeAPI.App.APIModels
         public string Message { get; set; }
 
         #region Lists
-        public List<ShoeViewModel> ShoeViewModels { get; set; }
+        public List<ShoeViewModel> Shoes { get; set; }
         public List<FileViewModel> Files { get; set; }
         public List<ManufacturerViewModel> ManufacturerDropDownList { get; set; }
         public List<SelectListItem> ModelDropDownList { get; set; }
