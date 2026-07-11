@@ -56,7 +56,7 @@ namespace ShoelessJoeAPI.App.Controllers
 
         #region POST Methods
         [HttpPost]
-        [ProducesResponseType(typeof(ShoeViewModel), 200)]
+        [ProducesResponseType(typeof(ShoeCollectionViewModel), 200)]
         public async Task<ActionResult> CreateAsync([FromForm] ShoeCollectionViewModel model)
         {
             if (!ModelState.IsValid)
