@@ -829,8 +829,8 @@ namespace ShoelessJoeAPI.DataAccess
                 ShoeCollectionId = shoeCollection.ShoeCollectionId,
                 DateCreated = shoeCollection.DateCreated,
                 IsActive = shoeCollection.IsActive,
-                ModelId = shoeCollection.ModelId,
-                UserId = shoeCollection.UserId,
+                ModelId = shoeCollection.Model.ModelId,
+                UserId = shoeCollection.User.UserId,
                 NickName = shoeCollection.NickName,
             };
 

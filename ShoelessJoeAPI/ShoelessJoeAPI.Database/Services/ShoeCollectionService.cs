@@ -56,12 +56,18 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ApplicationException(_configuration.GetNickNameExistsMessage());
             }
 
-                await _context.ShoeCollections.AddAsync(dataShoeCollection);
+            await _context.ShoeCollections.AddAsync(dataShoeCollection);
             await SaveAsync();
 
             entity.ShoeCollectionId = dataShoeCollection.ShoeCollectionId;
             entity.Message = _entityCreatedMessage;
             entity.DateCreated = dataShoeCollection.DateCreated;
+
+            if (entity.Model is null)
+            {
+                var dataModel = await _context.Models.FirstOrDefaultAsync(a => a.ModelId == dataShoeCollection.ModelId);
+                entity.Model = Mapper.MapModel(dataModel);
+            }
 
             return entity;
         }
