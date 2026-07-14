@@ -103,6 +103,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                     FirstName = s.User.FirstName,
                     LastName = s.User.LastName
                 },
+                Model = new Model
+                {
+                    ModelId = s.Model.ModelId,
+                    Name = s.Model.Name,
+                }
             };
         }
         #endregion
