@@ -10,6 +10,7 @@ namespace ShoelessJoeAPI.Core.IServices
     {
         #region Public Methods
         public Task<Tuple<List<CoreFile>, List<int>>> GetAllAsync(FileParameters parameters);
+        public Task<CoreFile> GetImageAsync(int id);
         #endregion
     }
 }

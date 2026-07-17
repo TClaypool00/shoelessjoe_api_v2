@@ -7,7 +7,6 @@ using ShoelessJoeAPI.App.App_Code.AuthorizationAttributres;
 using ShoelessJoeAPI.App.Controllers.Helpers;
 using ShoelessJoeAPI.Core.IServices;
 using ShoelessJoeAPI.Core.Parameters;
-using ShoelessJoeAPI.DataAccess.Services;
 
 namespace ShoelessJoeAPI.App.Controllers
 {
@@ -42,16 +41,13 @@ namespace ShoelessJoeAPI.App.Controllers
             return Ok(new FileViewModelAndPages(fileViewModel, coreFilesAndPages.Item2));
         }
 
-        [HttpGet("{id}")]
-        [AdminAtrribute]
+        [HttpGet("{id}/image")]
         [ProducesResponseType(typeof(FileViewModel), 200)]
         public async Task<ActionResult> GetByIdAsync(int id)
         {
-            var coreFile = await _fileService.GetByIdAsync(id);
+            var coreFile = await _fileService.GetImageAsync(id);
 
-            var fileViewModel = APIMapper.MapFile(coreFile);
-
-            return Ok(fileViewModel);
+            return File(coreFile.FileData, coreFile.ContentType);
         }
         #endregion
 

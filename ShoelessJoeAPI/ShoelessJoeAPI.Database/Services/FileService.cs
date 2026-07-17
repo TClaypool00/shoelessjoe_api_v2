@@ -208,6 +208,38 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return Mapper.MapFile(dataFile);
         }
 
+        public async Task<CoreFile> GetImageAsync(int id)
+        {
+            int userId = _httpContextAccessor.GetUserId();
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            bool fileExists;
+
+            if (isAdmin)
+            {
+                fileExists = await _context.Files.FileExistsAsync(id);
+            }
+            else
+            {
+                fileExists = await _context.Files.FileExistsAsync(id, userId);
+            }
+
+            if (!fileExists)
+            {
+                throw new ShoelessJoeNotFound(_entityNotFoundMessage);
+            }
+
+            var dataFile = await _context.Files.Select(a => new DataModels.File
+            {
+                FileId = a.FileId,
+                FileData = a.FileData,
+                ContentType = a.ContentType,
+            }).FirstOrDefaultAsync(f => f.FileId == id);
+
+            return Mapper.MapFile(dataFile);
+        }
+
         public async Task<CoreFile> UpdateAsync(CoreFile entity)
         {
             int userId = _httpContextAccessor.GetUserId();
