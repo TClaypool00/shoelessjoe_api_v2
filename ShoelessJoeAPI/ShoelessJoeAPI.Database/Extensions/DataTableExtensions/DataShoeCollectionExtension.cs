@@ -107,7 +107,19 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 {
                     ModelId = s.Model.ModelId,
                     Name = s.Model.Name,
-                }
+                },
+                PrimaryPicture = s.Files
+                .Where(a => a.IsPrimaryPhoto == true)
+                .Select(b => new DataModels.File
+                {
+                    FileId = b.FileId,
+                    FileName = b.FileName,
+                    Height = b.Height,
+                    Width = b.Width,
+                    ImageURL = $"files/{b.FileId}/image",
+                    IsPrimaryPhoto = b.IsPrimaryPhoto,
+                })
+                .FirstOrDefault()
             };
         }
         #endregion

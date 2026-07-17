@@ -25,6 +25,8 @@ namespace ShoelessJoeAPI.App.APIModels
         public string UserDisplayName { get; set; }
         public string Message { get; set; }
 
+        public FileViewModel PrimaryPhoto { get; set; }
+
         #region Lists
         public List<ShoeViewModel> Shoes { get; set; }
         public List<FileViewModel> Files { get; set; }
