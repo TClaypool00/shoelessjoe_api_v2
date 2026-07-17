@@ -21,6 +21,11 @@ namespace ShoelessJoeAPI.App.APIModels
         public bool IsActive { get; set; }
         [Display(Name = "Primary Photo")]
         public bool IsPrimaryPhoto { get; set; }
+        public string ContentType { get; set; }
+        public double FileSize { get; set; }
+        public double Width { get; set; }
+        public double Height { get; set; }
+        public string ImageURL { get; set; }
 
         [Display(Name = "Date Created")]
         public DateTime DateCreated { get; set; }

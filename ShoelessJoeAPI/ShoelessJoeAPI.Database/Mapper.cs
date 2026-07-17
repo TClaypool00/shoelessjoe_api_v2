@@ -163,7 +163,12 @@ namespace ShoelessJoeAPI.DataAccess
                 FileData = file.FileData,
                 IsPrimaryPhoto = file.IsPrimaryPhoto,
                 PurchaseMessageId = file.PurchaseMessageId,
-                ShoeCollectionId = file.ShoeCollectionId
+                ShoeCollectionId = file.ShoeCollectionId,
+                ImageURL = file.ImageURL,
+                ContentType = file.ContentType,
+                FileSize = file.FileSize,
+                Height = file.Height,
+                Width = file.Width,
             };
 
             if (file.Activities is not null)
@@ -194,6 +199,11 @@ namespace ShoelessJoeAPI.DataAccess
                 FileData = file.FileData,
                 IsPrimaryPhoto = file.IsPrimaryPhoto,
                 PurchaseMessageId = file.PurchaseMessageId,
+                ImageURL = file.ImageURL,
+                ContentType = file.ContentType,
+                FileSize = file.FileSize,
+                Height = file.Height,
+                Width = file.Width,
                 PurchaseMessage = MapPurchaseMessage(file.PurchaseMessage),
                 ShoeCollectionId = file.ShoeCollectionId,
                 ShoeCollection = MapShoeCollection(file.ShoeCollection)
@@ -902,6 +912,11 @@ namespace ShoelessJoeAPI.DataAccess
                 {
                     coreShoeCollection.Shoes.Add(MapShoe(shoeCollection.Shoes[i]));
                 }
+            }
+
+            if (shoeCollection.PrimaryPicture is not null)
+            {
+                coreShoeCollection.PrimaryPicture = MapFile(shoeCollection.PrimaryPicture);
             }
 
             if (shoeCollection.Files is not null)

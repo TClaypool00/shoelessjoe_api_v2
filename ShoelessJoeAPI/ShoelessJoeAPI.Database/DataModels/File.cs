@@ -34,6 +34,22 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         [Required]
         public bool IsPrimaryPhoto { get; set; }
 
+        [Required]
+        [MaxLength(255)]
+        public string ContentType { get; set; }
+
+        [Required]
+        public double FileSize { get; set; }
+
+        [Required]
+        public double Width { get; set; }
+
+        [Required]
+        public double Height { get; set; }
+
+        [NotMapped]
+        public string ImageURL { get; set; }
+
         public int? ShoeCollectionId { get; set; }
         public ShoeCollection ShoeCollection { get; set; }
 

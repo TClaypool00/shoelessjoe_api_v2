@@ -2,7 +2,6 @@
 using ShoelessJoeAPI.App.APIModels.PostModels;
 using ShoelessJoeAPI.App.App_Code.Extensions;
 using ShoelessJoeAPI.Core.CoreModels;
-using System.Threading.Tasks;
 
 namespace ShoelessJoeAPI.App.App_Code
 {
@@ -44,7 +43,12 @@ namespace ShoelessJoeAPI.App.App_Code
                 FileName = file.File.FileName,
                 FileData = await file.File.GetByteArray(),
                 IsActive = file.IsActive,
-                IsPrimaryPhoto = file.IsPrimaryPhoto
+                IsPrimaryPhoto = file.IsPrimaryPhoto,
+                ImageURL = file.ImageURL,
+                ContentType = file.File.ContentType,
+                FileSize = file.File.Length,
+                Width = file.Width,
+                Height = file.Height,
             };
         }
 
@@ -57,6 +61,11 @@ namespace ShoelessJoeAPI.App.App_Code
                 Description = file.Description,
                 IsActive = file.IsActive,
                 IsPrimaryPhoto = file.IsPrimaryPhoto,
+                ImageURL = file.ImageURL,
+                ContentType = file.ContentType,
+                FileSize = file.FileSize,
+                Height = file.Height,
+                Width = file.Width,
                 //TODO: Figure out logic for file
             };
         }
@@ -447,6 +456,11 @@ namespace ShoelessJoeAPI.App.App_Code
                 {
                     shoeCollectionViewModel.Files.Add(MapFile(shoeCollection.Files[i]));
                 }
+            }
+
+            if (shoeCollection.PrimaryPicture is not null)
+            {
+                shoeCollectionViewModel.PrimaryPhoto = MapFile(shoeCollection.PrimaryPicture);
             }
 
             if (shoeCollection.Shoes is not null)

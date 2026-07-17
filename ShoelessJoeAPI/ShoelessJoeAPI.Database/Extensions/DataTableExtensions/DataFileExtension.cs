@@ -205,6 +205,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 FileName = f.FileName,
                 DateCreated = f.DateCreated,
                 Description = f.Description,
+                ContentType = f.ContentType,
                 IsActive = f.IsActive,
                 IsPrimaryPhoto = f.IsPrimaryPhoto,
                 PurchaseMessage = f.PurchaseMessage != null ? new PurchaseMessage

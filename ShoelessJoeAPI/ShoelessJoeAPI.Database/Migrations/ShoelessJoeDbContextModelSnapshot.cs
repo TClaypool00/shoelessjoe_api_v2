@@ -156,6 +156,11 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("FileId"));
 
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
                     b.Property<DateTime>("DateCreated")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime(6)");
@@ -176,6 +181,12 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<double>("FileSize")
+                        .HasColumnType("double");
+
+                    b.Property<double>("Height")
+                        .HasColumnType("double");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
 
@@ -187,6 +198,9 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
 
                     b.Property<int?>("ShoeCollectionId")
                         .HasColumnType("int");
+
+                    b.Property<double>("Width")
+                        .HasColumnType("double");
 
                     b.HasKey("FileId");
 

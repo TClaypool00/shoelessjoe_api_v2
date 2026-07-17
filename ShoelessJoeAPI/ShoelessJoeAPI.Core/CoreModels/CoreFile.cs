@@ -10,6 +10,7 @@ namespace ShoelessJoeAPI.Core.CoreModels
         #region Private Fields
         private string _fileName;
         private string _description;
+        private string _contentType;
         #endregion
 
         #region Public Properties
@@ -47,6 +48,26 @@ namespace ShoelessJoeAPI.Core.CoreModels
             }
         }
 
+        public string ContentType
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_contentType))
+                {
+                    return string.Empty;
+                }
+
+                return _contentType.Trim();
+            }
+            set
+            {
+                _contentType = value;
+            }
+        }
+        public double FileSize { get; set; }
+        public double Width { get; set; }
+        public double Height { get; set; }
+        public string ImageURL { get; set; }
         public byte[] FileData { get; set; }
         public bool IsActive { get; set; }
         public DateTime DateCreated { get; set; }
