@@ -15,7 +15,7 @@ namespace ShoelessJoeAPI.App.App_Code.DataValidations
 
             string method = httpContext.HttpContext.Request.Method;
 
-            if (method != "POST" && method != "PUT")
+            if (method != "POST")
             {
                 return ValidationResult.Success;
             }
