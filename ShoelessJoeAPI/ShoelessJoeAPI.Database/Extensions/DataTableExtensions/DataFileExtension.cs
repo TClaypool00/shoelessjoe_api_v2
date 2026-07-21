@@ -69,11 +69,45 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 
             var changes = new List<string>();
 
-            if (dataFile.FileName != entity.FileName)
+            //BSA Rule: Only change FileName, FileData, FileSize, ContentType, Width, and Height Properties if there is new IFormFile coming in through the request.
+            if (entity.FileData is not null)
             {
-                string oldFileName = dataFile.FileName;
-                dataFile.FileName = DataFileExtension.NewFileName(entity.FileName);
-                changes.Add(configuration.CreateActvityMessage(nameof(dataFile.FileName), oldFileName, entity.FileName));
+                if (dataFile.FileName != entity.FileName)
+                {
+                    string oldFileName = dataFile.FileName;
+                    dataFile.FileName = DataFileExtension.NewFileName(entity.FileName);
+                    changes.Add(configuration.CreateActvityMessage(nameof(dataFile.FileName), oldFileName, entity.FileName));
+                }
+
+                if (dataFile.FileData != entity.FileData)
+                {
+                    //BSA Rule: Don't log file data changes because the data is too large and not human readable
+                    dataFile.FileData = entity.FileData;
+                }
+
+                if (dataFile.FileSize != entity.FileSize)
+                {
+                    changes.Add(configuration.CreateActvityMessage(nameof(dataFile.FileSize), dataFile.FileSize, entity.FileSize));
+                    dataFile.FileSize = entity.FileSize;
+                }
+
+                if (dataFile.ContentType != entity.ContentType)
+                {
+                    changes.Add(configuration.CreateActvityMessage(nameof(dataFile.ContentType), dataFile.ContentType, entity.ContentType));
+                    dataFile.ContentType = entity.ContentType;
+                }
+
+                if (dataFile.Width != entity.Width)
+                {
+                    changes.Add(configuration.CreateActvityMessage(nameof(dataFile.Width), dataFile.Width, entity.Width));
+                    dataFile.Width = entity.Width;
+                }
+
+                if (dataFile.Height != entity.Height)
+                {
+                    changes.Add(configuration.CreateActvityMessage(nameof(dataFile.Height), dataFile.Height, entity.Height));
+                    dataFile.Height = entity.Height;
+                }
             }
 
             if (dataFile.Description != entity.Description)
@@ -82,19 +116,13 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 dataFile.Description = entity.Description;
             }
 
-            if (dataFile.FileData != entity.FileData)
-            {
-                //BSA Rule: Don't log file data changes because the data is too large and not human readable
-                dataFile.FileData = entity.FileData;
-            }
-
             if (dataFile.IsActive != entity.IsActive)
             {
                 changes.Add(configuration.CreateActvityMessage(nameof(dataFile.IsActive), dataFile.IsActive, entity.IsActive));
                 dataFile.IsActive = entity.IsActive;
             }
 
-            bool shoeCollectionChanged = dataFile.ShoeCollectionId != entity.ShoeCollection.ShoeCollectionId;
+            bool shoeCollectionChanged = dataFile.ShoeCollectionId != entity.ShoeCollection?.ShoeCollectionId;
 
             if (shoeCollectionChanged)
             {
@@ -158,7 +186,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 dataFile.ShoeCollectionId = entity.ShoeCollection.ShoeCollectionId;
             }
 
-            if (dataFile.PurchaseMessageId != entity.PurchaseMessage.PurchaseMessageId)
+            if (dataFile.PurchaseMessageId != entity.PurchaseMessage?.PurchaseMessageId)
             {
                 bool purchaseMessageExists;
                 if (isAdmin)
@@ -187,12 +215,13 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return f => new DataModels.File
             {
                 FileId = f.FileId,
-                FileData = f.FileData,
                 FileName = f.FileName,
                 DateCreated = f.DateCreated,
                 Description = f.Description,
+                ShoeCollectionId = f.ShoeCollectionId,
                 IsActive = f.IsActive,
                 IsPrimaryPhoto = f.IsPrimaryPhoto,
+                ImageURL = $"files/{f.FileId}/image"
             };
         }
 

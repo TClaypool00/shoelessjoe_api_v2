@@ -35,18 +35,14 @@ namespace ShoelessJoeAPI.App.App_Code
         #region Files
         public static async Task<CoreFile> MapFile(FileViewModel file)
         {
-            return new CoreFile
+            var coreFile = new CoreFile
             {
                 FileId = file.FileId,
                 DateCreated = file.DateCreated,
                 Description = file.Description,
-                FileName = file.File.FileName,
-                FileData = await file.File.GetByteArray(),
                 IsActive = file.IsActive,
                 IsPrimaryPhoto = file.IsPrimaryPhoto,
                 ImageURL = file.ImageURL,
-                ContentType = file.File.ContentType,
-                FileSize = file.File.Length,
                 Width = file.Width,
                 Height = file.Height,
             };
@@ -65,6 +61,24 @@ namespace ShoelessJoeAPI.App.App_Code
                 {
                     PurchaseMessageId = file.PurchaseMessageId.Value,
                 };
+            }
+
+            if (file.File is not null)
+            {
+                coreFile.ContentType = file.File.ContentType;
+                coreFile.FileName = file.File.FileName;
+                coreFile.FileData = await file.File.GetByteArray();
+                coreFile.FileSize = file.File.Length;
+            }
+            else
+            {
+                coreFile.ContentType = string.Empty;
+                coreFile.FileName = string.Empty;
+                coreFile.FileData = null;
+                coreFile.FileSize = 0;
+            }
+
+            return coreFile;
         }
 
         public static FileViewModel MapFile(CoreFile file)
@@ -81,6 +95,8 @@ namespace ShoelessJoeAPI.App.App_Code
                 FileSize = file.FileSize,
                 Height = file.Height,
                 Width = file.Width,
+                ShoeCollectionId = file.ShoeCollection?.ShoeCollectionId,
+                PurchaseMessageId = file.PurchaseMessage?.PurchaseMessageId,
                 //TODO: Figure out logic for file
             };
         }
@@ -396,7 +412,6 @@ namespace ShoelessJoeAPI.App.App_Code
                 FootOptionId = shoe.FootOption.FootOptionId,
                 FootOptionName = shoe.FootOption.Name,
                 ShoeCollectionId = shoe.ShoeCollection.ShoeCollectionId,
-                ShoeCollectionNickName = shoe.ShoeCollection.NickName,
                 ShoeCollectionDropDown = shoe.ShoeCollectionDropDown,
                 FootOptionDropDown = shoe.ShoeCollectionDropDown,
             };
@@ -423,6 +438,14 @@ namespace ShoelessJoeAPI.App.App_Code
                     UserId = shoeCollection.UserId,
                 }
             };
+
+            if (shoeCollection.ManufacturerId > 0)
+            {
+                coreShoeCollection.Model.Manufacturer = new CoreManufacturer
+                {
+                    ManufacturerId = shoeCollection.ManufacturerId,
+                };
+            }
 
             if (shoeCollection.Shoes is not null)
             {
@@ -457,6 +480,7 @@ namespace ShoelessJoeAPI.App.App_Code
                 NickName = shoeCollection.NickName,
                 ModelId = shoeCollection.Model.ModelId,
                 ModelName = shoeCollection.Model.Name,
+                ManufacturerId = shoeCollection.Model.Manufacturer is not null ? shoeCollection.Model.Manufacturer.ManufacturerId : 0,
                 Message = shoeCollection.Message,
                 UserId = shoeCollection.User.UserId,
                 UserDisplayName = shoeCollection.User.FirstName,
