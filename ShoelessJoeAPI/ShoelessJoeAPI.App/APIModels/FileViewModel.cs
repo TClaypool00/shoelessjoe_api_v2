@@ -13,7 +13,7 @@ namespace ShoelessJoeAPI.App.APIModels
         [NumberMustBeZero]
         public int FileId { get; set; }
 
-        [ShoelessJoeRequired]
+        [ShoelessJoeRequired(true)]
         public IFormFile File { get; set; }
 
         [ShoelessJoeMaxLength]
