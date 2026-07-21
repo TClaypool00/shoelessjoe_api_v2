@@ -182,7 +182,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             shoeCollection.Shoes = await _context.Shoes
                 .Select(DataShoeExtension.GetMultiExpression())
-                .Where(s => s.ShoeCollectionId == shoeCollection.ShoeCollectionId).ToListAsync();
+                .Where(s => s.ShoeCollection.ShoeCollectionId == shoeCollection.ShoeCollectionId).ToListAsync();
 
             shoeCollection.Files = await _context.Files
                 .Select(DataFileExtension.GetMultiExpression())
@@ -292,8 +292,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
             }
 
-            var shoesToAdded = dataShoes.Except(formDataShoes).ToList();
-            var shoesToRemoved = formDataShoes.Except(dataShoes).ToList();
+            var shoesToAdded = dataShoes.ExceptBy(formDataShoes.Select(a => a.ShoeId), shoe => shoe.ShoeId).ToList();
+            var shoesToRemoved = formDataShoes.ExceptBy(dataShoes.Select(a => a.ShoeId), shoe => shoe.ShoeId).ToList();
 
             if (shoesToAdded.Count > 0)
             {
@@ -304,7 +304,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 for (int i = 0; i < shoesToAdded.Count; i++)
                 {
                     var shoe = shoesToAdded[i];
-                    int shoeCount = await _context.Shoes.GetShoeCountByUserAsync(shoeCollection.User.UserId);
+                    int shoeCount = await _context.Shoes.GetShoeCountByUserAsync(shoeCollection.UserId);
 
                     if (string.IsNullOrEmpty(shoe.NickName))
                     {
@@ -345,21 +345,24 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
             }
 
-            var shoesToUpdated = dataShoes.Intersect(formDataShoes).ToList();
+            var shoesToUpdated = dataShoes.IntersectBy(formDataShoes.Select(a => a.ShoeId), shoe => shoe.ShoeId).ToList();
 
-            for (int i = 0; i < shoesToUpdated.Count; i++)
+            if (shoesToUpdated.Count > 0)
             {
-                var shoe = shoesToUpdated[i];
-                var formShoe = formDataShoes.FirstOrDefault(s => s.ShoeId == shoe.ShoeId);
-
-                var shoeUpdates = await DataShoeExtension.UpdateShoe(shoe, Mapper.MapShoe(formShoe), _configuration, _context, changes);
-                totalChanges.AddRange(shoeUpdates);
-
-                if (shoeUpdates.Count > 0)
+                for (int i = 0; i < shoesToUpdated.Count; i++)
                 {
-                    var shoeActivity = Mapper.MapActivity(shoeUpdates, null, null, null, null, null, shoe.ShoeId);
+                    var shoe = shoesToUpdated[i];
+                    var formShoe = formDataShoes.FirstOrDefault(s => s.ShoeId == shoe.ShoeId);
 
-                    await _context.Activities.AddAsync(shoeActivity);
+                    var shoeUpdates = await DataShoeExtension.UpdateShoe(shoe, Mapper.MapShoe(formShoe), _configuration, _context, changes);
+                    totalChanges.AddRange(shoeUpdates);
+
+                    if (shoeUpdates.Count > 0)
+                    {
+                        var shoeActivity = Mapper.MapActivity(shoeUpdates, null, null, null, null, null, shoe.ShoeId);
+
+                        await _context.Activities.AddAsync(shoeActivity);
+                    }
                 }
             }
 
@@ -376,8 +379,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
             }
 
-            var filesToAdded = dataFiles.Except(formDataFiles).ToList();
-            var filesToRemoved = formDataFiles.Except(dataFiles).ToList();
+            var filesToAdded = dataFiles.ExceptBy(formDataFiles.Select(a => a.FileId), file => file.FileId).ToList();
+            var filesToRemoved = formDataFiles.ExceptBy(dataFiles.Select(a => a.FileId), file => file.FileId).ToList();
 
             if (filesToAdded.Count > 0)
             {
@@ -416,7 +419,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
             }
 
-            var filesToUpdated = dataFiles.Intersect(formDataFiles).ToList();
+            var filesToUpdated = dataFiles.IntersectBy(formDataFiles.Select(a => a.FileId), file => file.FileId).ToList();
 
             for (int i = 0; i < filesToUpdated.Count; i++)
             {
