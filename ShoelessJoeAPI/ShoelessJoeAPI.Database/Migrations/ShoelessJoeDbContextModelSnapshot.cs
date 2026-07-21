@@ -517,7 +517,8 @@ namespace ShoelessJoeAPI.DataAccess.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("Size")
-                        .HasColumnType("decimal(65,30)");
+                        .HasPrecision(2, 1)
+                        .HasColumnType("decimal(2,1)");
 
                     b.HasKey("ShoeId");
 

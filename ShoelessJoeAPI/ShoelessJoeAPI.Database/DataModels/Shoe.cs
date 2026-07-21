@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -18,6 +19,7 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public string NickName { get; set; }
 
         [Required]
+        [Precision(2, 1)]
         public decimal Size { get; set; }
 
         [Required]
