@@ -42,7 +42,6 @@ namespace ShoelessJoeAPI.App.Controllers
         }
 
         [HttpGet("{id}")]
-        [AdminAtrribute]
         [ProducesResponseType(typeof(ShoeCollectionViewModel), 200)]
         public async Task<ActionResult> GetByIdAsync(int id, [FromQuery] bool? includeDropDowns = null)
         {
