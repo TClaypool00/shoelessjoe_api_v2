@@ -21,6 +21,7 @@ namespace ShoelessJoeAPI.App.APIModels
         [ShoelessJoeRequired]
         public int ModelId { get; set; }
         public string ModelName { get; set; }
+        public int ManufacturerId { get; set; }
         public int UserId { get; set; }
         public string UserDisplayName { get; set; }
         public string Message { get; set; }
