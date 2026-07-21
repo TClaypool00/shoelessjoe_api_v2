@@ -50,6 +50,21 @@ namespace ShoelessJoeAPI.App.App_Code
                 Width = file.Width,
                 Height = file.Height,
             };
+
+            if (file.ShoeCollectionId.HasValue)
+            {
+                coreFile.ShoeCollection = new CoreShoeCollection
+                {
+                    ShoeCollectionId = file.ShoeCollectionId.Value,
+                };
+            }
+
+            if (file.PurchaseMessageId.HasValue)
+            {
+                coreFile.PurchaseMessage = new CorePurchaseMessage
+                {
+                    PurchaseMessageId = file.PurchaseMessageId.Value,
+                };
         }
 
         public static FileViewModel MapFile(CoreFile file)

@@ -30,6 +30,8 @@ namespace ShoelessJoeAPI.App.APIModels
         [Display(Name = "Date Created")]
         public DateTime DateCreated { get; set; }
         public string Message {  get; set; }
+        public int? ShoeCollectionId { get; set; }
+        public int? PurchaseMessageId { get; set; }
         #endregion
     }
 }

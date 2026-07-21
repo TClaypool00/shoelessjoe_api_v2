@@ -164,6 +164,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return s => new Shoe
             {
                 ShoeId = s.ShoeId,
+                NickName = s.NickName,
                 Size = s.Size,
                 IsActive = s.IsActive,
                 DateCreated = s.DateCreated,
@@ -171,6 +172,10 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 {
                     FootOptionId = s.FootOption.FootOptionId,
                     Name = s.FootOption.Name,
+                },
+                ShoeCollection = new ShoeCollection
+                {
+                    ShoeCollectionId = s.ShoeCollection.ShoeCollectionId
                 }
             };
         }

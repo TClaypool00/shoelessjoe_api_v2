@@ -198,16 +198,36 @@ namespace ShoelessJoeAPI.DataAccess
                 Description = file.Description,
                 FileData = file.FileData,
                 IsPrimaryPhoto = file.IsPrimaryPhoto,
-                PurchaseMessageId = file.PurchaseMessageId,
                 ImageURL = file.ImageURL,
                 ContentType = file.ContentType,
                 FileSize = file.FileSize,
                 Height = file.Height,
                 Width = file.Width,
-                PurchaseMessage = MapPurchaseMessage(file.PurchaseMessage),
-                ShoeCollectionId = file.ShoeCollectionId,
-                ShoeCollection = MapShoeCollection(file.ShoeCollection)
             };
+
+            if (file.ShoeCollection is not null)
+            {
+                coreFile.ShoeCollection = MapShoeCollection(file.ShoeCollection);
+            }
+            else if (file.ShoeCollectionId.HasValue)
+            {
+                coreFile.ShoeCollection = new CoreShoeCollection
+                {
+                    ShoeCollectionId = file.ShoeCollectionId.Value,
+                };
+            }
+
+            if (file.PurchaseMessage is not null)
+            {
+                coreFile.PurchaseMessage = MapPurchaseMessage(file.PurchaseMessage);
+            }
+            else if (file.PurchaseMessageId.HasValue)
+            {
+                coreFile.PurchaseMessage = new CorePurchaseMessage
+                {
+                    PurchaseMessageId = file.PurchaseMessageId.Value,
+                };
+            }
 
 
             if (file.Activities is not null)
@@ -795,13 +815,35 @@ namespace ShoelessJoeAPI.DataAccess
                 DateCreated = shoe.DateCreated,
                 NickName = shoe.NickName,
                 IsActive = shoe.IsActive,
-                FootOptionId = shoe.FootOptionId,
                 FootOption = MapFootOption(shoe.FootOption),
-                ShoeCollectionId = shoe.ShoeCollectionId,
                 ShoeCollection = MapShoeCollection(shoe.ShoeCollection),
                 ShoeCollectionDropDown = shoe.ShoeCollectionDropDown,
                 FootOptionDropDown = shoe.ShoeCollectionDropDown,
             };
+
+            if (shoe.FootOption is not null)
+            {
+                coreShoe.FootOption = MapFootOption(shoe.FootOption);
+            }
+            else
+            {
+                coreShoe.FootOption = new CoreFootOption
+                {
+                    FootOptionId = shoe.FootOptionId,
+                };
+            }
+
+            if (shoe.ShoeCollection is not null)
+            {
+                coreShoe.ShoeCollection = MapShoeCollection(shoe.ShoeCollection);
+            }
+            else
+            {
+                coreShoe.ShoeCollection = new CoreShoeCollection
+                {
+                    ShoeCollectionId = shoe.ShoeCollectionId
+                };
+            }
 
             if (shoe.Activities is not null)
             {
