@@ -33,6 +33,9 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
 
         #region Not Mapped
         [NotMapped]
+        public bool IsEditable { get; set; }
+
+        [NotMapped]
         public int ShoeCount { get; set; }
         [NotMapped]
         public File PrimaryPicture { get; set; }

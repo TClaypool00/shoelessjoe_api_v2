@@ -38,6 +38,7 @@ namespace ShoelessJoeAPI.Core.CoreModels
         public CoreUser User { get; set; }
         public string Message { get; set; }
         public CoreFile PrimaryPicture { get; set; }
+        public bool IsEditable { get; set; }
         #region Lists
         public List<CoreActivity> Activities { get; set; }
         public List<CoreFile> Files { get; set; }

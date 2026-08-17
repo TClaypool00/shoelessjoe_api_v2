@@ -22,9 +22,11 @@ namespace ShoelessJoeAPI.App.APIModels
         public int ModelId { get; set; }
         public string ModelName { get; set; }
         public int ManufacturerId { get; set; }
+        public string ManufacturerName { get; set; }
         public int UserId { get; set; }
         public string UserDisplayName { get; set; }
         public string Message { get; set; }
+        public bool IsEditable { get; set; }
 
         public FileViewModel PrimaryPhoto { get; set; }
 

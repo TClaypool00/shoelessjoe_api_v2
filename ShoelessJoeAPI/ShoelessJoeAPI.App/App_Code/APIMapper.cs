@@ -428,6 +428,7 @@ namespace ShoelessJoeAPI.App.App_Code
                 IsActive = shoeCollection.IsActive,
                 NickName = shoeCollection.NickName,
                 Message = shoeCollection.Message,
+                IsEditable = shoeCollection.IsEditable,
                 Model = new CoreModel
                 {
                     ModelId = shoeCollection.ModelId,
@@ -481,10 +482,12 @@ namespace ShoelessJoeAPI.App.App_Code
                 ModelId = shoeCollection.Model.ModelId,
                 ModelName = shoeCollection.Model.Name,
                 ManufacturerId = shoeCollection.Model.Manufacturer is not null ? shoeCollection.Model.Manufacturer.ManufacturerId : 0,
+                ManufacturerName = shoeCollection.Model.Manufacturer is not null ? shoeCollection.Model.Manufacturer.ManufacturerName : null,
                 Message = shoeCollection.Message,
                 UserId = shoeCollection.User.UserId,
                 UserDisplayName = shoeCollection.User.FirstName,
                 ModelDropDownList = shoeCollection.ModelDropDownList,
+                IsEditable = shoeCollection.IsEditable,
             };
 
             if (shoeCollection.Files is not null)

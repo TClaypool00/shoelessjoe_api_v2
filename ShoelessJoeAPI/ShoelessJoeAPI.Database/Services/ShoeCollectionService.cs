@@ -177,7 +177,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             var shoeCollection = await _context.ShoeCollections
                 .Where(a => a.ShoeCollectionId == id)
-                .Select(DataShoeCollectionExtension.GetFullShoeCollectionExpression())
+                .Select(DataShoeCollectionExtension.GetFullShoeCollectionExpression(userId))
                 .FirstOrDefaultAsync();
 
             shoeCollection.Shoes = await _context.Shoes

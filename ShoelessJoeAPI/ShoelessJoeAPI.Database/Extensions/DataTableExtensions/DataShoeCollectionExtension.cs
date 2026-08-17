@@ -61,7 +61,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         }
 
         #region Expression Methods
-        public static Expression<Func<ShoeCollection, ShoeCollection>> GetFullShoeCollectionExpression()
+        public static Expression<Func<ShoeCollection, ShoeCollection>> GetFullShoeCollectionExpression(int userId)
         {
             return s => new ShoeCollection
             {
@@ -69,6 +69,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 DateCreated = s.DateCreated,
                 NickName = s.NickName,
                 IsActive = s.IsActive,
+                IsEditable = s.User.UserId == userId,
                 User = new User
                 {
                     UserId = s.User.UserId,

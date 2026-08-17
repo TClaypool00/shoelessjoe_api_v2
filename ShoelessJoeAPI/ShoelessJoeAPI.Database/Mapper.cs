@@ -884,6 +884,7 @@ namespace ShoelessJoeAPI.DataAccess
                 ModelId = shoeCollection.Model.ModelId,
                 UserId = shoeCollection.User.UserId,
                 NickName = shoeCollection.NickName,
+                IsEditable = shoeCollection.IsEditable,
             };
 
             if (shoeCollection.Activities is not null)
@@ -934,6 +935,7 @@ namespace ShoelessJoeAPI.DataAccess
                 Model = MapModel(shoeCollection.Model),
                 User = MapUser(shoeCollection.User),
                 ModelDropDownList = shoeCollection.ModelDropDownList,
+                IsEditable = shoeCollection.IsEditable,
             };
 
             if (shoeCollection.Activities is not null)
