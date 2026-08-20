@@ -210,20 +210,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
         public async Task<CoreFile> GetImageAsync(int id)
         {
-            int userId = _httpContextAccessor.GetUserId();
-
-            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
-
-            bool fileExists;
-
-            if (isAdmin)
-            {
-                fileExists = await _context.Files.FileExistsAsync(id);
-            }
-            else
-            {
-                fileExists = await _context.Files.FileExistsAsync(id, userId);
-            }
+            bool fileExists = await _context.Files.FileExistsAsync(id);
 
             if (!fileExists)
             {
