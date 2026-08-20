@@ -10,6 +10,7 @@ namespace ShoelessJoeAPI.Core.IServices
     {
         #region Public Methods
         public Task<Tuple<List<CoreShoeCollection>, List<int>>> GetAllAsync(ShoeCollectionParameters parameters);
+        public Task<Tuple<List<CoreShoeCollection>, List<int>>> GetForSaleShoeCollectionsAsync(ForSellShoeParameters parameters);
         #endregion
     }
 }

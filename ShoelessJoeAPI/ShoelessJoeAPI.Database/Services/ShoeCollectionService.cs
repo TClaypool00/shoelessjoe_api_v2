@@ -66,16 +66,36 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
-        public async Task<Tuple<List<CoreShoeCollection>, List<int>>> GetAllAsync(ShoeCollectionParameters parameters)
+        public Task<Tuple<List<CoreShoeCollection>, List<int>>> GetForSaleShoeCollectionsAsync(ForSellShoeParameters parameters)
         {
-            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
-
-            if (!isAdmin && !parameters.UserId.HasValue)
+            if (!parameters.UserId.HasValue)
             {
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
             }
 
-             ConfigureIndex(parameters.Index);
+            var shoeCollectionParameters = new ShoeCollectionParameters
+            {
+                Index = parameters.Index,
+                Search = parameters.Search,
+                IsActive = true,
+                IncludeIndexes = parameters.IncludeIndexes,
+                MatchOrNotMatchUserId = false,
+                UserId = parameters.UserId
+            };
+
+            return GetAllAsync(shoeCollectionParameters);
+        }
+
+        public async Task<Tuple<List<CoreShoeCollection>, List<int>>> GetAllAsync(ShoeCollectionParameters parameters)
+        {
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
+
+            if (!isAdmin && (!parameters.UserId.HasValue || !parameters.MatchOrNotMatchUserId.HasValue))
+            {
+                throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+            }
+
+            ConfigureIndex(parameters.Index);
 
             IQueryable<ShoeCollection> query = _context.ShoeCollections;
 
@@ -103,14 +123,26 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 query = query.Where(a => a.ModelId == parameters.ModelId);
             }
 
-            if (parameters.UserId.HasValue)
+            if (parameters.MatchOrNotMatchUserId.HasValue && parameters.UserId.HasValue)
             {
-                if (!_httpContextAccessor.IdMatchesUserId(parameters.UserId.Value, isAdmin))
+                if (parameters.MatchOrNotMatchUserId.Value)
                 {
-                    throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
-                }
+                    if (!_httpContextAccessor.IdMatchesUserId(parameters.UserId.Value, isAdmin))
+                    {
+                        throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                    }
 
-                query = query.Where(a => a.UserId == parameters.UserId.Value);
+                    query = query.Where(a => a.UserId == parameters.UserId.Value);
+                }
+                else
+                {
+                    query = query.Where(a => a.UserId != parameters.UserId.Value);
+                }
+            }
+
+            if (parameters.IsActive.HasValue && parameters.MatchOrNotMatchUserId.HasValue && parameters.UserId.HasValue && parameters.IsActive.Value && !parameters.MatchOrNotMatchUserId.HasValue && parameters.UserId.Value == _httpContextAccessor.GetUserId())
+            {
+                query = query.Where(a => a.Shoes.Any(b => b.PurchaseShoes.Any(c => !c.Purchase.DatePurchased.HasValue)));
             }
 
             var shoeCollections = await query
@@ -157,18 +189,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             int userId = _httpContextAccessor.GetUserId();
 
-            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
-
-            bool shoeCollectionExists;
-
-            if (isAdmin)
-            {
-                shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(id);
-            }
-            else
-            {
-                shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(id, userId);
-            }
+            bool shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(id);
 
             if (!shoeCollectionExists)
             {

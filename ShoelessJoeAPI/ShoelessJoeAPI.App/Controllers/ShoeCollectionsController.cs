@@ -41,6 +41,19 @@ namespace ShoelessJoeAPI.App.Controllers
             return Ok(new ShoeCollectionViewModelsAndPages(shoeCollectionViewModels, coreShoeCollectionsAndPages.Item2));
         }
 
+        [HttpGet("ForSale")]
+        [ProducesResponseType(typeof(ShoeCollectionViewModelsAndPages), 200)]
+        public async Task<ActionResult> GetForSaleShoeCollectionsAsync([FromQuery] ForSellShoeParameters parameters)
+        {
+            var coreShoeCollectionsAndPages = await _shoeCollectionService.GetForSaleShoeCollectionsAsync(parameters);
+            var shoeCollectionViewModels = new List<ShoeCollectionViewModel>();
+            for (int i = 0; i < coreShoeCollectionsAndPages.Item1.Count; i++)
+            {
+                shoeCollectionViewModels.Add(APIMapper.MapShoeCollection(coreShoeCollectionsAndPages.Item1[i]));
+            }
+            return Ok(new ShoeCollectionViewModelsAndPages(shoeCollectionViewModels, coreShoeCollectionsAndPages.Item2));
+        }
+
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(ShoeCollectionViewModel), 200)]
         public async Task<ActionResult> GetByIdAsync(int id, [FromQuery] bool? includeDropDowns = null)
