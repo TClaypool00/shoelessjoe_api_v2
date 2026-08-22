@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using System.Linq.Expressions;
+using static ShoelessJoeAPI.DataAccess.Extensions.IConfigurationExtension;
 
 namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 {
@@ -47,6 +48,13 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         public static Task<DateTime> GetDateCreatedAsync(this DbSet<PurchaseShoe> purchaseShoes, int id)
         {
             return purchaseShoes.Where(a => a.PurchaseShoeId == id).Select(a => a.DateCreated).FirstOrDefaultAsync();
+        }
+
+        public static async Task<string> CreateNewNickName(this DbSet<PurchaseShoe> purchaseShoes, int purchaseId)
+        {
+            int purchaseShoeCount = await purchaseShoes.CountAsync(a => a.PurchaseId == purchaseId) + 1;
+
+            return $"{Tables.PurchaseShoe} {purchaseShoeCount}";
         }
         #region Expressions
         public static Expression<Func<PurchaseShoe, PurchaseShoe>> GetMultiExpressions()
