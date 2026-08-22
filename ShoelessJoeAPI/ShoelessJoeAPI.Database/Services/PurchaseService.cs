@@ -269,10 +269,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 .Select(DataPurchaseExtension.GetSingleExpression())
                 .FirstOrDefaultAsync(a => a.PurchaseId == id);
 
-            dataPurchase.Seller = await _context.Users
-                .Select(DataUserExtension.GetMultiExpression())
-                .FirstOrDefaultAsync(a => a.UserId == dataPurchase.SellerId);
-
             dataPurchase.PurchaseShoes = await _context.PurchaseShoes
                 .Select(DataPurchaseShoeExtension.GetMultiExpressions())
                 .Where(a => a.PurchaseId == dataPurchase.PurchaseId)

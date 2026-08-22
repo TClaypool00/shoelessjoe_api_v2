@@ -73,7 +73,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                     UserId = p.Buyer.UserId,
                     FirstName = p.Buyer.FirstName,
                     LastName = p.Buyer.LastName
-                }
+                },
+                Seller = p.PurchaseShoes.Select(ps => new User
+                {
+                    UserId = ps.Shoe.ShoeCollection.User.UserId,
+                    FirstName = ps.Shoe.ShoeCollection.User.FirstName,
+                    LastName = ps.Shoe.ShoeCollection.User.LastName
+                })
+                .FirstOrDefault()
             };
         }
         #endregion
