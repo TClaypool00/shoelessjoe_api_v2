@@ -64,7 +64,7 @@ namespace ShoelessJoeAPI.App.Controllers
                 return BadRequest(GetErrors());
             }
 
-            var corePurchase = APIMapper.MapPurchase(model);
+            var corePurchase = await APIMapper.MapPurchase(model);
 
             corePurchase = await _purchaseService.CreateAsync(corePurchase);
 
@@ -85,7 +85,7 @@ namespace ShoelessJoeAPI.App.Controllers
             }
             model.PurchaseId = id;
 
-            var corePurchase = APIMapper.MapPurchase(model);
+            var corePurchase = await APIMapper.MapPurchase(model);
 
             corePurchase = await _purchaseService.UpdateAsync(corePurchase);
 

@@ -638,7 +638,7 @@ namespace ShoelessJoeAPI.DataAccess
             {
                 PurchaseShoeId = purchaseShoe.PurchaseShoeId,
                 PurchaseId = purchaseShoe.PurchaseId,
-                ShoeId = purchaseShoe.ShoeId,
+                ShoeId = purchaseShoe.Shoe.ShoeId,
                 DateCreated = purchaseShoe.DateCreated,
                 IsActive = purchaseShoe.IsActive
             };

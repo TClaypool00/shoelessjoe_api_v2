@@ -60,6 +60,17 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ApplicationException(_configuration.GetNickNameExistsMessage());
             }
 
+            if (purchase.PurchaseShoes != null)
+            {
+                for (int i = 0; i < purchase.PurchaseShoes.Count; i++)
+                {
+                    if (string.IsNullOrEmpty(purchase.PurchaseShoes[i].NicName))
+                    {
+                        purchase.PurchaseShoes[i].NicName = $"{Tables.PurchaseShoe} {i + 1}";
+                    }
+                }
+            }
+
             var formShoeIds = purchase.PurchaseShoes.Select(a => a.ShoeId).ToList();
 
             var dataShoes = await _context.Shoes

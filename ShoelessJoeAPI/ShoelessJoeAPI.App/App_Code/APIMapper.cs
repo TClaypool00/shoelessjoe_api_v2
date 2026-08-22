@@ -211,9 +211,9 @@ namespace ShoelessJoeAPI.App.App_Code
         #endregion
 
         #region Purchases
-        public static CorePurchase MapPurchase(PurchaseViewModel purchase)
+        public static async Task<CorePurchase> MapPurchase(PurchaseViewModel purchase)
         {
-            return new CorePurchase
+            var corePurchase = new CorePurchase
             {
                 PurchaseId = purchase.PurchaseId,
                 NickName = purchase.NickName,
@@ -229,8 +229,29 @@ namespace ShoelessJoeAPI.App.App_Code
                 {
                     UserId = purchase.SellerId,
                 }
-                //TODO: Add purchase shoes and messages lists
             };
+
+            if (purchase.PurchaseShoes != null)
+            {
+                corePurchase.PurchaseShoes = [];
+
+                for (int i = 0; i < purchase.PurchaseShoes.Count; i++)
+                {
+                    corePurchase.PurchaseShoes.Add(MapPurchaseShoe(purchase.PurchaseShoes[i]));
+                }
+            }
+
+            if (purchase.PurchaseMessages != null)
+            {
+                corePurchase.PurchaseMessages = [];
+
+                for (int i = 0; i < purchase.PurchaseMessages.Count; i++)
+                {
+                    corePurchase.PurchaseMessages.Add(await MapPurchaseMessage(purchase.PurchaseMessages[i]));
+                }
+            }
+
+            return corePurchase;
         }
 
         public static PurchaseViewModel MapPurchase(CorePurchase purchase)
