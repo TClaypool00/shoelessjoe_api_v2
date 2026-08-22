@@ -509,6 +509,7 @@ namespace ShoelessJoeAPI.App.App_Code
                 UserDisplayName = shoeCollection.User.FirstName,
                 ModelDropDownList = shoeCollection.ModelDropDownList,
                 IsEditable = shoeCollection.IsEditable,
+                PurchaseId = shoeCollection.PurchaseId,
             };
 
             if (shoeCollection.Files is not null)

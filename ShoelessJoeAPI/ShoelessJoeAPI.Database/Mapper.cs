@@ -936,6 +936,7 @@ namespace ShoelessJoeAPI.DataAccess
                 User = MapUser(shoeCollection.User),
                 ModelDropDownList = shoeCollection.ModelDropDownList,
                 IsEditable = shoeCollection.IsEditable,
+                PurchaseId = shoeCollection.PurchaseId
             };
 
             if (shoeCollection.Activities is not null)

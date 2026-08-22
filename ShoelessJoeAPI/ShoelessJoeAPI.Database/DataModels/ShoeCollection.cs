@@ -39,6 +39,9 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public int ShoeCount { get; set; }
         [NotMapped]
         public File PrimaryPicture { get; set; }
+
+        [NotMapped]
+        public int? PurchaseId { get; set; }
         #endregion
 
         #region Lists

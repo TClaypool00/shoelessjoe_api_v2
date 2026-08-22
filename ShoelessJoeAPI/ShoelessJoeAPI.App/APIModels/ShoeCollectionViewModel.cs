@@ -27,6 +27,7 @@ namespace ShoelessJoeAPI.App.APIModels
         public string UserDisplayName { get; set; }
         public string Message { get; set; }
         public bool IsEditable { get; set; }
+        public int? PurchaseId { get; set; }
 
         public FileViewModel PrimaryPhoto { get; set; }
 

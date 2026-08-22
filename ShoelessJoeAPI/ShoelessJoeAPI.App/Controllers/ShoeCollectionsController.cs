@@ -88,7 +88,7 @@ namespace ShoelessJoeAPI.App.Controllers
 
         #region PUT Methods
         [HttpPut("{id}")]
-        [ProducesResponseType(typeof(ShoeViewModel), 200)]
+        [ProducesResponseType(typeof(ShoeCollectionViewModel), 200)]
         public async Task<ActionResult> UpdateAsync(int id, [FromForm] ShoeCollectionViewModel model)
         {
             if (!ModelState.IsValid)

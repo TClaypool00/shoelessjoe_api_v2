@@ -90,6 +90,8 @@ namespace ShoelessJoeAPI.DataAccess.Services
         {
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
+            int userId = _httpContextAccessor.GetUserId();
+
             if (!isAdmin && (!parameters.UserId.HasValue || !parameters.MatchOrNotMatchUserId.HasValue))
             {
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
@@ -146,7 +148,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             var shoeCollections = await query
-                .Select(DataShoeCollectionExtension.GetMultiExpression())
+                .Select(DataShoeCollectionExtension.GetMultiExpression(userId))
                 .Take(_configuration.GetStandardTakeValue())
                 .Skip(_index)
                 .ToListAsync();
@@ -208,6 +210,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
             shoeCollection.Files = await _context.Files
                 .Select(DataFileExtension.GetMultiExpression())
                 .Where(f => f.ShoeCollectionId == shoeCollection.ShoeCollectionId).ToListAsync();
+
+            if (userId != shoeCollection.User.UserId)
+            {
+                shoeCollection.PurchaseId = await _context.Purchases.Where(a => a.PurchaseShoes.Any(b => b.Shoe.ShoeCollectionId == id) && a.BuyerId == userId).Select(a => a.PurchaseId).FirstAsync();
+            }
 
             if (includeDropDowns.Value)
             {

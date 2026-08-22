@@ -89,7 +89,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             };
         }
 
-        public static Expression<Func<ShoeCollection, ShoeCollection>> GetMultiExpression()
+        public static Expression<Func<ShoeCollection, ShoeCollection>> GetMultiExpression(int userId)
         {
             return s => new ShoeCollection
             {
@@ -98,6 +98,11 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 IsActive = s.IsActive,
                 NickName = s.NickName,
                 ShoeCount = s.Shoes.Count,
+                PurchaseId = userId == s.User.UserId ? null : s.Shoes
+                    .SelectMany(shoe => shoe.PurchaseShoes)
+                    .Where(purchaseShoe => purchaseShoe.Purchase.BuyerId == userId)
+                    .Select(purchaseShoe => (int?)purchaseShoe.PurchaseId)
+                    .FirstOrDefault(),
                 User = new User
                 {
                     UserId = s.User.UserId,
