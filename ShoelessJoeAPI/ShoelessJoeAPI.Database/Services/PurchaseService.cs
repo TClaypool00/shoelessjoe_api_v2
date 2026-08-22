@@ -37,7 +37,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
 
 
-            if (await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId))
+            if (!string.IsNullOrEmpty(entity.NickName) && await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId))
             {
                 throw new ApplicationException(_configuration.GetPurchaseAlreadyExistsMessage());
             }
@@ -303,7 +303,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ShoelessJoeNotFound(_entityNotFoundMessage);
             }
 
-            if (await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId, entity.PurchaseId))
+            if (!string.IsNullOrEmpty(entity.NickName) && await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId, entity.PurchaseId))
             {
                 throw new ApplicationException(_configuration.GetPurchaseAlreadyExistsMessage());
             }

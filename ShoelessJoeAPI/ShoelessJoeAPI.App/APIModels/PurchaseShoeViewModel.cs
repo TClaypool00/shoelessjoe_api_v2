@@ -13,7 +13,6 @@ namespace ShoelessJoeAPI.App.APIModels
         [NumberMustBeZero]
         public int PurchaseShoeId { get; set; }
 
-        [ShoelessJoeRequired]
         [ShoelessJoeMaxLength]
         public string NickName { get; set; }
 
