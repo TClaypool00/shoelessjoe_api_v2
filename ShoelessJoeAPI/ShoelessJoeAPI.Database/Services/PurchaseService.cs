@@ -64,9 +64,16 @@ namespace ShoelessJoeAPI.DataAccess.Services
             {
                 for (int i = 0; i < purchase.PurchaseShoes.Count; i++)
                 {
-                    if (string.IsNullOrEmpty(purchase.PurchaseShoes[i].NicName))
+                    var purchaseShoe = purchase.PurchaseShoes[i];
+
+                    if (string.IsNullOrEmpty(purchaseShoe.NicName))
                     {
-                        purchase.PurchaseShoes[i].NicName = $"{Tables.PurchaseShoe} {i + 1}";
+                        purchaseShoe.NicName = $"{Tables.PurchaseShoe} {i + 1}";
+                    }
+
+                    if (!purchaseShoe.IsActive)
+                    {
+                        purchaseShoe.IsActive = true;
                     }
                 }
             }
@@ -224,7 +231,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 else
                 {
                     shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(parameters.ShoeCollectionId.Value, userId);
-            }
+                }
 
                 if (!shoeCollectionExists)
                 {
@@ -290,9 +297,38 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 .Select(DataPurchaseExtension.GetSingleExpression())
                 .FirstOrDefaultAsync(a => a.PurchaseId == id);
 
-            dataPurchase.PurchaseShoes = await _context.PurchaseShoes
-                .Select(DataPurchaseShoeExtension.GetMultiExpressions())
-                .Where(a => a.PurchaseId == dataPurchase.PurchaseId)
+            dataPurchase.IsSeller = userId == dataPurchase.Seller.UserId;
+
+            if (dataPurchase.Buyer.UserId == userId)
+            {
+                dataPurchase.PurchaseShoes = await _context.PurchaseShoes
+                    .Where(a => a.PurchaseId == dataPurchase.PurchaseId)
+                    .Select(DataPurchaseShoeExtension.GetMultiExpressions())
+                    .ToListAsync();
+            }
+            else
+            {
+                dataPurchase.PurchaseShoes = await _context.PurchaseShoes
+                    .Where(a => a.Shoe.ShoeCollection.User.UserId == userId)
+                    .Select(DataPurchaseShoeExtension.GetSellerMultiExpressions(dataPurchase.PurchaseId))
+                    .ToListAsync();
+            }
+
+            int shoeCollectionId = 0;
+
+            if (dataPurchase.PurchaseShoes.Count > 0)
+            {
+                shoeCollectionId = dataPurchase.PurchaseShoes[0].Shoe.ShoeCollection.ShoeCollectionId;
+            }
+
+            dataPurchase.Files = await _context.Files
+                .Where(a => a.ShoeCollectionId == shoeCollectionId)
+                .Select(a => new DataModels.File
+                {
+                    FileId = a.FileId,
+                    FileName = a.FileName,
+                    ImageURL = $"files/{a.FileId}/image",
+                })
                 .ToListAsync();
 
             return Mapper.MapPurchase(dataPurchase);
