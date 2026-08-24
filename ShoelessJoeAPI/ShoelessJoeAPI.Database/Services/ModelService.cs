@@ -59,7 +59,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             IQueryable<Model> query = _context.Models;
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
-            if (!isAdmin && parameters.IsActive.HasValue && parameters.IsActive.Value != true)
+            if (!isAdmin && parameters.IsActive.HasValue && !parameters.IsActive.Value)
             {
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
             }
@@ -149,7 +149,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 .Select(DataModelExtension.GetExpression())
                 .FirstOrDefaultAsync(a => a.ModelId == id);
 
-            if (includeDropDowns.Value == true)
+            if (includeDropDowns.Value)
             {
                 dataModel.ManufacturerDropDownItems = await _context.Manufacturers
                     .GetManufacturerDropDown(_configuration.GetStandardTakeValue());

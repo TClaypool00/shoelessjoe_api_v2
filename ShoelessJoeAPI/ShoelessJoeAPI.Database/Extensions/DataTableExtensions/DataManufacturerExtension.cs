@@ -47,7 +47,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
         public static Task<List<Manufacturer>> GetManufacturerDropDown(this DbSet<Manufacturer> manufacturers, int takeValue)
         {
             return manufacturers
-                .Where(a => a.IsActive == true)
+                .Where(a => a.IsActive)
                 .Select(b => new Manufacturer
                 {
                    ManufacturerId = b.ManufacturerId,

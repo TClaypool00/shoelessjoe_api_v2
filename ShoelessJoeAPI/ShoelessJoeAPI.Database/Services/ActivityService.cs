@@ -20,22 +20,22 @@ namespace ShoelessJoeAPI.DataAccess.Services
     public class ActivityService(ShoelessJoeDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : ServiceHelper(context, configuration, httpContextAccessor), IActivityService
     {
         #region Public Methods
-        public async Task<List<CoreActivity>> GetAllActivitiesAsync(ActivityPameters parameters)
+        public async Task<List<CoreActivity>> GetAllActivitiesAsync(ActivityPameters pameters)
         {
 
             var parametersList = new List<int?>
             {
-                parameters.RoleId,
-                parameters.ShoeCollectionId,
-                parameters.ShoeId,
-                parameters.FootOptionId,
-                parameters.ModelId,
-                parameters.ManufacturerId,
-                parameters.PurchaseId,
-                parameters.PurchaseShoeId,
-                parameters.PurchaseMessageId,
-                parameters.FileId,
-                parameters.UserId
+                pameters.RoleId,
+                pameters.ShoeCollectionId,
+                pameters.ShoeId,
+                pameters.FootOptionId,
+                pameters.ModelId,
+                pameters.ManufacturerId,
+                pameters.PurchaseId,
+                pameters.PurchaseShoeId,
+                pameters.PurchaseMessageId,
+                pameters.FileId,
+                pameters.UserId
             };
 
             bool allParametersAreNull = parametersList.All(p => !p.HasValue);
@@ -62,11 +62,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
             string createdDateDescription = null;
             DateTime? createdDate = null;
 
-            ConfigureIndex(parameters.Index);
+            ConfigureIndex(pameters.Index);
 
             IQueryable<Activity> query = _context.Activities;
 
-            if (parameters.RoleId.HasValue)
+            if (pameters.RoleId.HasValue)
             {
                 if (!isAdmin)
                 {
@@ -75,7 +75,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                 if (onlyOneParameter)
                 {
-                    createdDate = await _context.Roles.GetDateCreatedAsync(parameters.RoleId.Value);
+                    createdDate = await _context.Roles.GetDateCreatedAsync(pameters.RoleId.Value);
                     
                     if (createdDate.HasValue)
                     {
@@ -83,19 +83,19 @@ namespace ShoelessJoeAPI.DataAccess.Services
                     }
                 }
 
-                query = query.Where(a => a.RoleId == parameters.RoleId.Value);
+                query = query.Where(a => a.RoleId == pameters.RoleId.Value);
             }
 
-            if (parameters.ShoeCollectionId.HasValue)
+            if (pameters.ShoeCollectionId.HasValue)
             {
-                if (!isAdmin && !await _context.ShoeCollections.ShoeCollectionExistsAsync(parameters.ShoeCollectionId.Value, currentUserId))
+                if (!isAdmin && !await _context.ShoeCollections.ShoeCollectionExistsAsync(pameters.ShoeCollectionId.Value, currentUserId))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
                 if (onlyOneParameter)
                 {
-                    createdDate = await _context.ShoeCollections.GetDateCreatedAsync(parameters.ShoeCollectionId.Value);
+                    createdDate = await _context.ShoeCollections.GetDateCreatedAsync(pameters.ShoeCollectionId.Value);
                     
                     if (createdDate.HasValue)
                     {
@@ -103,19 +103,19 @@ namespace ShoelessJoeAPI.DataAccess.Services
                     }
                 }
 
-                query = query.Where(a => a.ShoeCollectionId == parameters.ShoeCollectionId.Value);
+                query = query.Where(a => a.ShoeCollectionId == pameters.ShoeCollectionId.Value);
             }
 
-            if (parameters.ShoeId.HasValue)
+            if (pameters.ShoeId.HasValue)
             {
-                if (!isAdmin && !await _context.Shoes.ShoeExistsAsync(parameters.ShoeId.Value, currentUserId))
+                if (!isAdmin && !await _context.Shoes.ShoeExistsAsync(pameters.ShoeId.Value, currentUserId))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
                 if (onlyOneParameter)
                 {
-                    createdDate = await _context.Shoes.GetDateCreatedAsync(parameters.ShoeId.Value);
+                    createdDate = await _context.Shoes.GetDateCreatedAsync(pameters.ShoeId.Value);
 
                     if (createdDate.HasValue)
                     {
@@ -123,10 +123,10 @@ namespace ShoelessJoeAPI.DataAccess.Services
                     }
                 }
 
-                query = query.Where(a => a.ShoeId == parameters.ShoeId.Value);
+                query = query.Where(a => a.ShoeId == pameters.ShoeId.Value);
             }
 
-            if (parameters.FootOptionId.HasValue)
+            if (pameters.FootOptionId.HasValue)
             {
                 if (!isAdmin)
                 {
@@ -135,17 +135,17 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                 if (onlyOneParameter)
                 {
-                    createdDate = await _context.FootOptions.GetDateCreatedAsync(parameters.FootOptionId.Value);
+                    createdDate = await _context.FootOptions.GetDateCreatedAsync(pameters.FootOptionId.Value);
                     if (createdDate.HasValue)
                     {
                         createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.FootOption, createdDate.Value);
                     }
                 }
 
-                query = query.Where(a => a.FootOptionId == parameters.FootOptionId.Value);
+                query = query.Where(a => a.FootOptionId == pameters.FootOptionId.Value);
             }
 
-            if (parameters.ModelId.HasValue)
+            if (pameters.ModelId.HasValue)
             {
                 if (!isAdmin)
                 {
@@ -154,17 +154,17 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                 if (onlyOneParameter)
                 {
-                    createdDate = await _context.Models.GetDateCreatedAsync(parameters.ModelId.Value);
+                    createdDate = await _context.Models.GetDateCreatedAsync(pameters.ModelId.Value);
                     if (createdDate.HasValue)
                     {
                         createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.Model, createdDate.Value);
                     }
                 }
 
-                query = query.Where(a => a.ModelId == parameters.ModelId.Value);
+                query = query.Where(a => a.ModelId == pameters.ModelId.Value);
             }
 
-            if (parameters.ManufacturerId.HasValue)
+            if (pameters.ManufacturerId.HasValue)
             {
                 if (!isAdmin)
                 {
@@ -173,120 +173,120 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
                 if (onlyOneParameter)
                 {
-                    createdDate = await _context.Manufacturers.GetDateCreatedAsync(parameters.ManufacturerId.Value);
+                    createdDate = await _context.Manufacturers.GetDateCreatedAsync(pameters.ManufacturerId.Value);
                     if (createdDate.HasValue)
                     {
                         createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.Manufacturer, createdDate.Value);
                     }
                 }
 
-                query = query.Where(a => a.ManufacturerId == parameters.ManufacturerId.Value);
+                query = query.Where(a => a.ManufacturerId == pameters.ManufacturerId.Value);
             }
 
-            if (parameters.PurchaseId.HasValue)
+            if (pameters.PurchaseId.HasValue)
             {
-                if (!isAdmin && !await _context.Purchases.PurchaseExistsAsync(parameters.PurchaseId.Value, currentUserId))
+                if (!isAdmin && !await _context.Purchases.PurchaseExistsAsync(pameters.PurchaseId.Value, currentUserId))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
                 if (onlyOneParameter)
                 {
-                    createdDate = await _context.Purchases.GetDateCreatedAsync(parameters.PurchaseId.Value);
+                    createdDate = await _context.Purchases.GetDateCreatedAsync(pameters.PurchaseId.Value);
                     if (createdDate.HasValue)
                     {
                         createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.Purchase, createdDate.Value);
                     }
                 }
-                query = query.Where(a => a.PurchaseId == parameters.PurchaseId.Value);
+                query = query.Where(a => a.PurchaseId == pameters.PurchaseId.Value);
             }
 
-            if (parameters.PurchaseShoeId.HasValue)
+            if (pameters.PurchaseShoeId.HasValue)
             {
-                if (!isAdmin && !await _context.PurchaseShoes.PurchaseShoeExistsByUserIdAsync(parameters.PurchaseShoeId.Value, currentUserId))
+                if (!isAdmin && !await _context.PurchaseShoes.PurchaseShoeExistsByUserIdAsync(pameters.PurchaseShoeId.Value, currentUserId))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
                 if (onlyOneParameter)
                 {
-                    createdDate = await _context.PurchaseShoes.GetDateCreatedAsync(parameters.PurchaseShoeId.Value);
+                    createdDate = await _context.PurchaseShoes.GetDateCreatedAsync(pameters.PurchaseShoeId.Value);
                     if (createdDate.HasValue)
                     {
                         createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.PurchaseShoe, createdDate.Value);
                     }
                 }
 
-                query = query.Where(a => a.PurchaseShoeId == parameters.PurchaseShoeId.Value);
+                query = query.Where(a => a.PurchaseShoeId == pameters.PurchaseShoeId.Value);
             }
 
-            if (parameters.PurchaseMessageId.HasValue)
+            if (pameters.PurchaseMessageId.HasValue)
             {
-                if (!isAdmin && !await _context.PurchaseMessages.PurchaseMessageExistsAsync(parameters.PurchaseMessageId.Value, currentUserId))
+                if (!isAdmin && !await _context.PurchaseMessages.PurchaseMessageExistsAsync(pameters.PurchaseMessageId.Value, currentUserId))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
                 if (onlyOneParameter)
                 {
-                    createdDate = await _context.PurchaseMessages.GetDateCreatedAsync(parameters.PurchaseMessageId.Value);
+                    createdDate = await _context.PurchaseMessages.GetDateCreatedAsync(pameters.PurchaseMessageId.Value);
                     if (createdDate.HasValue)
                     {
                         createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.PurchaseMessage, createdDate.Value);
                     }
                 }
 
-                query = query.Where(a => a.PurchaseMessageId == parameters.PurchaseMessageId.Value);
+                query = query.Where(a => a.PurchaseMessageId == pameters.PurchaseMessageId.Value);
             }
 
-            if (parameters.FileId.HasValue)
+            if (pameters.FileId.HasValue)
             {
-                if (!isAdmin && !await _context.Files.FileExistsAsync(parameters.FileId.Value, currentUserId))
+                if (!isAdmin && !await _context.Files.FileExistsAsync(pameters.FileId.Value, currentUserId))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
                 if (onlyOneParameter)
                 {
-                    createdDate = await _context.Files.GetDateCreatedAsync(parameters.FileId.Value);
+                    createdDate = await _context.Files.GetDateCreatedAsync(pameters.FileId.Value);
                     if (createdDate.HasValue)
                     {
                         createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.File, createdDate.Value);
                     }
                 }
 
-                query = query.Where(a => a.FileId == parameters.FileId.Value);
+                query = query.Where(a => a.FileId == pameters.FileId.Value);
             }
 
-            if (!string.IsNullOrEmpty(parameters.Search))
+            if (!string.IsNullOrEmpty(pameters.Search))
             {
-                parameters.Search = parameters.Search.ToLower().Trim();
+                pameters.Search = pameters.Search.ToLower().Trim();
 
-                query = query.Where(a => a.DescriptionItems.Any(d => d.Description.ToLower().Trim().Contains(parameters.Search)));
+                query = query.Where(a => a.DescriptionItems.Any(d => d.Description.ToLower().Trim().Contains(pameters.Search)));
             }
 
-            if (parameters.DateCreated.HasValue)
+            if (pameters.DateCreated.HasValue)
             {
-                query = query.Where(a => a.CreatedAt.Date == parameters.DateCreated.Value.Date);
+                query = query.Where(a => a.CreatedAt.Date == pameters.DateCreated.Value.Date);
             }
 
-            if (parameters.UserId.HasValue)
+            if (pameters.UserId.HasValue)
             {
-                if (!_httpContextAccessor.IdMatchesUserId(parameters.UserId.Value, isAdmin))
+                if (!_httpContextAccessor.IdMatchesUserId(pameters.UserId.Value, isAdmin))
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
 
                 if (onlyOneParameter)
                 {
-                    createdDate = await _context.Users.GetDateCreatedAsync(parameters.UserId.Value);
+                    createdDate = await _context.Users.GetDateCreatedAsync(pameters.UserId.Value);
                     if (createdDate.HasValue)
                     {
                         createdDateDescription = _configuration.GetCreatedAtDescription(IConfigurationExtension.Tables.User, createdDate.Value);
                     }
                 }
 
-                query = query.Where(a => a.UserId == parameters.UserId.Value);
+                query = query.Where(a => a.UserId == pameters.UserId.Value);
             }
 
             var activities = await query

@@ -64,7 +64,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             {
                 bool isAdmin = await _context.UserRoles.UserIsAdminAsync(_httpContextAccessor.GetUserId());
 
-                if (!isAdmin && parameters.IsActive.Value == false)
+                if (!isAdmin && !parameters.IsActive.Value)
                 {
                     throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
                 }
@@ -189,13 +189,6 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             dataManufacturer.IsActive = false;
-
-            var changes = new List<string>
-            {
-                _configuration.CreateActvityMessage(nameof(dataManufacturer.IsActive), true, false),
-            };
-
-            var activity = Mapper.MapActivity(changes, null, null, null, id);
 
             await SaveAsync();
 

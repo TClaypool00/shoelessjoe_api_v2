@@ -1,0 +1,3 @@
+global using ApplicationException = ShoelessJoeAPI.DataAccess.CustomExceptions.ShoelessJoeApplicationException;
+global using ShoelessJoeNotFound = ShoelessJoeAPI.DataAccess.CustomExceptions.ShoelessJoeNotFoundException;
+global using ShoelessJoeUnauthroized = ShoelessJoeAPI.DataAccess.CustomExceptions.ShoelessJoeUnauthorizedException;

@@ -13,22 +13,22 @@ namespace ShoelessJoeAPI.App.App_Code.Middlewares
             }
             catch (ShoelessJoeNotFound ex)
             {
-                logger.LogError($"Not Found Error: {ex}");
+                logger.LogError(ex, "Not Found Error");
                 await HandleExceptionAsync(httpContext, ex, StatusCodes.Status404NotFound);
             }
             catch (ShoelessJoeUnauthroized ex)
             {
-                logger.LogError($"Unauthorized Error: {ex}");
+                logger.LogError(ex, "Unauthorized Error");
                 await HandleExceptionAsync(httpContext, ex, StatusCodes.Status401Unauthorized);
             }
-            catch (ApplicationException ex)
+            catch (ShoelessJoeApplicationException ex)
             {
-                logger.LogError($"Application Error: {ex}");
+                logger.LogError(ex, "Application Error");
                 await HandleExceptionAsync(httpContext, ex, StatusCodes.Status400BadRequest);
             }
             catch (Exception ex)
             {
-                logger.LogError($"Something went wrong: {ex}");
+                logger.LogError(ex, "Something went wrong");
                 await HandleExceptionAsync(httpContext, ex, StatusCodes.Status500InternalServerError);
             }
         }
@@ -36,8 +36,6 @@ namespace ShoelessJoeAPI.App.App_Code.Middlewares
         {
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = statusCode;
-
-            //TODO: Write exception to a log file
 
             string message;
 
@@ -52,7 +50,7 @@ namespace ShoelessJoeAPI.App.App_Code.Middlewares
 
             var response = new ResponseViewModel(message, statusCode);
 
-            return context.Response.WriteAsJsonAsync(response);
+            return context.Response.WriteAsJsonAsync(response, context.RequestAborted);
         }
     }
 }

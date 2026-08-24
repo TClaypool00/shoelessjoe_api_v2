@@ -31,18 +31,6 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return shoes.AnyAsync(a => a.Size == size && a.FootOptionId == footOptionId);
         }
 
-        public static async Task<string> GetNewNickNameAsync(this DbSet<Shoe> shoes, int userId)
-        {
-            int shoeCount = await GetShoeCountByUserAsync(shoes, userId) + 1;
-
-            return $"{Tables.Shoe} {shoeCount}";
-        }
-
-        public static Task<int> GetShoeCountByUserAsync(this DbSet<Shoe> shoes, int userId)
-        {
-            return shoes.CountAsync(a => a.ShoeCollection.UserId == userId);
-        }
-
         public static Task<bool> ShoeExistsAsync(this DbSet<Shoe> shoes, decimal size, int footOptionId, int shoeCollectionId, int? id = null)
         {
             if (id.HasValue)
@@ -70,6 +58,18 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 #pragma warning disable
             return shoes.AnyAsync(a => a.NickName.ToLower().Trim() == nickName.ToLower() && a.ShoeCollection.UserId == userId && a.ShoeId == id);
 #pragma warning enable
+        }
+
+        public static async Task<string> GetNewNickNameAsync(this DbSet<Shoe> shoes, int userId)
+        {
+            int shoeCount = await GetShoeCountByUserAsync(shoes, userId) + 1;
+
+            return $"{Tables.Shoe} {shoeCount}";
+        }
+
+        public static Task<int> GetShoeCountByUserAsync(this DbSet<Shoe> shoes, int userId)
+        {
+            return shoes.CountAsync(a => a.ShoeCollection.UserId == userId);
         }
 
         public static Task<DateTime> GetDateCreatedAsync(this DbSet<Shoe> shoes, int id)

@@ -115,7 +115,7 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                     Name = s.Model.Name,
                 },
                 PrimaryPicture = s.Files
-                .Where(a => a.IsPrimaryPhoto == true)
+                .Where(a => a.IsPrimaryPhoto)
                 .Select(b => new DataModels.File
                 {
                     FileId = b.FileId,

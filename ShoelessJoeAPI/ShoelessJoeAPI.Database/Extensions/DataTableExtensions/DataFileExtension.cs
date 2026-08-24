@@ -51,130 +51,24 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 
         public static async Task<List<string>> UpdateFileAsync(bool isAdmin, int userId, ShoelessJoeDbContext context, CoreFile entity, DataModels.File dataFile, string notFoundMessage, IConfiguration configuration)
         {
-            bool fileExists;
-
-            if (isAdmin)
-            {
-                fileExists = await context.Files.FileExistsAsync(entity.FileId);
-            }
-            else
-            {
-                fileExists = await context.Files.FileExistsAsync(entity.FileId, userId);
-            }
-
-            if (!fileExists)
-            {
-                throw new ShoelessJoeNotFound(notFoundMessage);
-            }
+            await EnsureFileExistsAsync(isAdmin, userId, context, entity.FileId, notFoundMessage);
 
             var changes = new List<string>();
 
-            //BSA Rule: Only change FileName, FileData, FileSize, ContentType, Width, and Height Properties if there is new IFormFile coming in through the request.
-            if (entity.FileData is not null)
-            {
-                if (dataFile.FileName != entity.FileName)
-                {
-                    string oldFileName = dataFile.FileName;
-                    dataFile.FileName = DataFileExtension.NewFileName(entity.FileName);
-                    changes.Add(configuration.CreateActvityMessage(nameof(dataFile.FileName), oldFileName, entity.FileName));
-                }
-
-                if (dataFile.FileData != entity.FileData)
-                {
-                    //BSA Rule: Don't log file data changes because the data is too large and not human readable
-                    dataFile.FileData = entity.FileData;
-                }
-
-                if (dataFile.FileSize != entity.FileSize)
-                {
-                    changes.Add(configuration.CreateActvityMessage(nameof(dataFile.FileSize), dataFile.FileSize, entity.FileSize));
-                    dataFile.FileSize = entity.FileSize;
-                }
-
-                if (dataFile.ContentType != entity.ContentType)
-                {
-                    changes.Add(configuration.CreateActvityMessage(nameof(dataFile.ContentType), dataFile.ContentType, entity.ContentType));
-                    dataFile.ContentType = entity.ContentType;
-                }
-
-                if (dataFile.Width != entity.Width)
-                {
-                    changes.Add(configuration.CreateActvityMessage(nameof(dataFile.Width), dataFile.Width, entity.Width));
-                    dataFile.Width = entity.Width;
-                }
-
-                if (dataFile.Height != entity.Height)
-                {
-                    changes.Add(configuration.CreateActvityMessage(nameof(dataFile.Height), dataFile.Height, entity.Height));
-                    dataFile.Height = entity.Height;
-                }
-            }
-
-            if (dataFile.Description != entity.Description)
-            {
-                changes.Add(configuration.CreateActvityMessage(nameof(dataFile.Description), dataFile.Description, entity.Description));
-                dataFile.Description = entity.Description;
-            }
-
-            if (dataFile.IsActive != entity.IsActive)
-            {
-                changes.Add(configuration.CreateActvityMessage(nameof(dataFile.IsActive), dataFile.IsActive, entity.IsActive));
-                dataFile.IsActive = entity.IsActive;
-            }
+            UpdateUploadedFile(dataFile, entity, configuration, changes);
+            UpdateDescription(dataFile, entity, configuration, changes);
+            UpdateActiveState(dataFile, entity, configuration, changes);
 
             bool shoeCollectionChanged = dataFile.ShoeCollectionId != entity.ShoeCollection?.ShoeCollectionId;
 
             if (shoeCollectionChanged)
             {
-                bool shoeCollectionExists;
-
-                if (isAdmin)
-                {
-                    shoeCollectionExists = await context.ShoeCollections.ShoeCollectionExistsAsync(entity.ShoeCollection.ShoeCollectionId);
-                }
-                else
-                {
-                    shoeCollectionExists = await context.ShoeCollections.ShoeCollectionExistsAsync(entity.ShoeCollection.ShoeCollectionId, userId);
-                }
-
-                if (!shoeCollectionExists)
-                {
-                    throw new ShoelessJoeNotFound(configuration.GetShoeCollectionNotFoundMessage());
-                }
+                await EnsureShoeCollectionExistsAsync(isAdmin, userId, context, entity.ShoeCollection.ShoeCollectionId, configuration);
             }
 
             if (dataFile.IsPrimaryPhoto != entity.IsPrimaryPhoto)
             {
-                if (entity.IsPrimaryPhoto)
-                {
-                    if (entity.ShoeCollection is null)
-                    {
-                        throw new ApplicationException(configuration.GetPrimaryPictureNeededMessage());
-                    }
-
-                    if (await context.Files.PrimaryPictureExists(entity.ShoeCollection.ShoeCollectionId))
-                    {
-                        throw new ApplicationException(configuration.GetOnlyOnePrimaryPictureMessage());
-                    }
-
-                    if (shoeCollectionChanged && dataFile.ShoeCollectionId.HasValue && !await context.Files.PrimaryPictureExists(dataFile.ShoeCollectionId.Value, entity.FileId))
-                    {
-                        throw new ApplicationException(configuration.GetOnlyOnePrimaryPictureMessage());
-                    }
-                }
-
-                if (!entity.IsPrimaryPhoto)
-                {
-                    if (!await context.Files.PrimaryPictureExists(entity.ShoeCollection.ShoeCollectionId, entity.FileId))
-                    {
-                        throw new ApplicationException(configuration.GetPrimaryPictureNeededMessage());
-                    }
-
-                    if (shoeCollectionChanged && dataFile.ShoeCollectionId.HasValue && !await context.Files.PrimaryPictureExists(dataFile.ShoeCollectionId.Value, entity.FileId))
-                    {
-                        throw new ApplicationException(configuration.GetOnlyOnePrimaryPictureMessage());
-                    }
-                }
+                await ValidatePrimaryPhotoChangeAsync(context, entity, dataFile, shoeCollectionChanged, configuration);
 
                 changes.Add(configuration.CreateActvityMessage(nameof(dataFile.IsPrimaryPhoto), dataFile.IsPrimaryPhoto, entity.IsPrimaryPhoto));
                 dataFile.IsPrimaryPhoto = entity.IsPrimaryPhoto;
@@ -188,25 +82,150 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
 
             if (dataFile.PurchaseMessageId != entity.PurchaseMessage?.PurchaseMessageId)
             {
-                bool purchaseMessageExists;
-                if (isAdmin)
-                {
-                    purchaseMessageExists = await context.PurchaseMessages.PurchaseMessageExistsAsync(entity.PurchaseMessage.PurchaseMessageId);
-                }
-                else
-                {
-                    purchaseMessageExists = await context.PurchaseMessages.PurchaseMessageExistsAsync(entity.PurchaseMessage.PurchaseMessageId, userId);
-                }
-                if (!purchaseMessageExists)
-                {
-                    throw new ShoelessJoeNotFound(configuration.GetPurchaseMessageNotFoundMessage());
-                }
-
-                changes.Add(configuration.CreateActvityMessage(nameof(dataFile.PurchaseMessage), dataFile.PurchaseMessageId, entity.PurchaseMessage.PurchaseMessageId));
-                dataFile.PurchaseMessageId = entity.PurchaseMessage.PurchaseMessageId;
+                await UpdatePurchaseMessageAsync(isAdmin, userId, context, entity, dataFile, configuration, changes);
             }
 
             return changes;
+        }
+
+        private static async Task EnsureFileExistsAsync(bool isAdmin, int userId, ShoelessJoeDbContext context, int fileId, string notFoundMessage)
+        {
+            bool fileExists = isAdmin
+                ? await context.Files.FileExistsAsync(fileId)
+                : await context.Files.FileExistsAsync(fileId, userId);
+
+            if (!fileExists)
+            {
+                throw new ShoelessJoeNotFound(notFoundMessage);
+            }
+        }
+
+        private static async Task EnsureShoeCollectionExistsAsync(bool isAdmin, int userId, ShoelessJoeDbContext context, int shoeCollectionId, IConfiguration configuration)
+        {
+            bool shoeCollectionExists = isAdmin
+                ? await context.ShoeCollections.ShoeCollectionExistsAsync(shoeCollectionId)
+                : await context.ShoeCollections.ShoeCollectionExistsAsync(shoeCollectionId, userId);
+
+            if (!shoeCollectionExists)
+            {
+                throw new ShoelessJoeNotFound(configuration.GetShoeCollectionNotFoundMessage());
+            }
+        }
+
+        private static void UpdateUploadedFile(DataModels.File dataFile, CoreFile entity, IConfiguration configuration, List<string> changes)
+        {
+            if (entity.FileData is null)
+            {
+                return;
+            }
+
+            if (dataFile.FileName != entity.FileName)
+            {
+                string oldFileName = dataFile.FileName;
+                dataFile.FileName = NewFileName(entity.FileName);
+                changes.Add(configuration.CreateActvityMessage(nameof(dataFile.FileName), oldFileName, entity.FileName));
+            }
+
+            dataFile.FileData = entity.FileData;
+
+            dataFile.FileSize = UpdateFloatValue(dataFile.FileSize, entity.FileSize, nameof(dataFile.FileSize), configuration, changes);
+            dataFile.ContentType = UpdateTextValue(dataFile.ContentType, entity.ContentType, nameof(dataFile.ContentType), configuration, changes);
+            dataFile.Width = UpdateFloatValue(dataFile.Width, entity.Width, nameof(dataFile.Width), configuration, changes);
+            dataFile.Height = UpdateFloatValue(dataFile.Height, entity.Height, nameof(dataFile.Height), configuration, changes);
+        }
+
+        private static void UpdateDescription(DataModels.File dataFile, CoreFile entity, IConfiguration configuration, List<string> changes)
+        {
+            dataFile.Description = UpdateTextValue(dataFile.Description, entity.Description, nameof(dataFile.Description), configuration, changes);
+        }
+
+        private static void UpdateActiveState(DataModels.File dataFile, CoreFile entity, IConfiguration configuration, List<string> changes)
+        {
+            if (dataFile.IsActive != entity.IsActive)
+            {
+                changes.Add(configuration.CreateActvityMessage(nameof(dataFile.IsActive), dataFile.IsActive, entity.IsActive));
+                dataFile.IsActive = entity.IsActive;
+            }
+        }
+
+        private static string UpdateTextValue(string currentValue, string newValue, string propertyName, IConfiguration configuration, List<string> changes)
+        {
+            if (currentValue != newValue)
+            {
+                changes.Add(configuration.CreateActvityMessage(propertyName, currentValue, newValue));
+                return newValue;
+            }
+
+            return currentValue;
+        }
+
+        private static double UpdateFloatValue(double currentValue, double newValue, string propertyName, IConfiguration configuration, List<string> changes)
+        {
+            if (Math.Abs(currentValue - newValue) > double.Epsilon)
+            {
+                changes.Add(configuration.CreateActvityMessage(propertyName, currentValue, newValue));
+                return newValue;
+            }
+
+            return currentValue;
+        }
+
+        private static async Task ValidatePrimaryPhotoChangeAsync(ShoelessJoeDbContext context, CoreFile entity, DataModels.File dataFile, bool shoeCollectionChanged, IConfiguration configuration)
+        {
+            if (entity.IsPrimaryPhoto)
+            {
+                await ValidatePrimaryPhotoSetAsync(context, entity, dataFile, shoeCollectionChanged, configuration);
+                return;
+            }
+
+            if (!await context.Files.PrimaryPictureExists(entity.ShoeCollection.ShoeCollectionId, entity.FileId))
+            {
+                throw new ApplicationException(configuration.GetPrimaryPictureNeededMessage());
+            }
+
+            await ValidatePreviousCollectionPrimaryPhotoAsync(context, dataFile, entity.FileId, shoeCollectionChanged, configuration);
+        }
+
+        private static async Task ValidatePrimaryPhotoSetAsync(ShoelessJoeDbContext context, CoreFile entity, DataModels.File dataFile, bool shoeCollectionChanged, IConfiguration configuration)
+        {
+            if (entity.ShoeCollection is null)
+            {
+                throw new ApplicationException(configuration.GetPrimaryPictureNeededMessage());
+            }
+
+            if (await context.Files.PrimaryPictureExists(entity.ShoeCollection.ShoeCollectionId) || await HasPreviousCollectionPrimaryPhotoAsync(context, dataFile, entity.FileId, shoeCollectionChanged))
+            {
+                throw new ApplicationException(configuration.GetOnlyOnePrimaryPictureMessage());
+            }
+        }
+
+        private static async Task ValidatePreviousCollectionPrimaryPhotoAsync(ShoelessJoeDbContext context, DataModels.File dataFile, int fileId, bool shoeCollectionChanged, IConfiguration configuration)
+        {
+            if (await HasPreviousCollectionPrimaryPhotoAsync(context, dataFile, fileId, shoeCollectionChanged))
+            {
+                throw new ApplicationException(configuration.GetOnlyOnePrimaryPictureMessage());
+            }
+        }
+
+        private static async Task<bool> HasPreviousCollectionPrimaryPhotoAsync(ShoelessJoeDbContext context, DataModels.File dataFile, int fileId, bool shoeCollectionChanged)
+        {
+            return shoeCollectionChanged && dataFile.ShoeCollectionId.HasValue && !await context.Files.PrimaryPictureExists(dataFile.ShoeCollectionId.Value, fileId);
+        }
+
+        private static async Task UpdatePurchaseMessageAsync(bool isAdmin, int userId, ShoelessJoeDbContext context, CoreFile entity, DataModels.File dataFile, IConfiguration configuration, List<string> changes)
+        {
+            int purchaseMessageId = entity.PurchaseMessage.PurchaseMessageId;
+            bool purchaseMessageExists = isAdmin
+                ? await context.PurchaseMessages.PurchaseMessageExistsAsync(purchaseMessageId)
+                : await context.PurchaseMessages.PurchaseMessageExistsAsync(purchaseMessageId, userId);
+
+            if (!purchaseMessageExists)
+            {
+                throw new ShoelessJoeNotFound(configuration.GetPurchaseMessageNotFoundMessage());
+            }
+
+            changes.Add(configuration.CreateActvityMessage(nameof(dataFile.PurchaseMessage), dataFile.PurchaseMessageId, purchaseMessageId));
+            dataFile.PurchaseMessageId = purchaseMessageId;
         }
 
         #region Expressions

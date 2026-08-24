@@ -380,7 +380,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
                             throw new ApplicationException(_configuration.GetOnlyOnePrimaryPictureMessage());
                         }
 
-                        if (!formFile.IsPrimaryPhoto && !dataFormFiles.Any(a => a.IsPrimaryPhoto == false && a.FileId != formFile.FileId))
+                        if (!formFile.IsPrimaryPhoto && !dataFormFiles.Any(a => !a.IsPrimaryPhoto && a.FileId != formFile.FileId))
                         {
                             throw new ApplicationException(_configuration.GetPrimaryPictureNeededMessage());
                         }

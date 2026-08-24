@@ -103,7 +103,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (parameters.IsActive.HasValue)
             {
-                if ((parameters.IsActive.Value == false && !isAdmin && (!parameters.ShoeCollectionId.HasValue || !parameters.PurchaseMessageId.HasValue)))
+                if ((!parameters.IsActive.Value && !isAdmin && (!parameters.ShoeCollectionId.HasValue || !parameters.PurchaseMessageId.HasValue)))
                 {
                     throw new UnauthorizedAccessException(_configuration.GetUnauthorizedMessage());
                 }

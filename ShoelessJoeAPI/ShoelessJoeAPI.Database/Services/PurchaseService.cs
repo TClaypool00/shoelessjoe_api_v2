@@ -39,7 +39,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (!string.IsNullOrEmpty(entity.NickName) && await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId))
             {
-                throw new ApplicationException(_configuration.GetPurchaseAlreadyExistsMessage());
+                throw new ShoelessJoeApplicationException(_configuration.GetPurchaseAlreadyExistsMessage());
             }
 
             var purchase = Mapper.MapPurchase(entity);
@@ -57,7 +57,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
             else if (await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId))
             {
-                throw new ApplicationException(_configuration.GetNickNameExistsMessage());
+                throw new ShoelessJoeApplicationException(_configuration.GetNickNameExistsMessage());
             }
 
             if (purchase.PurchaseShoes != null)
@@ -81,12 +81,12 @@ namespace ShoelessJoeAPI.DataAccess.Services
             var formShoeIds = purchase.PurchaseShoes.Select(a => a.ShoeId).ToList();
 
             var dataShoes = await _context.Shoes
-                .Where(a => a.IsActive == true && formShoeIds.Contains(a.ShoeId))
+                .Where(a => a.IsActive && formShoeIds.Contains(a.ShoeId))
                 .ToListAsync();
 
             if (dataShoes.Count == 0)
             {
-                throw new ApplicationException(_configuration["TableErrorMessages:Shoe:OneShoeRequiredMessage"]);
+                throw new ShoelessJoeApplicationException(_configuration["TableErrorMessages:Shoe:OneShoeRequiredMessage"]);
             }
 
             var dataShoeIds = dataShoes.Select(a => a.ShoeId).ToList();
@@ -105,7 +105,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (buyerId == purchase.BuyerId)
             {
-                throw new ApplicationException(_configuration["TableErrorMessages:Shoe:BuyOwnShoesMessage"]);
+                throw new ShoelessJoeApplicationException(_configuration["TableErrorMessages:Shoe:BuyOwnShoesMessage"]);
             }
 
             var purchaseShoeIds = await _context.PurchaseShoes
@@ -122,7 +122,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (shoeCollectionIds.Count > 1 && shoeCollectionIds.Distinct().Skip(1).Any())
             {
-                throw new ApplicationException(_configuration["TableErrorMessages:Shoe:SameShoeCollectionMessage"]);
+                throw new ShoelessJoeApplicationException(_configuration["TableErrorMessages:Shoe:SameShoeCollectionMessage"]);
             }
 
             if (!purchase.IsActive)
@@ -359,7 +359,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (!string.IsNullOrEmpty(entity.NickName) && await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId, entity.PurchaseId))
             {
-                throw new ApplicationException(_configuration.GetPurchaseAlreadyExistsMessage());
+                throw new ShoelessJoeApplicationException(_configuration.GetPurchaseAlreadyExistsMessage());
             }
 
             var dataPurchase = await _context.Purchases
@@ -377,7 +377,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             {
                 if (await _context.Purchases.PurchaseExistsAsync(entity.NickName, entity.Buyer.UserId, dataPurchase.PurchaseId))
                 {
-                    throw new ApplicationException(_configuration.GetNickNameExistsMessage());
+                    throw new ShoelessJoeApplicationException(_configuration.GetNickNameExistsMessage());
                 }
 
                 changes.Add(_configuration.CreateActvityMessage(nameof(dataPurchase.NicName), dataPurchase.NicName, entity.NickName));
@@ -482,7 +482,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (!dataPurchase.IsActive)
             {
-                throw new ApplicationException(_configuration.GetPurchaseAlreadyMarkedInactiveMessage());
+                throw new ShoelessJoeApplicationException(_configuration.GetPurchaseAlreadyMarkedInactiveMessage());
             }
 
             dataPurchase.IsActive = false;

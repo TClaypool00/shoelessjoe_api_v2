@@ -10,11 +10,11 @@ namespace ShoelessJoeAPI.App.App_Code.AuthorizationAttributres
 {
 
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, Inherited = true)]
-    public class AllowExpiredToken : Attribute, IAuthorizationFilter
+    public class AllowExpiredTokenAttribute : Attribute, IAuthorizationFilter
     {
         public void OnAuthorization(AuthorizationFilterContext context)
         {
-            var configuration = context.HttpContext.RequestServices.GetService<IConfiguration>() ?? throw new Exception();
+            var configuration = context.HttpContext.RequestServices.GetService<IConfiguration>() ?? throw new InvalidOperationException();
 
             string token = context.HttpContext.GetToken() ?? throw new ShoelessJoeUnauthroized(configuration.GetUnauthorizedMessage());
 
@@ -23,12 +23,12 @@ namespace ShoelessJoeAPI.App.App_Code.AuthorizationAttributres
 
             try
             {
-                ClaimsPrincipal principal = tokenHandler.ValidateToken(token, validateParameters, out SecurityToken validatedToken);
+                tokenHandler.ValidateToken(token, validateParameters, out SecurityToken validatedToken);
 
 
                 if (validatedToken is not JwtSecurityToken jwtSecuirtyToken || !jwtSecuirtyToken.ValidToken())
                 {
-                    throw new ApplicationException(configuration.GetInvalidTokenMessage());
+                    throw new ShoelessJoeApplicationException(configuration.GetInvalidTokenMessage());
                 }
 
                 return;
