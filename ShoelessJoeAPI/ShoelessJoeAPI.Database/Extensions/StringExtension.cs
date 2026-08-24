@@ -18,6 +18,16 @@ namespace ShoelessJoeAPI.DataAccess.Extensions
             string pattern = "(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[0-9])(?=[A-Z])|(?<=[A-Za-z])(?=[0-9])";
             return Regex.Replace(value, pattern, " ");
         }
+
+        public static string NormalizeForComparison(this string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return string.Empty;
+            }
+
+            return value.Trim().ToLower();
+        }
         #endregion
     }
 }

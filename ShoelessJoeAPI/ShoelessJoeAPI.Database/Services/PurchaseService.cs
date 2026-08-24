@@ -148,7 +148,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             ConfigureIndex(parameters.Index);
 
-            IQueryable<Purchase> query = _context.Purchases;
+            IQueryable<Purchase> query = _context.Purchases.AsNoTracking();
 
             if (!string.IsNullOrEmpty(parameters.Search))
             {
@@ -294,6 +294,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             var dataPurchase = await _context.Purchases
+                .AsNoTracking()
                 .Select(DataPurchaseExtension.GetSingleExpression())
                 .FirstOrDefaultAsync(a => a.PurchaseId == id);
 

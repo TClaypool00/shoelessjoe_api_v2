@@ -242,14 +242,16 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
         public async Task<CoreUser> LoginAsync(CoreUser user)
         {
-            if (!await _context.Users.AnyAsync(a => a.Email.ToLower().Trim() == user.Email))
+            string normalizedEmail = user.Email.NormalizeForComparison();
+
+            if (!await _context.Users.AnyAsync(a => a.Email.NormalizeForComparison() == normalizedEmail))
             {
                 throw new ShoelessJoeNotFound(_entityNotFoundMessage);
             }
 
             var dataUser = await _context.Users
                 .Select(DataUserExtension.GetLoginExpression())
-                .FirstOrDefaultAsync(a => a.Email.ToLower().Trim() == user.Email);
+                .FirstOrDefaultAsync(a => a.Email.NormalizeForComparison() == normalizedEmail);
 
             if (!PasswordExtension.VerifyPassword(user.Password, dataUser.Password))
             {

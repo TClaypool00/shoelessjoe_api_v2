@@ -97,7 +97,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             ConfigureIndex(parameters.Index);
 
-            IQueryable<Shoe> query = _context.Shoes;
+            IQueryable<Shoe> query = _context.Shoes.AsNoTracking();
 
             if (!string.IsNullOrEmpty(parameters.Search))
             {
@@ -203,6 +203,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             var shoe = await _context.Shoes
+                .AsNoTracking()
                 .Where(s => s.ShoeId == id)
                 .Select(DataShoeExtension.GetFullShoe())
                 .FirstOrDefaultAsync();

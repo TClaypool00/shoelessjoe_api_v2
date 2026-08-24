@@ -46,32 +46,14 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ApplicationException(_entityAlreadyExistsMessage);
             }
 
-            bool purchaseExists;
-
-            if (isAdmin)
-            {
-                purchaseExists = await _context.Purchases.PurchaseExistsAsync(entity.PurchaseId);
-            }
-            else
-            {
-                purchaseExists = await _context.Purchases.PurchaseExistsAsync(entity.PurchaseId, userId);
-            }
+            bool purchaseExists = await PurchaseExistsForUserAsync(entity.PurchaseId, isAdmin, userId);
 
             if (!purchaseExists)
             {
                 throw new ShoelessJoeNotFound(_configuration.GetPurchaseNotFoundMessage());
             }
 
-            bool shoeExists;
-
-            if (isAdmin)
-            {
-                shoeExists = await _context.Shoes.ShoeExistsAsync(entity.ShoeId);
-            }
-            else
-            {
-                shoeExists = await _context.Shoes.ShoeExistsAsync(entity.ShoeId, userId);
-            }
+            bool shoeExists = await ShoeExistsForUserAsync(entity.ShoeId, isAdmin, userId);
 
             if (!shoeExists)
             {
@@ -87,12 +69,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (string.IsNullOrEmpty(purchaseShoe.NicName))
             {
-                int purchaseShoeCount = await _context.PurchaseShoes.CountAsync(a => a.Purchase.BuyerId == a.Purchase.BuyerId);
-                purchaseShoe.NicName = $"{Tables.PurchaseShoe} {purchaseShoeCount}";
+                purchaseShoe.NicName = await _context.PurchaseShoes.CreateNewNickName(purchaseShoe.PurchaseId);
             }
             else if (await _context.PurchaseShoes.PurchaseShoeExistsAsync(purchaseShoe.NicName, purchaseShoe.Purchase.BuyerId))
             {
-                throw new ApplicationException("Nickname already exists");
+                throw new ApplicationException(_configuration.GetNickNameExistsMessage());
             }
 
             await _context.PurchaseShoes.AddAsync(purchaseShoe);
@@ -113,7 +94,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             ConfigureIndex(parameters.Index);
 
-            IQueryable<PurchaseShoe> query = _context.PurchaseShoes;
+            IQueryable<PurchaseShoe> query = _context.PurchaseShoes.AsNoTracking();
 
             if (!string.IsNullOrEmpty(parameters.Search))
             {
@@ -203,16 +184,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
 
-            bool purchaseShoeExists;
-
-            if (isAdmin)
-            {
-                purchaseShoeExists = await _context.PurchaseShoes.PurchaseShoeExistsAsync(id);
-            }
-            else
-            {
-                purchaseShoeExists = await _context.PurchaseShoes.PurchaseShoeExistsAsync(id, userId);
-            }
+            bool purchaseShoeExists = await PurchaseShoeExistsForUserAsync(id, isAdmin, userId);
 
             if (!purchaseShoeExists)
             {
@@ -220,6 +192,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             var purchaseShoe = await _context.PurchaseShoes
+                .AsNoTracking()
                 .Select(DataPurchaseShoeExtension.GetSingleExpressions())
                 .Where(a => a.PurchaseShoeId == id)
                 .FirstOrDefaultAsync();
@@ -233,16 +206,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
 
-            bool purchaseShoeExists;
-
-            if (isAdmin)
-            {
-                purchaseShoeExists = await _context.PurchaseShoes.PurchaseShoeExistsAsync(entity.PurchaseShoeId);
-            }
-            else
-            {
-                purchaseShoeExists = await _context.PurchaseShoes.PurchaseShoeExistsAsync(entity.PurchaseShoeId, userId);
-            }
+            bool purchaseShoeExists = await PurchaseShoeExistsForUserAsync(entity.PurchaseShoeId, isAdmin, userId);
 
             if (!purchaseShoeExists)
             {
@@ -277,16 +241,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (dataPurchaseShoe.PurchaseId != entity.Purchase.PurchaseId)
             {
-                bool purchaseExists;
-
-                if (isAdmin)
-                {
-                    purchaseExists = await _context.Purchases.PurchaseExistsAsync(entity.Purchase.PurchaseId);
-                }
-                else
-                {
-                    purchaseExists = await _context.Purchases.PurchaseExistsAsync(entity.Purchase.PurchaseId, userId);
-                }
+                bool purchaseExists = await PurchaseExistsForUserAsync(entity.Purchase.PurchaseId, isAdmin, userId);
 
                 if (!purchaseExists)
                 {
@@ -299,15 +254,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (dataPurchaseShoe.ShoeId != entity.Shoe.ShoeId)
             {
-                bool shoeExists;
-                if (isAdmin)
-                {
-                    shoeExists = await _context.Shoes.ShoeExistsAsync(entity.Shoe.ShoeId);
-                }
-                else
-                {
-                    shoeExists = await _context.Shoes.ShoeExistsAsync(entity.Shoe.ShoeId, userId);
-                }
+                bool shoeExists = await ShoeExistsForUserAsync(entity.Shoe.ShoeId, isAdmin, userId);
                 if (!shoeExists)
                 {
                     throw new ShoelessJoeNotFound(_configuration.GetShoeNotFoundMessage());
@@ -336,16 +283,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
 
-            bool purchaseShoeExists;
-
-            if (isAdmin)
-            {
-                purchaseShoeExists = await _context.PurchaseShoes.PurchaseShoeExistsAsync(id);
-            }
-            else
-            {
-                purchaseShoeExists = await _context.PurchaseShoes.PurchaseShoeExistsAsync(id, userId);
-            }
+            bool purchaseShoeExists = await PurchaseShoeExistsForUserAsync(id, isAdmin, userId);
 
             if (!purchaseShoeExists)
             {
@@ -358,8 +296,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             await SaveAsync();
 
-            //TODO: Remove hard-coded value
-            return "Shoe has been updated!";
+            return _configuration.GetPurchaseShoeUpdatedMessage();
         }
 
         public async Task<string> DeleteAsync(int id)
@@ -368,16 +305,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
 
-            bool purchaseShoeExists;
-
-            if (isAdmin)
-            {
-                purchaseShoeExists = await _context.PurchaseShoes.PurchaseShoeExistsAsync(id);
-            }
-            else
-            {
-                purchaseShoeExists = await _context.PurchaseShoes.PurchaseShoeExistsAsync(id, userId);
-            }
+            bool purchaseShoeExists = await PurchaseShoeExistsForUserAsync(id, isAdmin, userId);
 
             if (!purchaseShoeExists)
             {
@@ -403,6 +331,27 @@ namespace ShoelessJoeAPI.DataAccess.Services
             await SaveAsync();
 
             return _configuration.GetPurchaseShoeDeletedOKMessage();
+        }
+
+        private Task<bool> PurchaseShoeExistsForUserAsync(int id, bool isAdmin, int userId)
+        {
+            return isAdmin
+                ? _context.PurchaseShoes.PurchaseShoeExistsAsync(id)
+                : _context.PurchaseShoes.PurchaseShoeExistsAsync(id, userId);
+        }
+
+        private Task<bool> PurchaseExistsForUserAsync(int purchaseId, bool isAdmin, int userId)
+        {
+            return isAdmin
+                ? _context.Purchases.PurchaseExistsAsync(purchaseId)
+                : _context.Purchases.PurchaseExistsAsync(purchaseId, userId);
+        }
+
+        private Task<bool> ShoeExistsForUserAsync(int shoeId, bool isAdmin, int userId)
+        {
+            return isAdmin
+                ? _context.Shoes.ShoeExistsAsync(shoeId)
+                : _context.Shoes.ShoeExistsAsync(shoeId, userId);
         }
         #endregion
     }

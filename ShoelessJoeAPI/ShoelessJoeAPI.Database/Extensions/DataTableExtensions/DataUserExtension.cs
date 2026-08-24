@@ -41,15 +41,14 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 throw new ArgumentNullException(nameof(phoneNumber));
             }
 
+            string normalizedPhoneNumber = phoneNumber.NormalizeForComparison();
+
             if (id.HasValue)
             {
-#pragma warning disable
-                return users.AnyAsync(x => x.PhoneNumber.ToLower() == phoneNumber.ToLower() && x.UserId != id.Value);
-#pragma warning enable
+                return users.AnyAsync(x => x.PhoneNumber.NormalizeForComparison() == normalizedPhoneNumber && x.UserId != id.Value);
             }
 
-#pragma warning disable
-            return users.AnyAsync(x => x.PhoneNumber.ToLower() == phoneNumber.ToLower());
+            return users.AnyAsync(x => x.PhoneNumber.NormalizeForComparison() == normalizedPhoneNumber);
         }
 
         public static Task<bool> ExistsByEmail(this DbSet<User> users, string email, int? id = null)
@@ -59,22 +58,22 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 throw new ArgumentNullException(nameof(email));
             }
 
+            string normalizedEmail = email.NormalizeForComparison();
+
             if (id.HasValue)
             {
-#pragma warning disable
-                return users.AnyAsync(x => x.Email.ToLower() == email.ToLower() && x.UserId != id.Value);
-#pragma warning enable
+                return users.AnyAsync(x => x.Email.NormalizeForComparison() == normalizedEmail && x.UserId != id.Value);
             }
 
-#pragma warning disable
-            return users.AnyAsync(x => x.Email.ToLower() == email.ToLower());
-#pragma warning enable
+            return users.AnyAsync(x => x.Email.NormalizeForComparison() == normalizedEmail);
         }
 
         public static Task<int> GetUserIdByEmailAsync(this DbSet<User> users, string email)
         {
+            string normalizedEmail = email.NormalizeForComparison();
+
             return users
-                .Where(b => b.Email.ToLower().Trim() == email.ToLower().Trim())
+                .Where(b => b.Email.NormalizeForComparison() == normalizedEmail)
                 .Select(a => a.UserId)
                 .FirstOrDefaultAsync();
         }
