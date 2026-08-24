@@ -217,8 +217,8 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 FileId = f.FileId,
                 FileName = f.FileName,
                 DateCreated = f.DateCreated,
-                Description = f.Description,
                 ShoeCollectionId = f.ShoeCollectionId,
+                PurchaseMessageId = f.PurchaseMessageId,
                 IsActive = f.IsActive,
                 IsPrimaryPhoto = f.IsPrimaryPhoto,
                 ImageURL = $"files/{f.FileId}/image"
