@@ -16,9 +16,9 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return purchaseShoes.AnyAsync(a => a.PurchaseShoeId == id);
         }
 
-        public static Task<bool> PurchaseShoeExistsAsync(this DbSet<PurchaseShoe> purchaseShoes, int purchaseId, int shoeId)
+        public static Task<bool> PurchaseShoeExistsAsync(this DbSet<PurchaseShoe> purchaseShoes, int purchaseShoeId, int userId)
         {
-            return purchaseShoes.AnyAsync(a => a.PurchaseId == purchaseId && a.ShoeId == shoeId);
+            return purchaseShoes.AnyAsync(a => a.PurchaseShoeId == purchaseShoeId && a.Shoe.ShoeCollection.UserId == userId);
         }
 
         public static Task<bool> PurchaseShoeExistsAsync(this DbSet<PurchaseShoe> purchaseShoes, int purchaseId, int shoeId, int purchaseShoeId)
@@ -62,16 +62,58 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             return ps => new PurchaseShoe
             {
                 PurchaseShoeId = ps.PurchaseShoeId,
+                NicName = ps.Shoe.NickName,
                 DateCreated = ps.DateCreated,
                 IsActive = ps.IsActive,
+                InPurchase = true,
+                Purchase = new Purchase
+                {
+                    PurchaseId = ps.Purchase.PurchaseId,
+                },
                 Shoe = new Shoe
                 {
                     ShoeId = ps.Shoe.ShoeId,
                     DateCreated = ps.Shoe.DateCreated,
+                    ShoeCollection = new ShoeCollection
+                    {
+                        ShoeCollectionId = ps.Shoe.ShoeCollection.ShoeCollectionId,
+                    },
                     FootOption = new FootOption
                     {
                         FootOptionId = ps.Shoe.FootOption.FootOptionId,
                         Name = ps.Shoe.FootOption.Name,
+                    }
+                }
+            };
+        }
+
+        public static Expression<Func<PurchaseShoe, PurchaseShoe>> GetSellerMultiExpressions(int purchaseId)
+        {
+            return s => new PurchaseShoe
+            {
+                PurchaseShoeId = s.PurchaseShoeId,
+                NicName = s.Shoe.NickName,
+                DateCreated = s.DateCreated,
+                IsActive = s.IsActive,
+                PurchaseId = purchaseId,
+                ShoeId = s.ShoeId,
+                InPurchase = s.Purchase.PurchaseShoes.Any(a => a.PurchaseId == purchaseId),
+                Purchase = new Purchase
+                {
+                    PurchaseId = s.Purchase.PurchaseId,
+                },
+                Shoe = new Shoe
+                {
+                    ShoeId = s.ShoeId,
+                    DateCreated = s.DateCreated,
+                    ShoeCollection = new ShoeCollection
+                    {
+                        ShoeCollectionId = s.Shoe.ShoeCollection.ShoeCollectionId,
+                    },
+                    FootOption = new FootOption
+                    {
+                        FootOptionId = s.Shoe.FootOption.FootOptionId,
+                        Name = s.Shoe.FootOption.Name
                     }
                 }
             };
