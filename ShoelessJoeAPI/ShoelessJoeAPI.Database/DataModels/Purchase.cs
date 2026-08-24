@@ -34,6 +34,11 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public int SellerId { get; set; }
         [NotMapped]
         public User Seller { get; set; }
+        [NotMapped]
+        public bool IsSeller { get; set; }
+
+        [NotMapped]
+        public List<File> Files { get; set; }
         #endregion
 
         #region Lists

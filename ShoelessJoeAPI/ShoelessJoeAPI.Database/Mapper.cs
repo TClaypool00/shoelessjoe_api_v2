@@ -525,6 +525,7 @@ namespace ShoelessJoeAPI.DataAccess
                 Buyer = MapUser(purchase.Buyer),
                 Seller = MapUser(purchase.Seller),
                 NickName = purchase.NicName,
+                IsSeller = purchase.IsSeller,
             };
             if (purchase.Activities is not null)
             {
@@ -550,6 +551,17 @@ namespace ShoelessJoeAPI.DataAccess
                     corePurchase.PurchaseShoes.Add(MapPurchaseShoe(purchase.PurchaseShoes[i]));
                 }
             }
+
+            if (purchase.Files is not null)
+            {
+                corePurchase.Files = [];
+
+                for (int i = 0; i < purchase.Files.Count; i++)
+                {
+                    corePurchase.Files.Add(MapFile(purchase.Files[i]));
+                }
+            }
+
             return corePurchase;
         }
         #endregion
@@ -567,8 +579,8 @@ namespace ShoelessJoeAPI.DataAccess
                 Message = purchaseMessage.Text,
                 DateCreated = purchaseMessage.DateCreated,
                 IsActive = purchaseMessage.IsActive,
-                SenderId = purchaseMessage.SenderId,
-                PurchaseId = purchaseMessage.PurchaseId,
+                SenderId = purchaseMessage.Sender.UserId,
+                PurchaseId = purchaseMessage.Purchase.PurchaseId,
             };
 
             if (purchaseMessage.Activities is not null)
@@ -669,7 +681,9 @@ namespace ShoelessJoeAPI.DataAccess
                 ShoeId = purchaseShoe.ShoeId,
                 Shoe = MapShoe(purchaseShoe.Shoe),
                 DateCreated = purchaseShoe.DateCreated,
-                IsActive = purchaseShoe.IsActive
+                IsActive = purchaseShoe.IsActive,
+                InPurchase = purchaseShoe.InPurchase,
+                NickName = purchaseShoe.NicName
             };
 
             if (purchaseShoe.Activities is not null)

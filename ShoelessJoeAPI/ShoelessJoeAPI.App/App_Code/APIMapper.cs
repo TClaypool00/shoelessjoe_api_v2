@@ -256,7 +256,7 @@ namespace ShoelessJoeAPI.App.App_Code
 
         public static PurchaseViewModel MapPurchase(CorePurchase purchase)
         {
-            return new PurchaseViewModel
+            var purchaseViewModel = new PurchaseViewModel
             {
                 PurchaseId = purchase.PurchaseId,
                 NickName = purchase.NickName,
@@ -268,7 +268,40 @@ namespace ShoelessJoeAPI.App.App_Code
                 BuyerDisplayName = purchase.Buyer.DisplayName,
                 SellerId = purchase.Seller.UserId,
                 SellerDisplayName = purchase.Seller.DisplayName,
+                IsSeller = purchase.IsSeller,
             };
+
+            if (purchase.PurchaseMessages != null)
+            {
+                purchaseViewModel.PurchaseMessages = [];
+
+                for (int i = 0; i < purchase.PurchaseMessages.Count; i++)
+                {
+                    purchaseViewModel.PurchaseMessages.Add(MapPurchaseMessage(purchase.PurchaseMessages[i]));
+                }
+            }
+
+            if (purchase.PurchaseShoes != null)
+            {
+                purchaseViewModel.PurchaseShoes = [];
+
+                for (int i = 0; i < purchase.PurchaseShoes.Count; i++)
+                {
+                    purchaseViewModel.PurchaseShoes.Add(MapPurchaseShoe(purchase.PurchaseShoes[i]));
+                }
+            }
+
+            if (purchase.Files != null)
+            {
+                purchaseViewModel.Files = [];
+
+                for (int i = 0; i < purchase.Files.Count; i++)
+                {
+                    purchaseViewModel.Files.Add(MapFile(purchase.Files[i]));
+                }
+            }
+
+            return purchaseViewModel;
         }
         #endregion
 
@@ -342,11 +375,9 @@ namespace ShoelessJoeAPI.App.App_Code
                 NickName = purchaseShoe.NickName,
                 DateCreated = purchaseShoe.DateCreated,
                 IsActive = purchaseShoe.IsActive,
+                InPurchase = purchaseShoe.InPurchase,
                 Message = purchaseShoe.Message,
-                Purchase = new CorePurchase
-                {
-                    PurchaseId = purchaseShoe.PurchaseId
-                },
+                    PurchaseId = purchaseShoe.PurchaseId,
                 Shoe = new CoreShoe
                 {
                     ShoeId = purchaseShoe.ShoeId,
@@ -362,6 +393,7 @@ namespace ShoelessJoeAPI.App.App_Code
                 NickName = purchaseShoe.NickName,
                 DateCreated = purchaseShoe.DateCreated,
                 IsActive = purchaseShoe.IsActive,
+                InPurchase = purchaseShoe.InPurchase,
                 Message = purchaseShoe.Message,
                 PurchaseId = purchaseShoe.Purchase.PurchaseId,
                 ShoeId = purchaseShoe.Shoe.ShoeId

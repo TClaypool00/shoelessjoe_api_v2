@@ -23,10 +23,12 @@ namespace ShoelessJoeAPI.App.APIModels
         [Display(Name = "Date Purchased")]
         public DateTime? DatePurchased { get; set; }
         public string Message { get; set; }
+        public bool IsSeller { get; set; }
 
         #region Lists
         public List<PurchaseShoeViewModel> PurchaseShoes { get; set; }
         public List<PurchaseMessageViewModel> PurchaseMessages { get; set; }
+        public List<FileViewModel> Files { get; set; }
         #endregion
         #endregion
     }
