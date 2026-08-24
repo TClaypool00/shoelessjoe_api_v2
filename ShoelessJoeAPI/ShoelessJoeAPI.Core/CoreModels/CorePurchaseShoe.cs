@@ -31,6 +31,7 @@ namespace ShoelessJoeAPI.Core.CoreModels
         }
         public bool IsActive { get; set; }
         public DateTime DateCreated { get; set; }
+        public bool InPurchase { get; set; }
         public int PurchaseId { get; set; }
         public CorePurchase Purchase { get; set; }
         public int ShoeId { get; set; }

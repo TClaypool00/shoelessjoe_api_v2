@@ -93,6 +93,20 @@ namespace ShoelessJoeAPI.App.Controllers
 
             return Ok(purchaseShoeViewModel);
         }
+
+        [HttpPut("{id}/InPurchase")]
+        [ProducesResponseType(typeof(string), 200)]
+        public async Task<ActionResult> UpdateInPurchaseAsync(int id, [FromBody] InPurchaseViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(GetErrors());
+            }
+
+            string result = await _purchaseShoeService.UpdateInPurchaseAsync(id, model.InPurchase);
+
+            return Ok(result);
+        }
         #endregion
 
         #region DELETE Methods

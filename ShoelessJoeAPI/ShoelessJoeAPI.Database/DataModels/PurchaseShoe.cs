@@ -31,6 +31,11 @@ namespace ShoelessJoeAPI.DataAccess.DataModels
         public int ShoeId { get; set; }
         public Shoe Shoe { get; set; }
 
+        #region Not Mapped
+        [NotMapped]
+        public bool InPurchase { get; set; }
+        #endregion
+
         #region Lists
         public List<Activity> Activities { get; set; }
         #endregion

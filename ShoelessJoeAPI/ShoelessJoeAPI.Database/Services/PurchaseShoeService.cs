@@ -330,6 +330,38 @@ namespace ShoelessJoeAPI.DataAccess.Services
             return entity;
         }
 
+        public async Task<string> UpdateInPurchaseAsync(int id, bool inPurchase)
+        {
+            int userId = _httpContextAccessor.GetUserId();
+
+            bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
+
+            bool purchaseShoeExists;
+
+            if (isAdmin)
+            {
+                purchaseShoeExists = await _context.PurchaseShoes.PurchaseShoeExistsAsync(id);
+            }
+            else
+            {
+                purchaseShoeExists = await _context.PurchaseShoes.PurchaseShoeExistsAsync(id, userId);
+            }
+
+            if (!purchaseShoeExists)
+            {
+                throw new ShoelessJoeNotFound(_configuration.GetPurchaseShoeNotFoundMessage());
+            }
+
+            var purchaseShoe = await _context.PurchaseShoes.FirstOrDefaultAsync(a => a.PurchaseShoeId == id);
+
+            purchaseShoe.InPurchase = inPurchase;
+
+            await SaveAsync();
+
+            //TODO: Remove hard-coded value
+            return "Shoe has been updated!";
+        }
+
         public async Task<string> DeleteAsync(int id)
         {
             int userId = _httpContextAccessor.GetUserId();
