@@ -36,14 +36,12 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             bool isAdmin = await _context.UserRoles.UserIsAdminAsync(userId);
 
-            if (isAdmin)
+            if (!await _context.Users.ExistsByIdAsync(entity.Sender.UserId))
             {
-                if (!await _context.Users.ExistsByIdAsync(entity.Sender.UserId))
-                {
-                    throw new ApplicationException(_configuration.GetUserNotFoundMessage());
-                }
+                throw new ShoelessJoeNotFound(_configuration.GetUserNotFoundMessage());
             }
-            else if (_httpContextAccessor.IdMatchesUserId(entity.Sender.UserId))
+
+            if (!_httpContextAccessor.IdMatchesUserId(entity.Sender.UserId, isAdmin))
             {
                 throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
             }
@@ -52,11 +50,11 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             if (isAdmin)
             {
-                purchaseExists = await _context.Purchases.PurchaseExistsAsync(entity.PurchaseId);
+                purchaseExists = await _context.Purchases.PurchaseExistsAsync(entity.Purchase.PurchaseId);
             }
             else
             {
-                purchaseExists = await _context.Purchases.PurchaseExistsAsync(entity.PurchaseId, entity.Sender.UserId);
+                purchaseExists = await _context.Purchases.PurchaseExistsAsync(entity.Purchase.PurchaseId, entity.Sender.UserId);
             }
 
             if (!purchaseExists)
@@ -71,6 +69,24 @@ namespace ShoelessJoeAPI.DataAccess.Services
 
             entity.PurchaseMessageId = dataPurchaseMessage.PurchaseMessageId;
             entity.Message = _entityCreatedMessage;
+
+            var dataSender = await _context.Users
+                .Select(DataUserExtension.GetMultiExpression())
+                .FirstOrDefaultAsync(a => a.UserId == dataPurchaseMessage.SenderId);
+
+            entity.Sender = Mapper.MapUser(dataSender);
+
+            if (entity.Files != null)
+            {
+                for (int i = 0; i < entity.Files.Count; i++)
+                {
+                    var coreFile = entity.Files[i];
+                    var dataFile = dataPurchaseMessage.Files[i];
+                    coreFile.FileId = dataFile.FileId;
+                    coreFile.ImageURL = $"files/{dataFile.FileId}/image";
+                    coreFile.DateCreated = dataFile.DateCreated;
+                }
+            }
 
             return entity;
         }
@@ -125,9 +141,9 @@ namespace ShoelessJoeAPI.DataAccess.Services
             }
 
             var dataPurchaseMessages = await query
-                .Select(DataPurchaseMessageExtension.GetExpression())
                 .Take(_configuration.GetStandardTakeValue())
                 .Skip(_index)
+                .Select(DataPurchaseMessageExtension.GetExpression())
                 .ToListAsync();
 
             if (dataPurchaseMessages.Count == 0)
@@ -135,10 +151,22 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 throw new ShoelessJoeNotFound(_noEntitiesFoundMessage);
             }
 
+            var messagesIds = dataPurchaseMessages.Select(a => a.PurchaseMessageId).ToList();
+
+            var messageFiles = await _context.Files
+                .Where(a => a.PurchaseMessageId.HasValue && messagesIds.Contains(a.PurchaseMessageId.Value))
+                .Take(_configuration.GetStandardTakeValue())
+                .Skip(_index)
+                .Select(DataFileExtension.GetMultiExpression())
+                .ToListAsync();
+
             var corePurchaseMessages = new List<CorePurchaseMessage>();
 
             for (int i = 0; i < dataPurchaseMessages.Count; i++)
             {
+                var files = messageFiles.Where(a => a.PurchaseMessageId == dataPurchaseMessages[i].PurchaseMessageId).ToList();
+                dataPurchaseMessages[i].Files = files;
+
                 corePurchaseMessages.Add(Mapper.MapPurchaseMessage(dataPurchaseMessages[i]));
             }
 
