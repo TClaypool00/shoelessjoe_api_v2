@@ -33,6 +33,10 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
                 Message = pm.Message,
                 DateCreated = pm.DateCreated,
                 IsActive = pm.IsActive,
+                Purchase = new Purchase
+                {
+                    PurchaseId = pm.Purchase.PurchaseId,
+                },
                 Sender = new User
                 {
                     UserId = pm.Sender.UserId,
