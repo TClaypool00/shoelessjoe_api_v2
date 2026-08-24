@@ -213,6 +213,27 @@ namespace ShoelessJoeAPI.DataAccess.Services
                 }
             }
 
+            if (parameters.ShoeCollectionId.HasValue)
+            {
+                bool shoeCollectionExists;
+
+                if (isAdmin)
+                {
+                    shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(parameters.ShoeCollectionId.Value);
+                }
+                else
+                {
+                    shoeCollectionExists = await _context.ShoeCollections.ShoeCollectionExistsAsync(parameters.ShoeCollectionId.Value, userId);
+            }
+
+                if (!shoeCollectionExists)
+                {
+                    throw new ShoelessJoeUnauthroized(_configuration.GetUnauthorizedMessage());
+                }
+
+                query = query.Where(a => a.PurchaseShoes.Any(b => b.Shoe.ShoeCollectionId == parameters.ShoeCollectionId.Value));
+            }
+
             var purchases = await query
                 .Select(DataPurchaseExtension.GetMultiExpression())
                 .Take(_configuration.GetStandardTakeValue())

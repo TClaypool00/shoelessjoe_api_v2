@@ -48,9 +48,13 @@ namespace ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions
             {
                 PurchaseId = p.PurchaseId,
                 IsActive = p.IsActive,
+                NicName = p.NicName,
                 DateCreated = p.DateCreated,
                 DatePurchased = p.DatePurchased,
-                SellerId = p.PurchaseShoes.Select(ps => ps.Shoe.ShoeCollection.UserId).FirstOrDefault(),
+                Seller = new User
+                {
+                    UserId = p.PurchaseShoes.Select(ps => ps.Shoe.ShoeCollection.UserId).FirstOrDefault(),
+                },
                 Buyer = new User
                 {
                     UserId = p.Buyer.UserId,
