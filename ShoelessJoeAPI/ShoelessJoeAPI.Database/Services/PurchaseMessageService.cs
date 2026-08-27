@@ -154,7 +154,7 @@ namespace ShoelessJoeAPI.DataAccess.Services
             var messagesIds = dataPurchaseMessages.Select(a => a.PurchaseMessageId).ToList();
 
             var messageFiles = await _context.Files
-                .Where(a => a.PurchaseMessageId.HasValue && messagesIds.Contains(a.PurchaseMessageId.Value))
+                .Where(a => a.PurchaseMessageId.HasValue && messagesIds.Contains(a.PurchaseMessageId.Value) && a.IsActive == true)
                 .Take(_configuration.GetStandardTakeValue())
                 .Skip(_index)
                 .Select(DataFileExtension.GetMultiExpression())
