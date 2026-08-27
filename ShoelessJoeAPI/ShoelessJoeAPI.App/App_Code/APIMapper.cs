@@ -329,7 +329,7 @@ namespace ShoelessJoeAPI.App.App_Code
             {
                 corePurchaseMessage.Files = [];
 
-                for (int i = 0; purchaseMessage.Files.Count > 0; i++)
+                for (int i = 0; i < purchaseMessage.Files.Count; i++)
                 {
                     corePurchaseMessage.Files.Add(await MapFile(purchaseMessage.Files[i]));
                 }
@@ -356,7 +356,7 @@ namespace ShoelessJoeAPI.App.App_Code
             {
                 purchaseMessageViewModel.Files = [];
 
-                for(int i = 0; purchaseMessage.Files.Count > 0; i++)
+                for (int i = 0; i < purchaseMessage.Files.Count; i++)
                 {
                     purchaseMessageViewModel.Files.Add(MapFile(purchaseMessage.Files[i]));
                 }
