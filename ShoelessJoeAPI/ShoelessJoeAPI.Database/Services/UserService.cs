@@ -5,7 +5,6 @@ using Microsoft.IdentityModel.Tokens;
 using ShoelessJoeAPI.Core.CoreModels;
 using ShoelessJoeAPI.Core.IServices;
 using ShoelessJoeAPI.Core.Parameters;
-using ShoelessJoeAPI.DataAccess.CustomExceptions;
 using ShoelessJoeAPI.DataAccess.DataModels;
 using ShoelessJoeAPI.DataAccess.Extensions;
 using ShoelessJoeAPI.DataAccess.Extensions.DataTableExtensions;
@@ -244,14 +243,14 @@ namespace ShoelessJoeAPI.DataAccess.Services
         {
             string normalizedEmail = user.Email.NormalizeForComparison();
 
-            if (!await _context.Users.AnyAsync(a => a.Email.NormalizeForComparison() == normalizedEmail))
+            var dataUser = await _context.Users
+                .Select(DataUserExtension.GetLoginExpression())
+                .FirstOrDefaultAsync(a => a.Email.ToLower().Trim() == user.Email.ToLower().Trim());
+
+            if (dataUser == null)
             {
                 throw new ShoelessJoeNotFound(_entityNotFoundMessage);
             }
-
-            var dataUser = await _context.Users
-                .Select(DataUserExtension.GetLoginExpression())
-                .FirstOrDefaultAsync(a => a.Email.NormalizeForComparison() == normalizedEmail);
 
             if (!PasswordExtension.VerifyPassword(user.Password, dataUser.Password))
             {
